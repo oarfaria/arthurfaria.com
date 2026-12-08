@@ -20,7 +20,7 @@ const LINKEDIN_URL = "https://linkedin.com/in/arfaria";
 
 const SOCIAL_LINKS = [
   { label: "LinkedIn", icon: "/Linkedin.svg", href: LINKEDIN_URL },
-  { label: "GitHub", icon: "/Github.svg", href: "https://github.com/fariadepaula" },
+  { label: "GitHub", icon: "/Github.svg", href: "https://github.com/oarfaria" },
   { label: "Substack", icon: "/Substack.svg", href: "https://afaaafa.substack.com/" },
 ];
 

@@ -140,19 +140,19 @@ export default async function Home() {
               name: "arthurfaria.com",
               description: "Personal portfolio built as a brainrot experience.",
               language: "TypeScript",
-              github: "https://github.com/fariadepaula/arthurfaria.com",
+              github: "https://github.com/oarfaria/arthurfaria.com",
             },
             {
               name: "lazycanvas",
               description: "Simple terminal UI for Canvas LMS.",
               language: "Go",
-              github: "https://github.com/fariadepaula/lazycanvas",
+              github: "https://github.com/oarfaria/lazycanvas",
             },
             {
               name: "rently",
               description: "Web system for managing car rentals.",
               language: "HTML",
-              github: "https://github.com/fariadepaula/rently",
+              github: "https://github.com/oarfaria/rently",
             },
           ]}
         />
@@ -169,19 +169,19 @@ export default async function Home() {
               name: "ipfas",
               description: "IP Finder as well as Server Names.",
               language: "Go",
-              github: "https://github.com/fariadepaula/ipfas",
+              github: "https://github.com/oarfaria/ipfas",
             },
             {
               name: "linkai",
               description: "Linktree clone built with Rails 8.",
               language: "Ruby",
-              github: "https://github.com/fariadepaula/linkai",
+              github: "https://github.com/oarfaria/linkai",
             },
             {
               name: "photon-energia",
               description: "Institutional site for Photon Energia, a solar energy company.",
               language: "TypeScript",
-              github: "https://github.com/fariadepaula/photon-energia",
+              github: "https://github.com/oarfaria/photon-energia",
             },
           ]}
         />
@@ -198,13 +198,13 @@ export default async function Home() {
               name: "ruby-oop",
               description: "Educational material on OOP in Ruby — classes, modules, namespaces, and mixins.",
               language: "Ruby",
-              github: "https://github.com/fariadepaula/ruby-oop",
+              github: "https://github.com/oarfaria/ruby-oop",
             },
             {
               name: "smoni",
               description: "Scope monitor for bug bounty programs. Stay aware of any updates on the scopes you hunt.",
               language: "Python",
-              github: "https://github.com/fariadepaula/smoni",
+              github: "https://github.com/oarfaria/smoni",
             },
           ]}
         />
