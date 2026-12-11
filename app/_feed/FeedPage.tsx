@@ -1,5 +1,3 @@
-export const dynamic = 'force-dynamic';
-
 import { Sidebar, MobileNav } from "@/components/Sidebar";
 import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
 import { ReelWelcome } from "@/components/ReelWelcome";
@@ -12,7 +10,7 @@ import { optimizeVideo, randomBrainrotVideos } from "@/content/media";
 import { getSubstackPosts } from "@/lib/substack";
 
 function toReel(entry: FeedEntry, ctx: { posts: SubstackPost[]; nextVideo: () => string }): ReelData {
-  const base = { id: entry.reelId, label: entry.label };
+  const base = { id: entry.reelId, slug: entry.slug, label: entry.label };
   switch (entry.kind) {
     case "welcome":
       return { ...base, content: <ReelWelcome posts={ctx.posts} projectCount={getProjectCount()} /> };
@@ -46,7 +44,9 @@ function toReel(entry: FeedEntry, ctx: { posts: SubstackPost[]; nextVideo: () =>
   }
 }
 
-export default async function Home() {
+// The reels feed, shared by `/` and `/r/[slug]`. Routes using it must be
+// dynamic: it picks random brainrot clips per request.
+export async function FeedPage({ initialReelId }: { initialReelId?: string } = {}) {
   const feed = getFeed();
   const experienceCount = feed.filter((entry) => entry.kind === "experience").length;
   const videos = randomBrainrotVideos(experienceCount);
@@ -62,6 +62,7 @@ export default async function Home() {
   return (
     <ReelsFeed
       reels={reels}
+      initialReelId={initialReelId}
       sidebar={<Sidebar key="sidebar" firstReelId={firstReelId} />}
       mobileNav={<MobileNav key="mobile-nav" firstReelId={firstReelId} />}
     />

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { Reel } from "./Reel";
 import { ReelsContext } from "./ReelsContext";
 
 export interface ReelData {
   id: string;
+  slug: string;
   label: string;
   content: React.ReactNode;
   description?: string;
@@ -13,15 +14,24 @@ export interface ReelData {
 
 interface ReelsFeedProps {
   reels: ReelData[];
+  // Reel to open on (deep link /r/[slug]); defaults to the first.
+  initialReelId?: string;
   sidebar?: React.ReactNode;
   mobileNav?: React.ReactNode;
 }
 
-export function ReelsFeed({ reels, sidebar, mobileNav }: ReelsFeedProps) {
+export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFeedProps) {
   const reelRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [activeReelId, setActiveReelId] = useState<string | null>(
-    reels[0]?.id ?? null
-  );
+  const startReelId = initialReelId ?? reels[0]?.id ?? null;
+  const [activeReelId, setActiveReelId] = useState<string | null>(startReelId);
+  // The URL only follows the feed once the visitor has moved off the reel
+  // they landed on, so `/` stays `/` until they actually scroll — and goes
+  // back to the landing path when they return to that reel.
+  const hasLeftStartRef = useRef(false);
+  const landingPathRef = useRef<string | null>(null);
+  // A deep-linked feed is server-rendered hidden and revealed once scrolled
+  // to its reel, so the first reel never flashes before the jump.
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(true);
   const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
@@ -67,6 +77,28 @@ export function ReelsFeed({ reels, sidebar, mobileNav }: ReelsFeedProps) {
     return () => observers.forEach((o) => o.disconnect());
   }, [reels]);
 
+  // Deep link: jump (no animation) to the requested reel before paint.
+  useLayoutEffect(() => {
+    landingPathRef.current = window.location.pathname;
+    if (!initialReelId) return;
+    reelRefs.current.get(initialReelId)?.scrollIntoView({ behavior: "instant" });
+    if (scrollerRef.current) scrollerRef.current.style.visibility = "visible";
+  }, [initialReelId]);
+
+  // Keep the address bar on /r/[slug] for the reel in view, without a
+  // navigation, so copying the URL shares the current reel.
+  useEffect(() => {
+    if (!activeReelId) return;
+    if (activeReelId !== startReelId) hasLeftStartRef.current = true;
+    if (!hasLeftStartRef.current) return;
+    const slug = reels.find((r) => r.id === activeReelId)?.slug;
+    const path =
+      activeReelId === startReelId ? landingPathRef.current : slug ? `/r/${slug}` : null;
+    if (path && window.location.pathname !== path) {
+      window.history.replaceState(window.history.state, "", path);
+    }
+  }, [activeReelId, startReelId, reels]);
+
   function scrollToReel(id: string) {
     const el = reelRefs.current.get(id);
     if (el) {
@@ -95,7 +127,11 @@ export function ReelsFeed({ reels, sidebar, mobileNav }: ReelsFeedProps) {
     >
       {sidebar}
       <div className="h-dvh flex flex-col md:block">
-        <div className="flex-1 min-h-0 md:h-dvh overflow-y-scroll snap-y snap-mandatory scrollbar-hide">
+        <div
+          ref={scrollerRef}
+          className="flex-1 min-h-0 md:h-dvh overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+          style={initialReelId ? { visibility: "hidden" } : undefined}
+        >
           {reels.map((reel) => (
             <Reel key={reel.id} ref={setRef(reel.id)} reelId={reel.id} description={reel.description} isActive={reel.id === activeReelId} shouldPreload={preloadReelIds.has(reel.id)}>
               {reel.content}
