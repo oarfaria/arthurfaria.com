@@ -3,6 +3,8 @@ import { Roboto } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
+import { MessagesProvider } from "@/components/messages/MessagesContext";
+import { MessagesPanel, MessagesPill } from "@/components/messages/MessagesPanel";
 import { OG_IMAGES, SITE_URL } from "@/lib/site";
 
 const roboto = Roboto({
@@ -28,8 +30,12 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body className={`${roboto.variable} antialiased`}>
-        {children}
-        {modal}
+        <MessagesProvider>
+          {children}
+          {modal}
+          <MessagesPill />
+          <MessagesPanel />
+        </MessagesProvider>
         <Analytics />
         <SpeedInsights />
       </body>

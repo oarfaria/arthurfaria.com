@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useReelActive, useReelShouldPreload } from "./ReelActiveContext";
 import { useReelsOptional } from "./ReelsContext";
+import { useMessagesOptional } from "./messages/MessagesContext";
 
 interface ReelVideoProps {
   src: string;
@@ -27,6 +28,16 @@ export function ReelVideo({ src, className = "", eagerPreload = false }: ReelVid
       video.muted = true;
     }
   }, [isActive]);
+
+  // On mobile the DM panel covers the reel full screen: pause underneath it
+  // and resume when it closes.
+  const messagesOpen = useMessagesOptional()?.open ?? false;
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !isActive || !window.matchMedia("(max-width: 767px)").matches) return;
+    if (messagesOpen) video.pause();
+    else video.play().catch(() => {});
+  }, [isActive, messagesOpen]);
 
   // Split from the play/pause effect above so toggling the mute preference
   // just flips the property instead of re-issuing play() on every tap.
