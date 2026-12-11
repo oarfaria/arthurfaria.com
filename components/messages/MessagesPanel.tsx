@@ -150,7 +150,7 @@ export function MessagesPanel() {
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
         <Avatar size={40} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-white">
+          <span className="flex items-center gap-1 text-sm font-semibold text-white">
             {profile.name}
             <VerifiedBadge className="h-3.5 w-3.5" />
           </span>

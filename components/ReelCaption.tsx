@@ -61,8 +61,10 @@ export function ReelCaption({ eyebrow, title, subtitle, text, tags, audio, descr
     <div className="flex flex-col gap-3 text-white">
       <div className="flex items-center gap-2.5">
         <Image src="/Profile.jpg" alt="" width={32} height={32} className="h-8 w-8 rounded-full object-cover" />
-        <span className="text-sm font-semibold">{profile.username}</span>
-        <VerifiedBadge className="h-3.5 w-3.5" />
+        <span className="flex items-center gap-1">
+          <span className="text-sm font-semibold">{profile.username}</span>
+          <VerifiedBadge className="h-3.5 w-3.5" />
+        </span>
       </div>
       <div className="flex flex-col gap-1">
         <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{eyebrow}</p>
