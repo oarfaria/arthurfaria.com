@@ -27,3 +27,16 @@ export function videoThumbnail(url: string, width = 480): string {
     .replace(/\/video\/upload\/(?:[^/]*,[^/]*\/)?/, `/video/upload/so_1,w_${width},c_fill,ar_3:4/`)
     .replace(/\.mp4$/, ".jpg");
 }
+
+// "Original audio · <name>" label from a Cloudinary video URL:
+// ".../gta-01_gikuw8.mp4" → "gta 01", ".../PUC-Minas_gp9brr.mp4" → "PUC Minas".
+export function videoTitle(url: string): string {
+  const file = url.split("/").pop() ?? "";
+  // Cloudinary appends a random 6-character suffix to uploaded names.
+  const cloudinary = url.includes("res.cloudinary.com/");
+  return file
+    .replace(/\.[a-z0-9]+$/i, "")
+    .replace(cloudinary ? /_[a-z0-9]{6}$/i : /$^/, "")
+    .replace(/[-_]+/g, " ")
+    .trim();
+}

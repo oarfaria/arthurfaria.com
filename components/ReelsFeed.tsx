@@ -10,6 +10,10 @@ export interface ReelData {
   label: string;
   content: React.ReactNode;
   description?: string;
+  // Caption shown beside the reel on lg+ screens (overlaid below that).
+  caption?: React.ReactNode;
+  // Whether the reel plays a video (shows the sound button).
+  hasVideo?: boolean;
 }
 
 interface ReelsFeedProps {
@@ -133,7 +137,16 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
           style={initialReelId ? { visibility: "hidden" } : undefined}
         >
           {reels.map((reel) => (
-            <Reel key={reel.id} ref={setRef(reel.id)} reelId={reel.id} description={reel.description} isActive={reel.id === activeReelId} shouldPreload={preloadReelIds.has(reel.id)}>
+            <Reel
+              key={reel.id}
+              ref={setRef(reel.id)}
+              reelId={reel.id}
+              description={reel.description}
+              caption={reel.caption}
+              hasVideo={reel.hasVideo}
+              isActive={reel.id === activeReelId}
+              shouldPreload={preloadReelIds.has(reel.id)}
+            >
               {reel.content}
             </Reel>
           ))}

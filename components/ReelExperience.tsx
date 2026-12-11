@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AudioLine } from "./ReelCaption";
 import { useReelComments } from "./ReelCommentsContext";
 
 export interface ReelExperienceProps {
@@ -10,6 +11,8 @@ export interface ReelExperienceProps {
   highlights: string[];
   stack: string[];
   video?: React.ReactNode;
+  // Name of the brainrot clip, for the "Original audio" line.
+  audio?: string;
 }
 
 function toHashtag(s: string): string {
@@ -34,7 +37,7 @@ function stackColor(s: string): string {
   return STACK_COLORS[s.toLowerCase()] ?? "text-sky-400";
 }
 
-function StackHashtags({ stack, className = "" }: { stack: string[]; className?: string }) {
+export function StackHashtags({ stack, className = "" }: { stack: string[]; className?: string }) {
   return (
     <p className={`flex flex-wrap gap-x-2 gap-y-1 text-sm font-semibold ${className}`}>
       {stack.map((s) => (
@@ -44,7 +47,7 @@ function StackHashtags({ stack, className = "" }: { stack: string[]; className?:
   );
 }
 
-export function ReelExperience({ role, company, period, highlights, stack, video }: ReelExperienceProps) {
+export function ReelExperience({ role, company, period, highlights, stack, video, audio }: ReelExperienceProps) {
   const { openComments, setDescription } = useReelComments();
   const highlight = highlights[0];
 
@@ -76,7 +79,8 @@ export function ReelExperience({ role, company, period, highlights, stack, video
       {video && <div className="absolute inset-0">{video}</div>}
 
       {/* Gradient scrim — purely decorative, sized for the fade effect; not clickable itself */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 pt-24 pb-8 pl-4 pr-20 bg-linear-to-t from-black/90 via-black/50 to-transparent" />
+      {/* Hidden on xl+, where the caption sits beside the reel (ReelCaption). */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 pt-24 pb-8 pl-4 pr-20 bg-linear-to-t from-black/90 via-black/50 to-transparent xl:hidden" />
 
       {/* Caption — tap to open the full description in the comments sheet. Only
           the actual text hugs the click target, not the gradient above it. */}
@@ -90,7 +94,7 @@ export function ReelExperience({ role, company, period, highlights, stack, video
             openComments();
           }
         }}
-        className="absolute inset-x-0 bottom-0 cursor-pointer pb-8 pl-4 pr-20 text-left"
+        className="absolute inset-x-0 bottom-0 cursor-pointer pb-8 pl-4 pr-20 text-left xl:hidden"
       >
         <p className="text-xs font-bold uppercase tracking-widest text-white/40">Experience</p>
         <h2 className="mt-2 text-xl font-black tracking-tight">{company}</h2>
@@ -99,6 +103,7 @@ export function ReelExperience({ role, company, period, highlights, stack, video
           {highlight} <span className="text-white/50">… more</span>
         </p>
         <StackHashtags stack={stack} className="mt-3" />
+        {audio && <AudioLine audio={audio} className="mt-3" />}
       </div>
     </div>
   );
