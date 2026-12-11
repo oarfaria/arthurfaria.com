@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { GridTile } from "@/content/types";
-import { languageDot } from "../languageColors";
+import { ProjectCover } from "../post/ProjectSlides";
 import { ReelsIcon } from "../NavIcons";
-import { ExternalIcon, RepostIcon } from "./ProfileIcons";
+import { CarouselIcon, ExternalIcon, RepostIcon } from "./ProfileIcons";
 
 function TileBadge({ kind }: { kind: GridTile["kind"] }) {
   if (kind === "reel") return <ReelsIcon active className="h-5 w-5 drop-shadow" />;
   if (kind === "article") return <ExternalIcon className="h-5 w-5 drop-shadow" />;
   if (kind === "repost") return <RepostIcon className="h-5 w-5 drop-shadow" />;
+  if (kind === "project") return <CarouselIcon className="h-5 w-5 drop-shadow-[0_0_2px_rgba(0,0,0,0.8)]" />;
   return null;
 }
 
@@ -34,19 +35,15 @@ function TileBody({ tile }: { tile: GridTile }) {
       </span>
     );
   }
-  // Text post (projects): no image, the name and description are the art.
-  return (
-    <span className="absolute inset-0 flex flex-col justify-between bg-linear-to-br from-[#1c1c1f] to-[#0f0f11] p-3 text-left md:p-5">
-      <span className="font-mono text-sm font-semibold text-white md:text-lg">{tile.title}</span>
-      <span className="line-clamp-3 text-[11px] leading-snug text-white/60 md:text-sm">{tile.caption}</span>
-      {tile.language && (
-        <span className="flex items-center gap-1.5 text-[10px] font-semibold text-white/70 md:text-xs">
-          <span className={`h-2 w-2 rounded-full ${languageDot(tile.language)}`} />
-          {tile.language}
-        </span>
-      )}
-    </span>
-  );
+  // Projects: the post's cover, like Instagram shows a carousel's first slide.
+  if (tile.project) {
+    return (
+      <div className="absolute inset-0">
+        <ProjectCover project={tile.project} asTile />
+      </div>
+    );
+  }
+  return null;
 }
 
 export function PostGrid({ tiles }: { tiles: GridTile[] }) {

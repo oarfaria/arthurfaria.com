@@ -1,5 +1,12 @@
 import type { Project } from "./types";
 
+// Each project's carousel: its cover, then slides made from what its repo
+// already has (logos, GIFs, screenshots, diagrams). Repos without any art get
+// a cover and slides drawn from real command output. Media is in
+// public/projects/<slug>/; GIFs are converted to MP4 there.
+
+const media = (slug: string, file: string) => `/projects/${slug}/${file}`;
+
 export const projects: Project[] = [
   {
     reelId: "project-arthurfaria-com",
@@ -8,6 +15,49 @@ export const projects: Project[] = [
     description: "Personal portfolio built as a brainrot experience.",
     language: "TypeScript",
     github: "https://github.com/oarfaria/arthurfaria.com",
+    theme: { background: "#0C1014", foreground: "#ffffff" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("arthurfaria-com", "logo.svg"), alt: "arthurfaria.com" },
+      tagline: "You are here. A portfolio you scroll.",
+    },
+    slides: [
+      { kind: "video", src: media("arthurfaria-com", "demo.mp4"), poster: media("arthurfaria-com", "demo.jpg"), alt: "Tour: profile, a reel, its comments" },
+      { kind: "image", src: media("arthurfaria-com", "reel-comments.webp"), alt: "An experience as a reel, with comments open" },
+      { kind: "video", src: media("arthurfaria-com", "search.mp4"), poster: media("arthurfaria-com", "search.jpg"), alt: "Searching everything with Ctrl + K" },
+      { kind: "image", src: media("arthurfaria-com", "mobile.webp"), alt: "The profile, a reel and comments on a phone" },
+      { kind: "list", title: "Under the hood", items: ["Next.js 16 and React 19", "Supabase, with row level security", "Resend for DMs", "Deployed on Vercel"] },
+    ],
+  },
+  {
+    reelId: "project-briques-pro",
+    slug: "briques-pro",
+    name: "briques.pro",
+    description: "Finds the best deals on Facebook Marketplace.",
+    language: "Ruby",
+    github: "https://github.com/oarfaria/briques.pro",
+    theme: { background: "#ffffff", foreground: "#171717" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("briques-pro", "logo.png"), alt: "briques.pro" },
+      title: "briques.pro",
+      tagline: "Finds the best deals on Facebook Marketplace.",
+    },
+    slides: [
+      {
+        kind: "flow",
+        title: "How it works",
+        steps: [
+          "A Chrome extension captures listings as you browse Marketplace",
+          "Listings are grouped by exact product and variant, like iPhone 11 256GB",
+          "Each group has its own target price",
+          "Listings at or under it are opportunities; close ones are worth negotiating",
+        ],
+      },
+      { kind: "image", src: media("briques-pro", "popup.webp"), alt: "The extension's popup, signing in with Google", background: "#ffffff" },
+      { kind: "list", title: "Under the hood", items: ["Rails 8 with Hotwire", "PostgreSQL and Solid Queue", "Chrome extension, Manifest V3", "37 architecture decision records"] },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/briques.pro" },
+    ],
   },
   {
     reelId: "project-lazycanvas",
@@ -16,6 +66,21 @@ export const projects: Project[] = [
     description: "Simple terminal UI for Canvas LMS.",
     language: "Go",
     github: "https://github.com/oarfaria/lazycanvas",
+    theme: { background: "#1a1b26", foreground: "#c0caf5" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("lazycanvas", "logo.svg"), alt: "lazycanvas" },
+      tagline: "Everything due, across every course, at a glance.",
+      framed: { src: media("lazycanvas", "splash.webp"), alt: "lazycanvas splash screen" },
+    },
+    slides: [
+      { kind: "video", src: media("lazycanvas", "demo.mp4"), poster: media("lazycanvas", "demo.jpg"), alt: "Moving through courses, assignments and to-dos" },
+      { kind: "video", src: media("lazycanvas", "filter.mp4"), poster: media("lazycanvas", "filter.jpg"), alt: "One filter for every panel" },
+      { kind: "video", src: media("lazycanvas", "files.mp4"), poster: media("lazycanvas", "files.jpg"), alt: "Downloading course files in bulk" },
+      { kind: "image", src: media("lazycanvas", "grades.webp"), alt: "The grades overlay", background: "#1a1b26" },
+      { kind: "terminal", title: "Install", lines: ["$ go install github.com/oarfaria/lazycanvas@latest", "$ lazycanvas"] },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/lazycanvas" },
+    ],
   },
   {
     reelId: "project-rently",
@@ -24,6 +89,30 @@ export const projects: Project[] = [
     description: "Web system for managing car rentals.",
     language: "HTML",
     github: "https://github.com/oarfaria/rently",
+    theme: { background: "#1e3a5f", foreground: "#ffffff" },
+    cover: {
+      layout: "backdrop",
+      image: { src: media("rently", "casos-de-uso.png"), alt: "" },
+      imageOpacity: 0.3,
+      position: "60% 30%",
+      title: "rently",
+      tagline: "Car rentals: customer, agent and bank in one flow.",
+    },
+    slides: [
+      {
+        kind: "flow",
+        title: "The main flow",
+        steps: [
+          "A customer requests a rental for an available car",
+          "An agent reviews it: approved or declined",
+          "If approved, the contract is signed, optionally financed by a bank",
+          "The car's ownership is recorded: customer, company or bank",
+        ],
+      },
+      { kind: "image", src: media("rently", "casos-de-uso.png"), alt: "Use case diagram", background: "#ffffff" },
+      { kind: "image", src: media("rently", "classes.png"), alt: "Class diagram", background: "#ffffff" },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/rently" },
+    ],
   },
   {
     reelId: "project-ipfas",
@@ -32,6 +121,29 @@ export const projects: Project[] = [
     description: "IP Finder as well as Server Names.",
     language: "Go",
     github: "https://github.com/oarfaria/ipfas",
+    theme: { background: "#0b3d2e", foreground: "#b6f5d8" },
+    cover: {
+      layout: "terminal",
+      lines: ["$ ipfas ip -host google.com", "List of Ips for this Domain:", "2800:3f0:4001:814::200e", "172.217.172.142"],
+      tagline: "IP Finder as well as Server Names.",
+    },
+    slides: [
+      {
+        kind: "terminal",
+        title: "Name servers",
+        lines: [
+          "$ ipfas nameservers -host github.com",
+          "List of NS for this Domain:",
+          "dns1.p08.nsone.net.",
+          "dns2.p08.nsone.net.",
+          "ns-520.awsdns-01.net.",
+          "ns-421.awsdns-52.com.",
+          "ns-1707.awsdns-21.co.uk.",
+          "ns-1283.awsdns-32.org.",
+        ],
+      },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/ipfas" },
+    ],
   },
   {
     reelId: "project-linkai",
@@ -40,6 +152,19 @@ export const projects: Project[] = [
     description: "Linktree clone built with Rails 8.",
     language: "Ruby",
     github: "https://github.com/oarfaria/linkai",
+    theme: { background: "#14532d", foreground: "#ffffff" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("linkai", "tree.png"), alt: "Linkaí's tree" },
+      invertLogo: true,
+      title: "Linkaí",
+      tagline: "All your links on one page.",
+    },
+    slides: [
+      { kind: "list", title: "What it does", items: ["Sign up and sign in", "Links to Instagram, X, YouTube and more", "A friendly URL for your page"] },
+      { kind: "list", title: "Built with", items: ["Rails 8", "PostgreSQL", "Devise", "Tailwind"] },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/linkai" },
+    ],
   },
   {
     reelId: "project-photon-energia",
@@ -48,14 +173,22 @@ export const projects: Project[] = [
     description: "Institutional site for Photon Energia, a solar energy company.",
     language: "TypeScript",
     github: "https://github.com/oarfaria/photon-energia",
-  },
-  {
-    reelId: "project-ruby-oop",
-    slug: "ruby-oop",
-    name: "ruby-oop",
-    description: "Educational material on OOP in Ruby — classes, modules, namespaces, and mixins.",
-    language: "Ruby",
-    github: "https://github.com/oarfaria/ruby-oop",
+    // The deep blue of the site's own hero.
+    theme: { background: "#062a4d", foreground: "#ffffff" },
+    cover: {
+      layout: "backdrop",
+      image: { src: media("photon-energia", "hero.webp"), alt: "" },
+      position: "55% 50%",
+      logo: { src: media("photon-energia", "logo.png"), alt: "Photon Energia" },
+      whiteLogo: true,
+      tagline: "Institutional site for a solar energy company.",
+    },
+    slides: [
+      { kind: "image", src: media("photon-energia", "site.webp"), alt: "The site's hero" },
+      { kind: "image", src: media("photon-energia", "hospital.webp"), alt: "Case study: Hospital São Vicente de Paulo" },
+      { kind: "phone", src: media("photon-energia", "mobile.webp"), alt: "The site on a phone" },
+      { kind: "link", label: "Open the site", href: "https://photon-energia.vercel.app" },
+    ],
   },
   {
     reelId: "project-smoni",
@@ -64,5 +197,39 @@ export const projects: Project[] = [
     description: "Scope monitor for bug bounty programs. Stay aware of any updates on the scopes you hunt.",
     language: "Python",
     github: "https://github.com/oarfaria/smoni",
+    theme: { background: "#111111", foreground: "#fca5a5" },
+    cover: {
+      layout: "terminal",
+      lines: ["$ python3 smoni.py -s h1:netflix", "www.netflix.com", "beacon.netflix.com", "secure.netflix.com", "help.netflix.com"],
+      tagline: "Know when the scope you hunt changes.",
+    },
+    slides: [
+      {
+        kind: "flow",
+        title: "How it works",
+        steps: [
+          "Downloads the program's scope from HackerOne",
+          "Keeps the URLs eligible for bounty",
+          "Compares them with the last run",
+          "Tells you what changed",
+        ],
+      },
+      {
+        kind: "terminal",
+        title: "One program",
+        lines: [
+          "$ python3 smoni.py -s h1:netflix",
+          "www.netflix.com",
+          "beacon.netflix.com",
+          "customerevents.netflix.com",
+          "secure.netflix.com",
+          "help.netflix.com",
+          "ichnaea.netflix.com",
+          "presentationtracking.netflix.com",
+          "nmtracking.netflix.com",
+        ],
+      },
+      { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/smoni" },
+    ],
   },
 ];

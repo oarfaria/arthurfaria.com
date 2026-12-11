@@ -22,10 +22,37 @@ export interface Project {
   description: string;
   language: string;
   github: string;
-  // Screenshots for the post carousel, after the cover. Without them the
-  // carousel shows the repo's GitHub preview card.
-  images?: string[];
+  // The post's colours: the cover, and the slides drawn in HTML.
+  theme: { background: string; foreground: string };
+  cover: ProjectCover;
+  // After the cover, in order. Media lives in public/projects/<slug>/.
+  slides: ProjectSlide[];
 }
+
+export interface ProjectImage {
+  src: string;
+  alt: string;
+}
+
+// The first slide, which is also the project's tile in the profile grid.
+export type ProjectCover =
+  // A logo in the middle, optionally with a picture framed under it.
+  | { layout: "logo"; logo: ProjectImage; invertLogo?: boolean; title?: string; tagline: string; framed?: ProjectImage }
+  // A picture filling the slide, faded into the theme so the words read.
+  // whiteLogo: draw a coloured logo in plain white, for contrast on the fade.
+  | { layout: "backdrop"; image: ProjectImage; imageOpacity?: number; position?: string; logo?: ProjectImage; whiteLogo?: boolean; title?: string; tagline: string }
+  // For repos without any art: a real command and its output.
+  | { layout: "terminal"; lines: string[]; tagline: string };
+
+export type ProjectSlide =
+  // A GIF converted to a muted looping video; plays only while visible.
+  | { kind: "video"; src: string; poster: string; alt: string }
+  | { kind: "image"; src: string; alt: string; background?: string }
+  | { kind: "phone"; src: string; alt: string }
+  | { kind: "terminal"; title: string; lines: string[] }
+  | { kind: "flow"; title: string; steps: string[] }
+  | { kind: "list"; title: string; items: string[] }
+  | { kind: "link"; label: string; href: string };
 
 export interface Education {
   reelId: string;
@@ -97,7 +124,7 @@ export type FeedEntry =
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
   | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
 
-export type PostSlide = { kind: "cover" } | { kind: "image"; src: string; alt: string };
+export type PostSlide = { kind: "cover" } | ProjectSlide;
 
 // A project as a carousel post, with its neighbours for ‹ › navigation.
 export interface ProjectPost {
@@ -124,7 +151,8 @@ export interface GridTile {
   title: string;
   caption: string;
   image: string | null;
-  language?: string;
+  // Projects: the tile is the post's cover (only what the cover draws).
+  project?: Pick<Project, "name" | "theme" | "cover">;
   // Reposts: whose content it is.
   author?: string | null;
 }

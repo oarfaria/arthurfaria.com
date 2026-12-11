@@ -2,29 +2,13 @@
 
 import { useRef, useState } from "react";
 import type { PostSlide, Project } from "@/content/types";
-import { languageDot } from "../languageColors";
+import { ProjectCover, ProjectSlideBody } from "./ProjectSlides";
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
       <path d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
     </svg>
-  );
-}
-
-function Cover({ project }: { project: Project }) {
-  return (
-    <div className="flex h-full w-full flex-col justify-between bg-linear-to-br from-[#1c1c1f] via-[#121214] to-[#0b0b0d] p-8 md:p-12">
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/40">Project</span>
-      <div className="flex flex-col gap-4">
-        <h2 className="break-words font-mono text-3xl font-bold text-white md:text-5xl">{project.name}</h2>
-        <p className="max-w-md text-base text-white/70 md:text-lg">{project.description}</p>
-      </div>
-      <span className="flex items-center gap-2 text-sm font-semibold text-white/80">
-        <span className={`h-2.5 w-2.5 rounded-full ${languageDot(project.language)}`} />
-        {project.language}
-      </span>
-    </div>
   );
 }
 
@@ -62,11 +46,9 @@ export function PostCarousel({ project, slides }: { project: Project; slides: Po
             aria-hidden={i !== index}
           >
             {slide.kind === "cover" ? (
-              <Cover project={project} />
+              <ProjectCover project={project} />
             ) : (
-              // Remote screenshots/GitHub cards: plain img keeps hosts out of next.config.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={slide.src} alt={slide.alt} loading="lazy" className="h-full w-full object-contain" />
+              <ProjectSlideBody project={project} slide={slide} active={i === index} />
             )}
           </div>
         ))}
@@ -99,7 +81,7 @@ export function PostCarousel({ project, slides }: { project: Project; slides: Po
           )}
           <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1" aria-hidden="true">
             {slides.map((_, i) => (
-              <span key={i} className={`h-1.5 w-1.5 rounded-full transition ${i === index ? "bg-white" : "bg-white/40"}`} />
+              <span key={i} className={`h-1.5 w-1.5 rounded-full shadow-[0_0_2px_rgba(0,0,0,0.7)] transition ${i === index ? "bg-white" : "bg-white/50"}`} />
             ))}
           </div>
         </>
