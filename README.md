@@ -1,284 +1,306 @@
-# arthurfaria.com
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="arthurfaria.com" width="640">
+</p>
 
-A "brainrot portfolio" — a personal portfolio built as an Instagram Reels-style vertical feed. Each section (Welcome, Work Experience, Projects, etc.) is a full-screen snap-scroll reel with looping background videos playing underneath the content.
+<p align="center">
+  <b>My portfolio, built as an Instagram profile.</b><br>
+  Experience as reels over brainrot videos, projects as posts, comments on everything, and a DM box that lands in my inbox.
+</p>
 
-Built with **Next.js 16**, **React 19**, and **Tailwind CSS 4**.
+<p align="center">
+  <a href="https://www.arthurfaria.com"><img src="https://img.shields.io/badge/live-arthurfaria.com-0095f6?style=flat-square" alt="Live site"></a>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/Tailwind-4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/deployed%20on-Vercel-000000?style=flat-square&logo=vercel" alt="Vercel">
+</p>
 
-## Project Structure
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="arthurfaria.com demo" width="100%">
+</p>
 
-```
-arthurfaria.com/
-├── app/
-│   ├── page.tsx              # `/` — profile (header, highlights, tabbed grid)
-│   ├── reels/page.tsx        # `/reels` — the reels feed
-│   ├── r/[slug]/page.tsx     # `/r/<slug>` — feed opened on one reel (deep link)
-│   ├── p/[slug]/page.tsx     # `/p/<slug>` — a project post as a page
-│   ├── @modal/               # parallel slot: `/p/<slug>` as a modal over the page
-│   ├── _feed/FeedPage.tsx    # builds the feed's reels from content
-│   ├── layout.tsx            # root layout — messages panel, modal slot, font
-│   └── api/
-│       ├── send/route.ts     # POST /api/send — validated, forwarded to Resend
-│       ├── likes/[reelId]/   # GET / POST / DELETE — like counts via Supabase
-│       └── comments/[reelId]/# GET / POST — comments via Supabase
-├── content/                  # all site content, typed and validated at load
-│   ├── experiences.ts, projects.ts, education.ts, profile.ts, media.ts
-│   ├── saved.yaml            # saved items (reposts) — see "Saved Items"
-│   ├── saved-schema.mjs      # saved.yaml schema, shared with bin/import_saved
-│   └── index.ts              # feed, grid and post helpers
-├── components/
-│   ├── profile/              # profile header, tabs and post grid
-│   ├── post/                 # post carousel, details column, view and modal
-│   ├── messages/             # DM-style contact panel and pill
-│   ├── ReelsFeed.tsx         # snap-scroll feed, active reel, URL sync, ↑↓/J/K
-│   ├── Reel.tsx              # reel shell: caption column, sound, actions, comments
-│   ├── ReelActions.tsx       # like, comment, repost, send, save, more
-│   ├── ReelCaption.tsx       # desktop caption beside the reel
-│   ├── ReelVideo.tsx         # autoplaying looped <video> with progress bar
-│   ├── ReelExperience.tsx    # experience reel content
-│   ├── CommentSection.tsx    # comments sheet (mobile) / panel (desktop)
-│   └── Sidebar.tsx           # sidebar and mobile nav
-├── lib/
-│   ├── supabase.ts           # Supabase client (service role, server-side only)
-│   ├── substack.ts           # Substack feed for the profile grid
-│   └── site.ts               # site URL and Open Graph defaults
-└── bin/
-    ├── download_video        # Python script to download & trim background videos
-    └── import_saved          # adds/enriches saved items in content/saved.yaml
-```
+<p align="center"><sub>Comments and saved posts in the screenshots are mock data.</sub></p>
 
-## Environment Variables
+## Elevator Pitch
 
-Copy `.env.example` to `.env` and fill in the values:
+Minor rant incoming: portfolios are boring. A white page, a hero with a headshot, three cards of projects nobody clicks, and a contact form that feels like filing a support ticket. Recruiters skim it in ten seconds and close the tab.
 
-```bash
-cp .env.example .env
-```
+Meanwhile, everyone already knows how to read one app without thinking: Instagram. You know the profile tells you who someone is, the grid is what they make, reels are where you lose an hour, and the DM button is how you say hi.
 
-| Variable | Description |
-|---|---|
-| `RESEND_API_KEY` | API key from [resend.com](https://resend.com) |
-| `PERSONAL_EMAIL` | Email address that receives contact form submissions |
-| `SUPABASE_URL` | Your Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only, never exposed to the client) |
-| `COMMENT_VOTER_SALT` | Any long random string. Salts the hashed IP that makes comment likes one-per-visitor (no raw IP is stored) |
+So this portfolio *is* that. My experience is a reel feed playing over Subway Surfers and slime videos. My projects are posts with a carousel and comments. Things I saved around the web live in a Saved board, each with why it stuck with me. And the DM box sends me an email.
 
-## Getting Started
+## Table of contents
 
-### Prerequisites
+- [Features](#features)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Getting started](#getting-started)
+- [Editing the content](#editing-the-content)
+- [How it works](#how-it-works)
+- [Project structure](#project-structure)
+- [Q&A](#qa)
 
-- Node.js 20+
-- npm (or yarn / pnpm / bun)
+## Features
 
-### Install & Run
+### A profile you already know how to read
 
-```bash
-npm install
-npm run dev
-```
+Bio, stats, links, highlights and a tabbed grid: posts, reels, reposts, saved and tagged. Every highlight and tile opens the right reel or post.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+<p align="center">
+  <img src="docs/assets/profile.png" alt="Profile page" width="100%">
+</p>
 
-### Other Scripts
+### Experience as reels
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Build for production |
-| `npm run start` | Start the production server |
-| `npm run lint` | Run ESLint |
+Each job is a full-screen reel with a looping brainrot video underneath, a caption with the role, dates and stack, and the usual action bar: like, comment, repost, send, save. Scroll, swipe, or use `J`/`K` and the arrows. Every reel has its own link (`/r/<slug>`), so you can send someone straight to one.
 
-## How Background Videos Work
+<p align="center">
+  <img src="docs/assets/reel-comments.png" alt="Reel with the comments panel open" width="100%">
+</p>
 
-Each experience reel has a looping background video sourced from `public/reels/brainrot/`. At request time, `app/page.tsx` reads that directory, shuffles all `.mp4` files, and picks 3 at random — one per experience reel. Videos in this folder are gitignored and must be added locally (for now).
+### Projects as posts
 
-## Adding Background Videos
+Projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page.
 
-Use the `bin/download_video` script to download a clip from any URL (YouTube, Instagram, etc.), trim it to the segment you want, and drop it directly into `public/reels/brainrot/`.
+<p align="center">
+  <img src="docs/assets/post.png" alt="Project post modal" width="100%">
+</p>
+
+### Comments on everything
+
+Reels and posts take comments (saved items too, when they show up in the reel feed as reposts): replies one level deep, likes (one per visitor, no account needed), my replies marked as the author, a pinned comment on top, and sorting by most relevant or newest. No sign-up: you can comment as anonymous or pick a name.
+
+### A Saved board
+
+Threads, videos and articles I saved around the web, each with a short take on why it stuck with me. Browse them as a board, a feed or a list, filter by category, and open any one for the original post and my notes.
+
+<p align="center">
+  <img src="docs/assets/saved.png" alt="Saved board" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/saved-detail.png" alt="A saved item with my insight" width="100%">
+</p>
+
+### Search everything with `Ctrl` + `K`
+
+Projects, experience and saved posts in one search box, keyboard first.
+
+<p align="center">
+  <img src="docs/assets/search.gif" alt="Searching with Ctrl+K" width="100%">
+</p>
+
+### DMs that land in my inbox
+
+The Messages panel looks like a DM thread, but it sends me an email (through [Resend](https://resend.com)), with your address as the reply-to.
+
+<p align="center">
+  <img src="docs/assets/messages.png" alt="Messages panel" width="100%">
+</p>
+
+### Made for your phone
+
+On mobile it's the app: bottom tab bar, swipeable reels, and comments in a bottom sheet.
+
+<p align="center">
+  <img src="docs/assets/mobile.png" alt="Profile, reel and comments on mobile" width="100%">
+</p>
+
+### Looks good when shared
+
+Every page has a 1200×630 share card for WhatsApp, X and LinkedIn, generated at build time, plus an outlined `af` favicon.
+
+<p align="center">
+  <img src="docs/assets/share-card.png" alt="Share card" width="600">
+</p>
+
+## Keyboard shortcuts
+
+| Where | Key | Action |
+| --- | --- | --- |
+| Anywhere | `Ctrl` / `⌘` + `K` | Search |
+| Reels | `J` / `↓`, `K` / `↑` | Next / previous reel |
+| Post | `←` / `→` | Previous / next post |
+| Saved item | `J` / `↓`, `K` / `↑` | Next / previous item |
+| Search | `↑` / `↓`, `Enter` | Pick a result |
+| Overlays | `Esc` | Close (in a comment field, the first `Esc` just leaves it) |
+
+## Getting started
 
 ### Requirements
 
-Install the two system dependencies before running the script:
+- [Node.js](https://nodejs.org) 20 or newer
+- A [Supabase](https://supabase.com) project, for likes and comments
+- A [Resend](https://resend.com) API key, for the DM box
 
-```bash
-# macOS
-brew install yt-dlp ffmpeg
+The site runs without them, but likes, comments and messages won't work.
 
-# Ubuntu / Debian
-sudo apt install yt-dlp ffmpeg
+### Install and run
+
+```sh
+git clone https://github.com/oarfaria/arthurfaria.com.git
+cd arthurfaria.com
+npm install
+cp .env.example .env   # then fill it in
+npm run dev
 ```
 
-### Usage
+Open [http://localhost:3000](http://localhost:3000).
 
-```bash
-./bin/download_video URL [OUTPUT_FILENAME] [START] [END] [--dest DIR]
+### Environment variables
+
+| Variable | What it's for |
+| --- | --- |
+| `SUPABASE_URL` | Your Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key. Server-side only, never sent to the browser |
+| `RESEND_API_KEY` | API key from [resend.com](https://resend.com) |
+| `PERSONAL_EMAIL` | Where DMs are delivered |
+| `COMMENT_VOTER_SALT` | Any long random string (`openssl rand -hex 32`). Salts the IP hash that keeps comment likes one per visitor |
+
+### Database
+
+The schema is a single migration in [`supabase/`](supabase/README.md). With the [Supabase CLI](https://supabase.com/docs/guides/cli) logged in:
+
+```sh
+supabase link --project-ref <your-project-ref>
+supabase db push --remote
 ```
 
-| Argument | Required | Default | Description |
-|---|---|---|---|
-| `URL` | yes | — | Video URL to download |
-| `OUTPUT_FILENAME` | no | `output.mp4` | Name of the trimmed output file |
-| `START` | no | `00:00:00` | Trim start timestamp (`HH:MM:SS` or `MM:SS`) |
-| `END` | no | `00:00:30` | Trim end timestamp (`HH:MM:SS` or `MM:SS`) |
-| `--dest DIR` | no | `public/reels/brainrot/` | Output directory (absolute or relative to project root) |
+### Scripts
 
-### Examples
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npx tsc --noEmit` | Type check |
 
-Download the first 30 seconds into the default folder:
+## Editing the content
 
-```bash
-./bin/download_video "https://youtube.com/watch?v=xxx"
-```
+Everything on the site lives in [`content/`](content), typed and validated when it loads. Edit, commit, push: the next deploy publishes it.
 
-Download a specific segment with a custom filename:
+| File | What's in it |
+| --- | --- |
+| `profile.ts` | Name, handle, bio, stats and links |
+| `experiences.ts` | Jobs, shown as reels |
+| `projects.ts` | Projects, shown as posts |
+| `education.ts` | The education reel |
+| `media.ts` | The pool of background videos |
+| `saved.yaml` | Saved items (see below) |
+| `updates.ts` | What's new, shown in the Updates panel |
+| `now.ts` | Stories behind the profile photo, or the link it opens |
 
-```bash
-./bin/download_video "https://youtube.com/watch?v=xxx" subway_surfers.mp4 00:01:00 00:02:30
-```
+### Saved items
 
-Save to a different directory:
-
-```bash
-./bin/download_video "https://youtube.com/watch?v=xxx" clip.mp4 00:00:10 00:01:10 --dest public/reels/custom
-```
-
-### What the script does
-
-1. Downloads the best quality `.mp4` available via `yt-dlp`
-2. Trims between `START` and `END` using `ffmpeg -c copy` (fast, no re-encode)
-3. Saves the trimmed file to the destination directory
-4. Deletes the original full download
-
-After running, the trimmed `.mp4` is immediately available as a reel background on the next page load (if the dest was public/reels/brainrot).
-
-## Saved Items (Reposts)
-
-Posts I saved on X and around the web live in `content/saved.yaml`, each with my own title and take ("insight"). The file is versioned with the code: edit it, commit, push, and the next deploy publishes it.
-
-### Workflow
-
-```bash
-# 1. Add one or more links (new items start as drafts)
+```sh
+# 1. Add one or more links (they start as drafts)
 ./bin/import_saved "https://x.com/someone/status/123" "https://example.com/article"
 
-# 2. Open content/saved.yaml, write `title` and `insight`, set `status: published`
+# 2. In content/saved.yaml, write `title` and `insight`, set `status: published`
 
-# 3. Check it locally (`npm run dev` → profile → Reposts tab), then commit and push
+# 3. Check it locally (profile → Reposts, or /saved), then commit and push
 ```
+
+The script fetches the author, original text and thumbnail (oEmbed for X and YouTube, Open Graph tags for everything else). It never writes `title` or `insight`, and running it twice never duplicates an item. Only `published` items with an insight show up, and a bad edit fails the build with a list of what's wrong.
+
+<details>
+<summary><b>Fields and script options</b></summary>
 
 `./bin/import_saved` with no links fills in missing details for existing items; `--refresh` re-fetches them for every item; `--dry-run` prints the result without writing.
 
-### What the script does
-
-- Fetches author, original text and thumbnail via **oEmbed** (X, YouTube) or the page's **Open Graph** tags (everything else).
-- Is **idempotent**: items are keyed by `source_url` (tracking params dropped, `twitter.com` = `x.com`), so running it twice never duplicates.
-- **Never writes `title` or `insight`** — those are yours.
-- **Never downloads media**: only remote URLs (e.g. thumbnails) are stored.
-
-### Rules the site enforces
-
-- Only `status: published` items **with an insight** are shown.
-- `content/saved.yaml` is validated at build time (`content/saved-schema.mjs`): a bad edit fails the build with the list of problems instead of shipping broken items.
-
 | Field | Written by | Notes |
-|---|---|---|
-| `id`, `slug`, `source`, `source_url`, `saved_at` | script (on add) | `slug` can be renamed by hand (kebab-case, unique) |
+| --- | --- | --- |
+| `id`, `slug`, `source`, `source_url`, `saved_at` | script, on add | `slug` can be renamed by hand (kebab-case, unique) |
 | `author`, `author_url`, `kind`, `poster_url`, `media_url`, `media_count`, `original_text` | script | filled when empty; `--refresh` overwrites |
 | `title`, `insight`, `category`, `show_in_feed`, `status` | you | `status: draft` → `published` |
 
-## How Email Sending Works
+</details>
 
-Contact messages (the DM panel, `components/messages/MessagesPanel.tsx`) are delivered via **[Resend](https://resend.com)**, a transactional email API.
+### Background videos
 
-### Flow
+Reel backgrounds are short clips hosted on Cloudinary and listed in `content/media.ts`; each reel picks one. To add a clip, cut it with `bin/download_video`, upload it to Cloudinary and add its URL to the list:
 
-```
-User fills form → POST /api/send → Resend API → your inbox
-```
-
-1. The Messages panel (`components/messages/MessagesPanel.tsx`) collects `name`, `email`, and `message` from the user.
-2. On submit it calls `POST /api/send` with those fields as JSON.
-3. `app/api/send/route.ts` instantiates the Resend client with `RESEND_API_KEY`, then calls `resend.emails.send()`.
-4. The email lands in the inbox configured by `PERSONAL_EMAIL`.
-5. On success the form shows a confirmation. On failure it falls back to a LinkedIn link so the user always has a way to reach out.
-
-### API route (`app/api/send/route.ts`)
-
-- Parses the JSON body (400 if it isn't JSON) and validates `name` (≤80), `email` (valid format, ≤120) and `message` (≤4000); anything missing or invalid → **400**.
-- Sends with `resend.emails.send()` to `PERSONAL_EMAIL`, with **`replyTo` set to the sender**, so replying to the email answers them directly. The sender's name and address are also appended to the body.
-- Resend errors → **500** with the error message.
-
-The sender domain (`onboarding@resend.dev`) is Resend's shared sandbox domain. To send from a custom domain, verify it in the Resend dashboard and update the `from` field.
-
-## How Supabase Is Used
-
-**[Supabase](https://supabase.com)** provides the PostgreSQL database that stores likes and comments for each reel. All database access happens server-side via the service role key — it is never exposed to the browser.
-
-### Client setup (`lib/supabase.ts`)
-
-```ts
-import { createClient } from '@supabase/supabase-js';
-
-export const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-);
+```sh
+./bin/download_video "https://youtube.com/watch?v=xxx" subway_surfers.mp4 00:01:00 00:01:30
 ```
 
-### Database schema
+<details>
+<summary><b>Options</b></summary>
 
-Two tables are required:
+Needs `yt-dlp` and `ffmpeg` (`brew install yt-dlp ffmpeg`, or `sudo apt install yt-dlp ffmpeg`).
 
-**`reel_likes`**
-
-| Column | Type | Notes |
-|---|---|---|
-| `reel_id` | `text` | Primary key — matches the reel's identifier |
-| `count` | `integer` | Current like count |
-
-Incrementing and decrementing are done through two Supabase RPC functions to avoid race conditions:
-
-```sql
--- increment_like
-UPDATE reel_likes SET count = count + 1 WHERE reel_id = p_reel_id;
-INSERT INTO reel_likes (reel_id, count)
-  SELECT p_reel_id, 1
-  WHERE NOT EXISTS (SELECT 1 FROM reel_likes WHERE reel_id = p_reel_id);
-
--- decrement_like
-UPDATE reel_likes SET count = GREATEST(count - 1, 0) WHERE reel_id = p_reel_id;
+```sh
+./bin/download_video URL [OUTPUT_FILENAME] [START] [END] [--dest DIR]
 ```
 
-**`reel_comments`**
+| Argument | Default | Description |
+| --- | --- | --- |
+| `URL` | (required) | Video URL |
+| `OUTPUT_FILENAME` | `output.mp4` | Name of the trimmed file |
+| `START` | `00:00:00` | Trim start (`HH:MM:SS` or `MM:SS`) |
+| `END` | `00:00:30` | Trim end |
+| `--dest DIR` | `public/reels/brainrot/` | Output directory (local only, gitignored) |
 
-| Column | Type | Notes |
-|---|---|---|
-| `id` | `uuid` | Primary key, auto-generated |
-| `reel_id` | `text` | Associated reel |
-| `username` | `text` | Optional — `null` for anonymous comments |
-| `content` | `text` | Comment body |
-| `created_at` | `timestamptz` | Auto-set on insert |
-| `parent_id` | `uuid` | Reply to this comment (`null` = top level); deleting a comment deletes its replies |
-| `like_count` | `integer` | Comment likes, changed via `increment_comment_like` / `decrement_comment_like` |
-| `is_author` | `boolean` | Written by me (author badge) |
-| `pinned` | `boolean` | Shown first |
-| `hidden` | `boolean` | Moderated: not shown |
+It downloads the best `.mp4`, trims it with `ffmpeg -c copy` (no re-encode) and deletes the full download.
 
-The schema is versioned in [`supabase/`](supabase/README.md), with instructions for running migrations.
+</details>
 
-### API routes
+## How it works
+
+<details>
+<summary><b>Implementation notes</b></summary>
+
+- **Framework**: Next.js 16 App Router with React 19 and Tailwind CSS 4. The profile is static and revalidated hourly (so new Substack posts show up); reels, posts and saved items are rendered from `content/`.
+- **Routes**: `/` profile, `/reels` feed, `/r/<slug>` feed opened on one reel, `/p/<slug>` post, `/saved` and `/saved/<slug>`. Posts opened from the grid use a parallel route slot (`app/@modal`), so they're a modal over the profile and a full page when shared.
+- **Data**: likes and comments live in Supabase Postgres. The site only talks to it from the server, with the service role key. Row level security is on in every table with no policies and the public roles have no grants, so the public `anon` key can't read or write anything. See [`supabase/README.md`](supabase/README.md).
+- **Comments**: threads, validation, a honeypot field and a per-IP rate limit live in `lib/comments.ts`. Comment likes are one per visitor, keyed by a salted hash of the IP (no raw IP is stored). Hidden comments are never returned or counted.
+- **Email**: `POST /api/send` validates the message and sends it with [Resend](https://resend.com), with `replyTo` set to the sender.
+- **Share card and icons**: `app/opengraph-image.tsx` draws the card with `next/og` at build time; the `af` favicon and Apple icon are outlined paths, so they don't depend on a font.
+
+</details>
+
+<details>
+<summary><b>API routes</b></summary>
 
 | Route | Method | What it does |
-|---|---|---|
-| `/api/likes/[reelId]` | `GET` | Returns `{ count }` from `reel_likes` |
-| `/api/likes/[reelId]` | `POST` | Calls `increment_like` RPC |
-| `/api/likes/[reelId]` | `DELETE` | Calls `decrement_like` RPC |
-| `/api/comments/[reelId]` | `GET` | Visible comments as threads: pinned, then most liked, then newest; replies (oldest first) under `replies`. `?count=1` returns the visible count |
-| `/api/comments/[reelId]` | `POST` | New comment `{ content, username?, parent_id? }`. Replies go one level deep (400 otherwise). A filled `website` honeypot is accepted and dropped. 5 per minute per IP (429 + `Retry-After`) |
-| `/api/comments?ids=a,b` | `GET` | Visible comment counts for up to 50 reels (`visible_comment_counts`) |
-| `/api/comment-likes/[commentId]` | `POST` / `DELETE` | Like / unlike a comment, once per visitor (salted IP hash in `reel_comment_likes`); returns `{ count }`. 404 for hidden comments. 30 per minute per IP |
+| --- | --- | --- |
+| `/api/likes/[reelId]` | `GET` / `POST` / `DELETE` | Read, add or remove a reel like |
+| `/api/likes?ids=a,b` | `GET` | Like counts for several reels |
+| `/api/comments/[reelId]` | `GET` | Visible comments as threads (pinned, then most liked, then newest). `?count=1` returns just the count |
+| `/api/comments/[reelId]` | `POST` | New comment `{ content, username?, parent_id? }`. 5 per minute per IP |
+| `/api/comments?ids=a,b` | `GET` | Visible comment counts for up to 50 reels |
+| `/api/comment-likes/[commentId]` | `POST` / `DELETE` | Like or unlike a comment, once per visitor. 30 per minute per IP |
+| `/api/send` | `POST` | Send a DM `{ name, email, message }` as an email |
 
-Comment rules (threading, validation, honeypot, rate limit) live in `lib/comments.ts`. The rate limit is in memory, per server instance: enough to keep casual spam out. Hidden comments (`hidden = true`, set in the Supabase dashboard) are never returned or counted.
+</details>
 
-### Client-side like persistence
+## Project structure
 
-To avoid a round-trip on every page load, the `LikeButton` component stores whether the current user has liked a reel in `localStorage` under the key `liked_{reelId}`. The actual count is always fetched from Supabase; localStorage only tracks the liked/not-liked toggle state per device.
+```
+arthurfaria.com/
+├── app/                  # routes, API, share image and icons
+│   ├── @modal/           # posts as a modal over the current page
+│   ├── r/  p/  saved/    # reel, post and saved item pages
+│   └── api/              # likes, comments, comment likes, send
+├── components/           # profile, reels, posts, comments, saved, search, messages
+├── content/              # everything the site shows (see "Editing the content")
+├── lib/                  # Supabase client, comment rules, search, site metadata
+├── supabase/             # schema migration and rollback
+├── bin/                  # import_saved, download_video
+└── docs/assets/          # README images
+```
+
+## Q&A
+
+**Is this affiliated with Instagram or Meta?**
+No. It's a personal portfolio that borrows Instagram's layout because everyone already knows how to read it.
+
+**Why brainrot videos?**
+Because a list of job titles doesn't hold anyone's attention, and Subway Surfers does.
+
+**Do I need an account to comment or like?**
+No. Comments are anonymous unless you pick a name, and likes are counted once per visitor without an account.
+
+**Where do my messages go?**
+Straight to my email. Leave your address if you want a reply.
