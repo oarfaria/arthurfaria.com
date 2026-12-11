@@ -256,6 +256,13 @@ UPDATE reel_likes SET count = GREATEST(count - 1, 0) WHERE reel_id = p_reel_id;
 | `username` | `text` | Optional — `null` for anonymous comments |
 | `content` | `text` | Comment body |
 | `created_at` | `timestamptz` | Auto-set on insert |
+| `parent_id` | `uuid` | Reply to this comment (`null` = top level); deleting a comment deletes its replies |
+| `like_count` | `integer` | Comment likes, changed via `increment_comment_like` / `decrement_comment_like` |
+| `is_author` | `boolean` | Written by me (author badge) |
+| `pinned` | `boolean` | Shown first |
+| `hidden` | `boolean` | Moderated: not shown |
+
+The schema is versioned in [`supabase/`](supabase/README.md), with instructions for running migrations.
 
 ### API routes
 
