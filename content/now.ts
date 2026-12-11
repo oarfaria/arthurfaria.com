@@ -18,11 +18,8 @@ export interface NowStory {
   link?: { label: string; href: string };
 }
 
-export const nowStories: NowStory[] = [
-  {
-    id: "2026-12-rickroll",
-    date: "2026-12-11",
-    text: "What I'm working on right now",
-    link: { label: "Take a look", href: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-  },
-];
+export const nowStories: NowStory[] = [];
+
+// Clicking the profile photo opens this in a new tab, with a story ring
+// until it's been clicked once.
+export const avatarLink = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";

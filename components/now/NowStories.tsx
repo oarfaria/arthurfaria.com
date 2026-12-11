@@ -62,7 +62,7 @@ function useSeen(): Set<string> | null {
 // The profile avatar. With stories, it opens them: a gradient ring while any
 // is unseen, a grey one once all are seen (like Instagram); without stories,
 // it's just the photo.
-export function NowAvatar({ stories, children }: { stories: NowStory[]; children: React.ReactNode }) {
+export function NowAvatar({ stories, link, children }: { stories: NowStory[]; link?: string; children: React.ReactNode }) {
   const seen = useSeen();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -77,6 +77,16 @@ export function NowAvatar({ stories, children }: { stories: NowStory[]; children
       <span className="block rounded-full bg-[#0C1014] p-[3px]">{children}</span>
     </span>
   );
+  if (link) {
+    const fresh = seen === null || !seen.has(link);
+    return (
+      <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => markSeen(link)} className="shrink-0 rounded-full">
+        <span className="block shrink-0 rounded-full p-[3px]" style={{ background: fresh ? IG_GRADIENT : SEEN_RING }}>
+          <span className="block rounded-full bg-[#0C1014] p-[3px]">{children}</span>
+        </span>
+      </a>
+    );
+  }
   if (stories.length === 0) return frame;
 
   // Start at the first unseen story, like Instagram.
