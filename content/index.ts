@@ -3,7 +3,7 @@ import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { experienceVideo, videoThumbnail } from "./media";
 import { getPublishedSaved, type SavedItem } from "./saved";
-import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SubstackPost } from "./types";
+import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SavedDetail, SubstackPost } from "./types";
 
 export type * from "./types";
 
@@ -105,10 +105,37 @@ export function getSavedBoard(): SavedBoard {
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([name], i) => ({ name, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }));
   return {
-    cards: items.map((item) => ({ id: item.id, slug: item.slug, repost: toRepost(item), badge: savedBadge(item), savedAt: item.saved_at })),
+    cards: items.map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      repost: toRepost(item),
+      badge: savedBadge(item),
+      savedAt: item.saved_at,
+      reelId: `saved-${item.id}`,
+      mediaCount: item.media_count,
+      inFeed: item.show_in_feed,
+    })),
     categories,
     updatedAt: items[0]?.saved_at ?? null,
   };
+}
+
+export function getSavedDetail(slug: string): SavedDetail | undefined {
+  const { cards } = getSavedBoard();
+  const index = cards.findIndex((card) => card.slug === slug);
+  if (index === -1) return undefined;
+  return {
+    card: cards[index],
+    index,
+    total: cards.length,
+    prevSlug: cards[index - 1]?.slug ?? null,
+    nextSlug: cards[index + 1]?.slug ?? null,
+    items: cards.map((card) => ({ slug: card.slug, title: card.repost.title })),
+  };
+}
+
+export function getSavedSlugs(): string[] {
+  return getPublishedSaved().map((item) => item.slug);
 }
 
 // One repost after every REPOST_EVERY of my own reels.
