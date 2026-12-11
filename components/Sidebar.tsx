@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMessages } from "./messages/MessagesContext";
+import { useSearch } from "./search/SearchContext";
 import {
   HomeIcon,
   MessagesIcon,
@@ -24,24 +25,23 @@ interface NavItem {
   // Where the item goes. `null` = not built yet: rendered disabled.
   href: string | null;
   // Opens a panel instead of navigating.
-  action?: "messages";
+  action?: "messages" | "search";
 }
 
-// Destinations without a screen yet (search, updates) are disabled
-// until their issues land. The profile is the site's home, so Home and
+// Destinations without a screen yet (updates) are disabled until their
+// issues land. Search and Messages open panels. The profile is the site's home, so Home and
 // Profile share `/`; Messages opens the DM panel.
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", Icon: HomeIcon, href: "/" },
   { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
-  { key: "search", label: "Search", Icon: SearchIcon, href: null },
+  { key: "search", label: "Search", Icon: SearchIcon, href: null, action: "search" },
   { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
   { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null },
   { key: "saved", label: "Saved", Icon: SavedIcon, href: "/saved" },
   { key: "profile", label: "Profile", href: "/" },
 ];
 
-// Search is swapped back in for More once it exists (#23).
-const MOBILE_KEYS: NavKey[] = ["home", "reels", "messages", "profile"];
+const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", "messages", "profile"];
 
 const MORE_LINKS = [
   { label: "LinkedIn", href: "https://linkedin.com/in/arfaria" },
@@ -49,7 +49,7 @@ const MORE_LINKS = [
   { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
 
-function activeKeysFor(pathname: string, messagesOpen: boolean): NavKey[] {
+function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean): NavKey[] {
   const keys: NavKey[] = [];
   // `/p/*` is a post, usually a modal over the profile.
   if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
@@ -57,6 +57,7 @@ function activeKeysFor(pathname: string, messagesOpen: boolean): NavKey[] {
   else if (pathname === "/saved" || pathname.startsWith("/saved/")) keys.push("saved");
   // The DM panel opens over the page, which stays current.
   if (messagesOpen) keys.push("messages");
+  if (searchOpen) keys.push("search");
   return keys;
 }
 
@@ -75,7 +76,8 @@ function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; cl
 function useActiveKeys() {
   const pathname = usePathname();
   const { open } = useMessages();
-  const keys = activeKeysFor(pathname, open);
+  const { open: searchOpen } = useSearch();
+  const keys = activeKeysFor(pathname, open, searchOpen);
   return (key: NavKey) => keys.includes(key);
 }
 
@@ -93,6 +95,23 @@ function NavEntry({
   children: React.ReactNode;
 }) {
   const { toggleMessages } = useMessages();
+  const { toggleSearch } = useSearch();
+  if (item.action === "search") {
+    return (
+      <button
+        type="button"
+        onClick={toggleSearch}
+        aria-label={item.label}
+        aria-keyshortcuts="Control+K Meta+K"
+        title="Search (Ctrl/⌘ K)"
+        aria-expanded={active}
+        aria-haspopup="dialog"
+        className={className}
+      >
+        {children}
+      </button>
+    );
+  }
   if (item.action === "messages") {
     return (
       <button
