@@ -16,6 +16,21 @@ export interface ReelData {
   hasVideo?: boolean;
 }
 
+function isTypingTarget(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
+function Chevron({ up }: { up: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+      <path d={up ? "M5 15l7-7 7 7" : "M5 9l7 7 7-7"} />
+    </svg>
+  );
+}
+
 interface ReelsFeedProps {
   reels: ReelData[];
   // Reel to open on (deep link /r/[slug]); defaults to the first.
@@ -125,6 +140,61 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
     [reels[activeIndex]?.id, reels[activeIndex + 1]?.id].filter(Boolean)
   );
 
+  // One reel at a time, from the arrow buttons or ↑/↓ and J/K. Steps taken
+  // before the smooth scroll settles build on the pending target, so two
+  // quick presses move two reels.
+  const pendingIndexRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (pendingIndexRef.current === activeIndex) pendingIndexRef.current = null;
+  }, [activeIndex]);
+  // Once scrolling settles (or the user scrolled elsewhere), start from
+  // wherever the feed actually is.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const clear = () => {
+      pendingIndexRef.current = null;
+    };
+    scroller.addEventListener("scrollend", clear);
+    return () => scroller.removeEventListener("scrollend", clear);
+  }, []);
+  const step = (delta: number) => {
+    const from = pendingIndexRef.current ?? activeIndex;
+    const index = Math.min(Math.max(from + delta, 0), reels.length - 1);
+    if (index === from) return;
+    pendingIndexRef.current = index;
+    scrollToReel(reels[index].id);
+  };
+  const stepRef = useRef(step);
+  useEffect(() => {
+    stepRef.current = step;
+  });
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      // Typing, a modal, an open menu or the comments panel (whose list the
+      // arrows should scroll): not ours.
+      if (
+        isTypingTarget(e.target) ||
+        document.querySelector('[aria-modal="true"], [aria-expanded="true"], [data-comments-open]')
+      ) {
+        return;
+      }
+      const key = e.key.toLowerCase();
+      const delta = key === "arrowdown" || key === "j" ? 1 : key === "arrowup" || key === "k" ? -1 : 0;
+      if (!delta) return;
+      // Stop the browser's own arrow scroll so it moves exactly one reel.
+      e.preventDefault();
+      stepRef.current(delta);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const arrowButton =
+    "flex h-11 w-11 items-center justify-center rounded-full bg-[#262629] text-white transition hover:bg-[#363639] aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-[#262629]";
+
   return (
     <ReelsContext.Provider
       value={{ activeReelId, scrollToReel, muted, setMuted, likeCounts, commentCounts, bumpLikeCount, bumpCommentCount }}
@@ -154,6 +224,15 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
           ))}
         </div>
         {mobileNav}
+      </div>
+      <div className="fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-3 md:flex" aria-label="Reel navigation" role="group">
+        {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}
+        <button type="button" onClick={() => step(-1)} aria-disabled={activeIndex <= 0} aria-label="Previous reel" title="Previous reel (↑ or K)" className={arrowButton}>
+          <Chevron up />
+        </button>
+        <button type="button" onClick={() => step(1)} aria-disabled={activeIndex >= reels.length - 1} aria-label="Next reel" title="Next reel (↓ or J)" className={arrowButton}>
+          <Chevron up={false} />
+        </button>
       </div>
     </ReelsContext.Provider>
   );

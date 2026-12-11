@@ -163,8 +163,8 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
 
   return (
     <ReelActiveContext.Provider value={{ isActive, shouldPreload }}>
-      {/* md+: centred in the space beside the fixed 76px sidebar. */}
-      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start md:pl-[76px]">
+      {/* md+: centred between the fixed 76px sidebar and the feed's ↑↓ arrows. */}
+      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start md:pl-[76px] md:pr-[76px]">
         {/* xl+: caption beside the reel (Instagram web). The column is always
             there, so the reel keeps its place whether or not it has a caption. */}
         <div className="hidden w-[280px] shrink-0 flex-col justify-end pb-[8%] pr-8 xl:flex">
