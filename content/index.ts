@@ -6,6 +6,7 @@ import { getPublishedSaved, type SavedItem } from "./saved";
 import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SavedDetail, SubstackPost } from "./types";
 
 export type * from "./types";
+import type { SearchItem } from "@/lib/search";
 
 // Content invariants, checked once at module load so a bad edit fails the
 // build instead of 500-ing the home page at request time.
@@ -276,3 +277,40 @@ export function getFeedEntryBySlug(slug: string): FeedEntry | undefined {
 }
 
 validateContent();
+
+// Everything the search panel can find: posts, my reels and saved items.
+export function getSearchIndex(): SearchItem[] {
+  const posts: SearchItem[] = projects.map((p) => ({
+    kind: "post",
+    title: p.name,
+    subtitle: p.description,
+    href: `/p/${p.slug}`,
+    keywords: `${p.language} project github`,
+  }));
+  const reels: SearchItem[] = [
+    ...experiences.map((e) => ({
+      kind: "reel" as const,
+      title: `${e.company} · ${e.role}`,
+      subtitle: e.period,
+      href: `/r/${e.slug}`,
+      keywords: `${e.label} ${e.stack.join(" ")} ${e.highlights.join(" ")}`,
+    })),
+    {
+      kind: "reel" as const,
+      title: education.label,
+      subtitle: education.description,
+      href: `/r/${education.slug}`,
+      keywords: "education",
+    },
+  ];
+  const saved: SearchItem[] = getSavedBoard().cards.map((card) => ({
+    kind: "saved",
+    title: card.repost.title,
+    subtitle: `${card.repost.handle ?? card.repost.authorName} · ${card.repost.sourceLabel}`,
+    href: `/saved/${card.slug}`,
+    // Kept short: the index ships with every page.
+    keywords: [card.repost.category, card.repost.kindLabel, card.repost.authorName].filter(Boolean).join(" "),
+  }));
+  return [...posts, ...reels, ...saved];
+}
+

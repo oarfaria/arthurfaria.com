@@ -6,6 +6,9 @@ import "./globals.css";
 import { MessagesProvider } from "@/components/messages/MessagesContext";
 import { MessagesPanel, MessagesPill } from "@/components/messages/MessagesPanel";
 import { OG_IMAGES, SITE_URL } from "@/lib/site";
+import { SearchProvider } from "@/components/search/SearchContext";
+import { SearchPanel } from "@/components/search/SearchPanel";
+import { getSearchIndex } from "@/content";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -31,10 +34,13 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
     <html lang="en">
       <body className={`${roboto.variable} antialiased`}>
         <MessagesProvider>
-          {children}
-          {modal}
-          <MessagesPill />
-          <MessagesPanel />
+          <SearchProvider items={getSearchIndex()}>
+            {children}
+            {modal}
+            <MessagesPill />
+            <MessagesPanel />
+            <SearchPanel />
+          </SearchProvider>
         </MessagesProvider>
         <Analytics />
         <SpeedInsights />
