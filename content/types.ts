@@ -151,6 +151,10 @@ export interface GridTile {
   title: string;
   caption: string;
   image: string | null;
+  // Experiences: pinned to the top of the grid (getGridTiles puts them
+  // first), with the video's still
+  // blurred under this text, so the cover follows whatever video is set.
+  pinned?: { eyebrow: string; title: string; subtitle: string; period: string };
   // Projects: the tile is the post's cover (only what the cover draws).
   project?: Pick<Project, "name" | "theme" | "cover">;
   // Reposts: whose content it is.
