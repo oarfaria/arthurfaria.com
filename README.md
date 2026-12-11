@@ -60,6 +60,7 @@ cp .env.example .env
 | `PERSONAL_EMAIL` | Email address that receives contact form submissions |
 | `SUPABASE_URL` | Your Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key (server-side only, never exposed to the client) |
+| `COMMENT_VOTER_SALT` | Any long random string. Salts the hashed IP that makes comment likes one-per-visitor (no raw IP is stored) |
 
 ## Getting Started
 
@@ -271,8 +272,12 @@ The schema is versioned in [`supabase/`](supabase/README.md), with instructions 
 | `/api/likes/[reelId]` | `GET` | Returns `{ count }` from `reel_likes` |
 | `/api/likes/[reelId]` | `POST` | Calls `increment_like` RPC |
 | `/api/likes/[reelId]` | `DELETE` | Calls `decrement_like` RPC |
-| `/api/comments/[reelId]` | `GET` | Returns all comments ordered by `created_at` |
-| `/api/comments/[reelId]` | `POST` | Inserts a new comment row |
+| `/api/comments/[reelId]` | `GET` | Visible comments as threads: pinned, then most liked, then newest; replies (oldest first) under `replies`. `?count=1` returns the visible count |
+| `/api/comments/[reelId]` | `POST` | New comment `{ content, username?, parent_id? }`. Replies go one level deep (400 otherwise). A filled `website` honeypot is accepted and dropped. 5 per minute per IP (429 + `Retry-After`) |
+| `/api/comments?ids=a,b` | `GET` | Visible comment counts for up to 50 reels (`visible_comment_counts`) |
+| `/api/comment-likes/[commentId]` | `POST` / `DELETE` | Like / unlike a comment, once per visitor (salted IP hash in `reel_comment_likes`); returns `{ count }`. 404 for hidden comments. 30 per minute per IP |
+
+Comment rules (threading, validation, honeypot, rate limit) live in `lib/comments.ts`. The rate limit is in memory, per server instance: enough to keep casual spam out. Hidden comments (`hidden = true`, set in the Supabase dashboard) are never returned or counted.
 
 ### Client-side like persistence
 
