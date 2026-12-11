@@ -38,7 +38,6 @@ export interface Education {
 }
 
 export type FeedEntry =
-  | { kind: "welcome"; reelId: string; slug: string; label: string }
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
   | { kind: "projects"; reelId: string; slug: string; label: string; title: string; projects: Project[] }
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
@@ -60,4 +59,18 @@ export interface SubstackPost {
   title: string;
   link: string;
   image: string | null;
+}
+
+export type GridTileKind = "reel" | "project" | "article";
+
+// One square (3:4) of the profile grid.
+export interface GridTile {
+  key: string;
+  href: string;
+  external: boolean;
+  kind: GridTileKind;
+  title: string;
+  caption: string;
+  image: string | null;
+  language?: string;
 }
