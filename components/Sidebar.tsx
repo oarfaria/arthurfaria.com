@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { profile } from "@/content/profile";
 import { useMessages } from "./messages/MessagesContext";
 import { useSearch } from "./search/SearchContext";
 import { useUpdates } from "./updates/UpdatesContext";
@@ -44,7 +45,8 @@ const NAV_ITEMS: NavItem[] = [
 const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", "updates", "messages", "profile"];
 
 const MORE_LINKS = [
-  { label: "LinkedIn", href: "https://linkedin.com/in/arfaria" },
+  { label: "X", href: profile.xUrl },
+  { label: "LinkedIn", href: profile.linkedinUrl },
   { label: "GitHub", href: "https://github.com/oarfaria" },
   { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
@@ -252,7 +254,7 @@ export function Sidebar() {
       }}
     >
       <Link href="/" className="flex h-10 items-center px-3 text-lg font-black tracking-tight text-white">
-        {expanded ? "arthurfaria" : "AF"}
+        {expanded ? profile.username : "af"}
       </Link>
 
       <nav className="flex flex-col gap-1">
