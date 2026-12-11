@@ -2,36 +2,19 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { CommentRow, CommentThread } from "@/lib/comments";
+import { CommentList, displayName, SortSelect } from "../comments/CommentList";
+import { CommentComposer, type CommentComposerHandle, type ReplyTarget } from "../comments/CommentComposer";
+import { useComments } from "../comments/useComments";
 import type { Project } from "@/content/types";
 import { profile } from "@/content/profile";
 import { useLike } from "../useLike";
 import { VerifiedBadge } from "../profile/ProfileIcons";
 
-interface Comment {
-  id: string;
-  username: string | null;
-  content: string;
-  created_at: string;
-}
-
-function timeAgo(iso: string): string {
-  const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 1) return "now";
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  const d = Math.floor(h / 24);
-  return d < 7 ? `${d}d` : `${Math.floor(d / 7)}w`;
-}
-
 function Avatar({ size = 32 }: { size?: number }) {
   return (
     <Image src="/Profile.jpg" alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   );
-}
-
-function AnonAvatar() {
-  return <span className="h-8 w-8 shrink-0 rounded-full bg-linear-to-br from-[#3a3a3d] to-[#1c1c1e]" aria-hidden="true" />;
 }
 
 function HeartIcon({ filled }: { filled: boolean }) {
@@ -61,23 +44,18 @@ function ShareIcon() {
 // Right column of a post: author, caption, comments, actions and the
 // comment field. Likes and comments live under the project's reelId.
 export function PostDetails({ project }: { project: Project }) {
-  const [comments, setComments] = useState<Comment[] | null>(null);
+  // Same reelId as the reel, so both show the same comments and likes.
+  const { threads, total, status, sort, setSort, liked: likedComments, toggleLike, post } = useComments(project.reelId, true);
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
   const [likeCount, setLikeCount] = useState<number | null>(null);
-  const [username, setUsername] = useState("");
-  const [content, setContent] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const composerRef = useRef<CommentComposerHandle>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const captionRef = useRef<HTMLDivElement>(null);
   const { liked, toggle } = useLike(project.reelId, (delta) => setLikeCount((c) => (c === null ? c : Math.max(0, c + delta))));
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/comments/${project.reelId}`, { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : { comments: [] }))
-      .then((data) => setComments(data.comments ?? []))
-      .catch(() => !controller.signal.aborted && setComments([]));
     fetch(`/api/likes/${project.reelId}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => data && setLikeCount(data.count ?? 0))
@@ -91,28 +69,15 @@ export function PostDetails({ project }: { project: Project }) {
     return () => clearTimeout(t);
   }, [copied]);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const text = content.trim();
-    if (!text || submitting) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/comments/${project.reelId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, content: text }),
-      });
-      if (!res.ok) throw new Error();
-      const { comment } = await res.json();
-      setComments((prev) => [...(prev ?? []), comment]);
-      setContent("");
-      requestAnimationFrame(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }));
-    } catch {
-      setError("Couldn't post your comment. Try again.");
-    } finally {
-      setSubmitting(false);
-    }
+  async function submit(input: Parameters<typeof post>[0]) {
+    const comment = await post(input);
+    // A new comment lands first, right under the caption.
+    if (!comment.parent_id) listRef.current?.scrollTo({ top: (captionRef.current?.offsetTop ?? 0) + (captionRef.current?.offsetHeight ?? 0), behavior: "smooth" });
+  }
+
+  function startReply(thread: CommentThread, to: CommentRow) {
+    setReplyTo({ id: thread.id, name: displayName(to) });
+    composerRef.current?.focus();
   }
 
   async function share() {
@@ -136,8 +101,8 @@ export function PostDetails({ project }: { project: Project }) {
         </a>
       </header>
 
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        <div className="flex gap-3">
+      <div ref={listRef} className="relative min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div ref={captionRef} className="flex gap-3 pb-5">
           <Avatar />
           <div className="flex flex-col gap-1">
             <p>
@@ -153,26 +118,13 @@ export function PostDetails({ project }: { project: Project }) {
           </div>
         </div>
 
-        <ul className="mt-5 flex flex-col gap-4" aria-label="Comments" aria-busy={comments === null}>
-          {comments?.map((comment) => (
-            <li key={comment.id} className="flex gap-3">
-              <AnonAvatar />
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="break-words">
-                  <span className="mr-1.5 font-semibold">{comment.username || "anonymous"}</span>
-                  {comment.content}
-                </p>
-                <span className="text-xs text-white/50">{timeAgo(comment.created_at)}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-        {comments?.length === 0 && (
-          <div className="flex flex-col items-center gap-1 py-10 text-center">
-            <p className="text-lg font-bold">No comments yet.</p>
-            <p className="text-white/60">Start the conversation.</p>
-          </div>
-        )}
+        <div className="flex items-center justify-between border-t border-white/10 pb-4 pt-3">
+          <h2 className="text-sm font-semibold">
+            Comments{total > 0 && <span className="ml-1.5 font-normal text-white/45">{total}</span>}
+          </h2>
+          <SortSelect sort={sort} onChange={setSort} />
+        </div>
+        <CommentList threads={threads} status={status} liked={likedComments} onLike={toggleLike} onReply={startReply} />
       </div>
 
       <div className="border-t border-white/10 px-4 pb-2 pt-3">
@@ -180,7 +132,7 @@ export function PostDetails({ project }: { project: Project }) {
           <button type="button" onClick={toggle} aria-pressed={liked} aria-label={liked ? "Unlike" : "Like"} className="transition hover:opacity-60 active:scale-90">
             <HeartIcon filled={liked} />
           </button>
-          <button type="button" onClick={() => inputRef.current?.focus()} aria-label="Comment" className="transition hover:opacity-60">
+          <button type="button" onClick={() => composerRef.current?.focus()} aria-label="Comment" className="transition hover:opacity-60">
             <CommentIcon />
           </button>
           <button type="button" onClick={share} aria-label="Copy link to post" className="transition hover:opacity-60">
@@ -195,38 +147,7 @@ export function PostDetails({ project }: { project: Project }) {
         </p>
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-1 border-t border-white/10 px-4 py-3">
-        <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Name (optional)"
-          maxLength={40}
-          aria-label="Name (optional)"
-          className="bg-transparent text-xs text-white/80 placeholder:text-white/40 focus:outline-none"
-        />
-        <div className="flex items-center gap-3">
-          <textarea
-            ref={inputRef}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-            rows={1}
-            maxLength={500}
-            placeholder="Add a comment…"
-            aria-label="Add a comment"
-            className="min-h-6 flex-1 resize-none bg-transparent placeholder:text-white/50 focus:outline-none"
-          />
-          <button type="submit" disabled={!content.trim() || submitting} className="font-semibold text-[#0095f6] transition hover:text-white disabled:opacity-40 disabled:hover:text-[#0095f6]">
-            Post
-          </button>
-        </div>
-        {error && <p className="text-xs text-red-400" role="alert">{error}</p>}
-      </form>
+      <CommentComposer ref={composerRef} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} onSubmit={submit} />
     </div>
   );
 }

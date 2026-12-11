@@ -10,10 +10,10 @@ import { useCallback, useEffect, useRef } from "react";
 // means a fresh open and replaces it.
 let opener: HTMLElement | null = null;
 
-const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 function isTyping(target: EventTarget | null) {
-  return target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
+  return target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
 }
 
 function Arrow({ direction }: { direction: "prev" | "next" }) {
