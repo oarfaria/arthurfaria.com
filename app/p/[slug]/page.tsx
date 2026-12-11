@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { PostView } from "@/components/post/PostView";
 import { getProjectPost, getProjectSlugs } from "@/content";
-import { OG_IMAGES } from "@/lib/site";
+import { OG_IMAGES, TWITTER } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     openGraph: { title, description, url: `/p/${slug}`, siteName: "Arthur Faria", type: "website", images: OG_IMAGES },
-    twitter: { title, description },
+    twitter: { ...TWITTER, title, description },
   };
 }
 

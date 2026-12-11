@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFeedEntryBySlug, type FeedEntry } from "@/content";
-import { OG_IMAGES } from "@/lib/site";
+import { OG_IMAGES, TWITTER } from "@/lib/site";
 import { FeedPage } from "../../_feed/FeedPage";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${title} · Arthur Faria`,
     description,
     openGraph: { title, description, url: `/r/${entry.slug}`, siteName: "Arthur Faria", type: "website", images: OG_IMAGES },
-    twitter: { title, description },
+    twitter: { ...TWITTER, title, description },
   };
 }
 

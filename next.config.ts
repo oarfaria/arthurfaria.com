@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // make sure it ships with their server functions.
   outputFileTracingIncludes: {
     "/": ["./content/saved.yaml"],
-    "/**": ["./content/saved.yaml"],
+    "/**": ["./content/saved.yaml", "./assets/fonts/**"],
   },
 };
 
