@@ -15,13 +15,16 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&apos;/g, "'");
 }
 
-export async function getSubstackPosts(count: number): Promise<SubstackPost[]> {
-  // Note: the home page is force-dynamic (for the random video pick), which
-  // forces every fetch on that route to no-store regardless of `next.revalidate`
-  // — so this genuinely re-fetches on every request. Keep it fast and safe
-  // with a hard timeout rather than pretending it's cached.
+// `onError: "throw"` is for ISR pages: a failed background regeneration then
+// keeps serving the last good page instead of caching one with no articles.
+export async function getSubstackPosts(
+  count: number,
+  { onError = "empty" }: { onError?: "empty" | "throw" } = {},
+): Promise<SubstackPost[]> {
+  // Cached for an hour (the profile page revalidates on the same cadence),
+  // with a hard timeout so a slow Substack never blocks a render.
   try {
-    const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(4000) });
+    const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(4000), next: { revalidate: 3600 } });
     if (!res.ok) throw new Error(`Substack feed responded ${res.status}`);
     const xml = await res.text();
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, count);
@@ -30,7 +33,8 @@ export async function getSubstackPosts(count: number): Promise<SubstackPost[]> {
       link: block.match(/<link>(.*?)<\/link>/)?.[1] ?? FALLBACK_LINK,
       image: block.match(/<enclosure[^>]*url="([^"]+)"/)?.[1] ?? null,
     }));
-  } catch {
+  } catch (error) {
+    if (onError === "throw") throw error;
     return [];
   }
 }
