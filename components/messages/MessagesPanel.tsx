@@ -38,7 +38,7 @@ export function MessagesPill() {
       onClick={openMessages}
       data-messages-opener
       // Steps aside while a reel's comment panel (bottom right) is open.
-      className="fixed bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full bg-[#262629] py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition hover:bg-[#303033] md:flex [body:has([data-comments-open])_&]:hidden"
+      className="fixed bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full bg-[#262629] py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition hover:bg-[#303033] md:flex [body:has([data-comments-open])_&]:hidden [body:has([data-hide-messages-pill])_&]:hidden"
     >
       <MessagesIcon className="h-6 w-6" />
       Messages
