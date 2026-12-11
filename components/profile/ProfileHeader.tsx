@@ -3,10 +3,10 @@ import Link from "next/link";
 import { getHighlightSlugs } from "@/content";
 import { profile } from "@/content/profile";
 import { OpenMessagesButton } from "../messages/MessagesContext";
+import { NowAvatar } from "../now/NowStories";
+import { nowStories } from "@/content/now";
 import { CopyLinkButton, ProfileLinks } from "./ProfileActions";
 import { ContactIcon, EducationIcon, ExperienceIcon, ProjectsIcon, VerifiedBadge } from "./ProfileIcons";
-
-const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 
 const slugs = getHighlightSlugs();
 const HIGHLIGHTS = [
@@ -51,18 +51,16 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
   return (
     <header className="flex flex-col gap-6 md:gap-10">
       <div className="flex items-center gap-6 md:gap-16 md:px-12">
-        <div className="shrink-0 rounded-full p-[3px]" style={{ background: IG_GRADIENT }}>
-          <div className="rounded-full bg-[#0C1014] p-[3px]">
-            <Image
-              src="/Profile.jpg"
-              alt={profile.name}
-              width={150}
-              height={150}
-              priority
-              className="h-[77px] w-[77px] rounded-full object-cover md:h-[150px] md:w-[150px]"
-            />
-          </div>
-        </div>
+        <NowAvatar stories={nowStories}>
+          <Image
+            src="/Profile.jpg"
+            alt={profile.name}
+            width={150}
+            height={150}
+            priority
+            className="h-[77px] w-[77px] rounded-full object-cover md:h-[150px] md:w-[150px]"
+          />
+        </NowAvatar>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-5">
           <div className="flex items-center gap-2">
