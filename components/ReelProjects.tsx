@@ -1,5 +1,7 @@
 "use client";
 
+import type { Project } from "@/content/types";
+
 const LANGUAGE_STYLES: Record<string, { dot: string; label: string }> = {
   TypeScript: { dot: "bg-blue-400", label: "text-blue-300" },
   JavaScript: { dot: "bg-yellow-400", label: "text-yellow-300" },
@@ -8,12 +10,6 @@ const LANGUAGE_STYLES: Record<string, { dot: string; label: string }> = {
   Go: { dot: "bg-cyan-400", label: "text-cyan-300" },
 };
 
-export interface Project {
-  name: string;
-  description: string;
-  language: string;
-  github: string;
-}
 
 interface ReelProjectsProps {
   projects: Project[];
@@ -37,7 +33,7 @@ export function ReelProjects({ projects, title = "Projects" }: ReelProjectsProps
 
           return (
             <a
-              key={project.name}
+              key={project.slug}
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
