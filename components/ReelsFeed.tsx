@@ -141,6 +141,8 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
               key={reel.id}
               ref={setRef(reel.id)}
               reelId={reel.id}
+              slug={reel.slug}
+              label={reel.label}
               description={reel.description}
               caption={reel.caption}
               hasVideo={reel.hasVideo}

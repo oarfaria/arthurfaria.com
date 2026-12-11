@@ -239,7 +239,7 @@ export function CommentButton({ reelId, count, onClick }: CommentButtonProps) {
     <button
       onClick={onClick}
       data-comment-toggle={reelId}
-      className="flex flex-col items-center gap-1 hover:scale-105"
+      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 hover:scale-105"
       aria-label="Comments"
     >
       <Image src="/Comment.svg" alt="Comments" width={28} height={28} />
