@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CommentRow, CommentThread } from "@/lib/comments";
 import { profile } from "@/content/profile";
 import type { CommentSort } from "./useComments";
@@ -184,19 +184,96 @@ export function CommentList({
   );
 }
 
+const SORT_OPTIONS: { value: CommentSort; label: string }[] = [
+  { value: "relevant", label: "Most relevant" },
+  { value: "newest", label: "Newest" },
+];
+
+// A small menu styled like the site's other popovers (the bio's "and 2
+// more"), instead of the browser's native select list.
 export function SortSelect({ sort, onChange }: { sort: CommentSort; onChange: (sort: CommentSort) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const current = SORT_OPTIONS.find((o) => o.value === sort) ?? SORT_OPTIONS[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    // Focus the checked option so the arrow keys start from it.
+    ref.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  function choose(value: CommentSort) {
+    onChange(value);
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
+
+  function onMenuKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const items = [...e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      items[(i + step + items.length) % items.length]?.focus();
+    } else if (e.key === "Escape") {
+      setOpen(false);
+      buttonRef.current?.focus();
+    } else if (e.key === "Tab") {
+      setOpen(false);
+      return;
+    } else return;
+    // Keep Esc and the arrows from reaching the modal or reel behind.
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
   return (
-    <label className="relative flex items-center text-xs font-semibold text-white/60">
-      <span className="sr-only">Sort comments</span>
-      <select
-        value={sort}
-        onChange={(e) => onChange(e.target.value as CommentSort)}
-        className="cursor-pointer appearance-none bg-transparent py-1 pr-4 outline-none hover:text-white [&>option]:bg-[#18181b]"
+    <div ref={ref} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Sort comments: ${current.label}`}
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1 py-1 text-xs font-semibold text-white/60 hover:text-white"
       >
-        <option value="relevant">Most relevant</option>
-        <option value="newest">Newest</option>
-      </select>
-      <span aria-hidden="true" className="pointer-events-none absolute right-0">▾</span>
-    </label>
+        {current.label}
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={open ? "rotate-180" : undefined}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label="Sort comments"
+          onKeyDown={onMenuKeyDown}
+          className="absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#262626] py-1 shadow-2xl"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option.value === sort}
+              onClick={() => choose(option.value)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-white outline-none hover:bg-white/10 focus-visible:bg-white/10"
+            >
+              {option.label}
+              {option.value === sort && (
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
