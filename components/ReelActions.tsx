@@ -94,7 +94,7 @@ function reelUrl(slug: string) {
   return `${window.location.origin}/r/${slug}`;
 }
 
-async function copy(text: string): Promise<boolean> {
+export async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

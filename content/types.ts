@@ -67,6 +67,21 @@ export interface SavedCard {
   // ▶ (video), 1/n (several media), IMG, X or WEB.
   badge: string;
   savedAt: string;
+  // Likes, comments and the browser-local save use the repost reel's id.
+  reelId: string;
+  mediaCount: number;
+  inFeed: boolean;
+}
+
+// One saved item opened from the board (/saved/[slug]), with its place in it.
+export interface SavedDetail {
+  card: SavedCard;
+  index: number;
+  total: number;
+  prevSlug: string | null;
+  nextSlug: string | null;
+  // The scrubber: every item, in board order.
+  items: { slug: string; title: string }[];
 }
 
 export interface SavedBoard {
