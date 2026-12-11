@@ -2,7 +2,7 @@ import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { Suspense } from "react";
 import { ProfileTabs, ProfileTabsView } from "@/components/profile/ProfileTabs";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { getGridTiles, getProjectCount } from "@/content";
+import { getGridTiles, getProjectCount, getRepostTiles } from "@/content";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { getSubstackPosts } from "@/lib/substack";
 
@@ -16,6 +16,7 @@ export default async function ProfilePage() {
     onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
   });
   const tiles = getGridTiles(articles);
+  const reposts = getRepostTiles();
 
   return (
     <>
@@ -24,8 +25,8 @@ export default async function ProfilePage() {
         <div className="mx-auto flex max-w-[935px] flex-col gap-8 px-4 pt-6 md:gap-12 md:px-5 md:pt-12">
           <ProfileHeader projectCount={getProjectCount()} />
           {/* The page is static; the tab comes from `?tab=` on the client. */}
-          <Suspense fallback={<ProfileTabsView tab="posts" tiles={tiles} />}>
-            <ProfileTabs tiles={tiles} />
+          <Suspense fallback={<ProfileTabsView tab="posts" tiles={tiles} reposts={reposts} />}>
+            <ProfileTabs tiles={tiles} reposts={reposts} />
           </Suspense>
         </div>
       </main>
