@@ -92,6 +92,15 @@ export function TaggedIcon({ className = "h-3 w-3" }: IconProps) {
   );
 }
 
+// Instagram's mark for a pinned post: a pushpin.
+export function PinIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M15.5 2.5l6 6-2.2.8-3.6 3.6.4 4.9-1.6 1.6-4.1-4.1-5.6 5.6-1.1-1.1 5.6-5.6-4.1-4.1 1.6-1.6 4.9.4 3.6-3.6z" />
+    </svg>
+  );
+}
+
 // Instagram's carousel mark: two stacked squares.
 export function CarouselIcon({ className = "h-5 w-5" }: IconProps) {
   return (

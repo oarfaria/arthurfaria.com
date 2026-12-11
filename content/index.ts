@@ -190,7 +190,7 @@ export function getProjectSlugs(): string[] {
 
 // The profile grid: experiences, projects, education, then Substack articles.
 export function getGridTiles(articles: SubstackPost[]): GridTile[] {
-  return [
+  const tiles: GridTile[] = [
     ...experiences.map((e, i): GridTile => ({
       key: `reel-${e.slug}`,
       href: `/r/${e.slug}`,
@@ -199,6 +199,7 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       title: e.company,
       caption: e.role,
       image: videoThumbnail(experienceVideo(i)),
+      pinned: { eyebrow: "Experience", title: e.label, subtitle: e.role, period: e.period },
     })),
     ...projects.map((p): GridTile => ({
       key: `project-${p.slug}`,
@@ -229,6 +230,8 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       image: a.image,
     })),
   ];
+  // Pinned tiles open the grid, like Instagram's (a stable sort keeps the rest in order).
+  return [...tiles.filter((t) => t.pinned), ...tiles.filter((t) => !t.pinned)];
 }
 
 // The Reposts tab: other people's content I saved, with my take. Each tile
