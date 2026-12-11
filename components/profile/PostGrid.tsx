@@ -1,15 +1,8 @@
 import Link from "next/link";
 import type { GridTile } from "@/content/types";
+import { languageDot } from "../languageColors";
 import { ReelsIcon } from "../NavIcons";
 import { ExternalIcon } from "./ProfileIcons";
-
-const LANGUAGE_DOT: Record<string, string> = {
-  TypeScript: "bg-blue-400",
-  JavaScript: "bg-yellow-400",
-  Ruby: "bg-red-400",
-  Python: "bg-green-400",
-  Go: "bg-cyan-400",
-};
 
 function TileBadge({ kind }: { kind: GridTile["kind"] }) {
   if (kind === "reel") return <ReelsIcon active className="h-5 w-5 drop-shadow" />;
@@ -37,7 +30,7 @@ function TileBody({ tile }: { tile: GridTile }) {
       <span className="line-clamp-3 text-[11px] leading-snug text-white/60 md:text-sm">{tile.caption}</span>
       {tile.language && (
         <span className="flex items-center gap-1.5 text-[10px] font-semibold text-white/70 md:text-xs">
-          <span className={`h-2 w-2 rounded-full ${LANGUAGE_DOT[tile.language] ?? "bg-white/40"}`} />
+          <span className={`h-2 w-2 rounded-full ${languageDot(tile.language)}`} />
           {tile.language}
         </span>
       )}

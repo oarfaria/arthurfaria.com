@@ -3,7 +3,6 @@ import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
 import { ReelExperience } from "@/components/ReelExperience";
 import { ReelVideo } from "@/components/ReelVideo";
 import { ReelContact } from "@/components/ReelContact";
-import { ReelProjects } from "@/components/ReelProjects";
 import { getFeed, type FeedEntry } from "@/content";
 import { experienceVideo, optimizeVideo } from "@/content/media";
 
@@ -27,8 +26,6 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
         ),
       };
     }
-    case "projects":
-      return { ...base, content: <ReelProjects title={entry.title} projects={entry.projects} /> };
     case "education":
       return {
         ...base,

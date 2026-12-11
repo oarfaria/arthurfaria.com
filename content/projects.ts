@@ -1,7 +1,8 @@
-import type { Project, ProjectsPage } from "./types";
+import type { Project } from "./types";
 
 export const projects: Project[] = [
   {
+    reelId: "project-arthurfaria-com",
     slug: "arthurfaria-com",
     name: "arthurfaria.com",
     description: "Personal portfolio built as a brainrot experience.",
@@ -9,6 +10,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/arthurfaria.com",
   },
   {
+    reelId: "project-lazycanvas",
     slug: "lazycanvas",
     name: "lazycanvas",
     description: "Simple terminal UI for Canvas LMS.",
@@ -16,6 +18,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/lazycanvas",
   },
   {
+    reelId: "project-rently",
     slug: "rently",
     name: "rently",
     description: "Web system for managing car rentals.",
@@ -23,6 +26,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/rently",
   },
   {
+    reelId: "project-ipfas",
     slug: "ipfas",
     name: "ipfas",
     description: "IP Finder as well as Server Names.",
@@ -30,6 +34,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/ipfas",
   },
   {
+    reelId: "project-linkai",
     slug: "linkai",
     name: "linkai",
     description: "Linktree clone built with Rails 8.",
@@ -37,6 +42,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/linkai",
   },
   {
+    reelId: "project-photon-energia",
     slug: "photon-energia",
     name: "photon-energia",
     description: "Institutional site for Photon Energia, a solar energy company.",
@@ -44,6 +50,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/photon-energia",
   },
   {
+    reelId: "project-ruby-oop",
     slug: "ruby-oop",
     name: "ruby-oop",
     description: "Educational material on OOP in Ruby — classes, modules, namespaces, and mixins.",
@@ -51,33 +58,11 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/ruby-oop",
   },
   {
+    reelId: "project-smoni",
     slug: "smoni",
     name: "smoni",
     description: "Scope monitor for bug bounty programs. Stay aware of any updates on the scopes you hunt.",
     language: "Python",
     github: "https://github.com/oarfaria/smoni",
-  },
-];
-
-// Projects Pagination (see CONTEXT.md): a handful of projects per reel so
-// each fits without internal scrolling.
-export const projectPages: ProjectsPage[] = [
-  {
-    reelId: "projects",
-    slug: "projects",
-    title: "Projects",
-    projectSlugs: ["arthurfaria-com", "lazycanvas", "rently"],
-  },
-  {
-    reelId: "projects-2",
-    slug: "more-projects",
-    title: "More Projects",
-    projectSlugs: ["ipfas", "linkai", "photon-energia"],
-  },
-  {
-    reelId: "projects-3",
-    slug: "more-projects-again",
-    title: "More Projects again",
-    projectSlugs: ["ruby-oop", "smoni"],
   },
 ];

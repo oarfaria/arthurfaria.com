@@ -10,7 +10,7 @@ const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 const slugs = getHighlightSlugs();
 const HIGHLIGHTS = [
   { href: `/r/${slugs.experience}`, label: "Experience", Icon: ExperienceIcon },
-  { href: `/r/${slugs.projects}`, label: "Projects", Icon: ProjectsIcon },
+  { href: `/p/${slugs.projects}`, label: "Projects", Icon: ProjectsIcon },
   { href: `/r/${slugs.education}`, label: "Education", Icon: EducationIcon },
   { href: `/r/${slugs.contact}`, label: "Contact", Icon: ContactIcon },
 ];
