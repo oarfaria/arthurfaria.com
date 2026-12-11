@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { forwardRef, useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { LikeButton } from "./LikeButton";
 import { CommentButton, CommentSection } from "./CommentSection";
@@ -30,13 +31,15 @@ function useFlash(duration: number) {
 interface ReelProps {
   children: React.ReactNode;
   description?: string;
+  caption?: React.ReactNode;
+  hasVideo?: boolean;
   isActive?: boolean;
   shouldPreload?: boolean;
   reelId: string;
 }
 
 export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
-  { children, description, isActive = false, shouldPreload = false, reelId },
+  { children, description, caption, hasVideo = false, isActive = false, shouldPreload = false, reelId },
   ref
 ) {
   const [commentOpen, setCommentOpen] = useState(false);
@@ -140,7 +143,17 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
 
   return (
     <ReelActiveContext.Provider value={{ isActive, shouldPreload }}>
-      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start">
+      {/* md+: centred in the space beside the fixed 76px sidebar. */}
+      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start md:pl-[76px]">
+        {/* xl+: caption beside the reel (Instagram web). The column is always
+            there, so the reel keeps its place whether or not it has a caption. */}
+        <div className="hidden w-[280px] shrink-0 flex-col justify-end pb-[8%] pr-8 xl:flex">
+          {caption && (
+            <ReelCommentsContext.Provider value={commentsContextValue}>
+              {caption}
+            </ReelCommentsContext.Provider>
+          )}
+        </div>
         <div className="relative w-full md:w-auto md:aspect-[9/16] md:my-4 h-full md:h-[calc(100%-2rem)] overflow-hidden md:border border-[#222427] md:rounded-2xl bg-black shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]">
           <div className="h-full w-full" onClick={handleContentClick}>
             <ReelCommentsContext.Provider value={commentsContextValue}>
@@ -169,12 +182,24 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
               </div>
             </div>
           )}
-          {/* Keyboard/screen-reader equivalent of the tap-to-mute gesture below */}
-          <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
-            {muted ? "Unmute video" : "Mute video"}
-          </button>
+          {hasVideo ? (
+            // Visible sound toggle (tapping the video still toggles it too).
+            <button
+              type="button"
+              onClick={toggleMuteWithFlash}
+              aria-label={muted ? "Unmute video" : "Mute video"}
+              className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition hover:bg-black/70"
+            >
+              <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
+            </button>
+          ) : (
+            // Keyboard/screen-reader equivalent of the tap-to-mute gesture
+            <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
+              {muted ? "Unmute video" : "Mute video"}
+            </button>
+          )}
           {description && (
-            <div className="absolute bottom-0 left-0 right-0 px-4 py-3 bg-linear-to-t from-black/80 to-transparent">
+            <div className="absolute bottom-0 left-0 right-0 px-4 py-3 bg-linear-to-t from-black/80 to-transparent xl:hidden">
               <p className="text-white text-sm leading-snug">{description}</p>
             </div>
           )}
