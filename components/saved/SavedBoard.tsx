@@ -41,7 +41,8 @@ function Card({ card }: { card: SavedCard }) {
   return (
     <li className="mb-2 break-inside-avoid md:mb-3">
       <Link
-        href={`/r/${card.slug}`}
+        href={`/saved/${card.slug}`}
+        aria-label={`${repost.title} — ${repost.kindLabel.toLowerCase()} by ${repost.authorName} on ${repost.sourceLabel}`}
         className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition hover:border-white/25"
       >
         <div className="relative">
@@ -55,7 +56,6 @@ function Card({ card }: { card: SavedCard }) {
             </p>
           )}
           <span className="absolute right-2 top-2 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-black">
-            <span className="sr-only">Type: </span>
             {card.badge}
           </span>
         </div>
