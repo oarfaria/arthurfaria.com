@@ -48,7 +48,6 @@ const MORE_LINKS = [
   { label: "X", href: profile.xUrl },
   { label: "LinkedIn", href: profile.linkedinUrl },
   { label: "GitHub", href: "https://github.com/oarfaria" },
-  { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
 
 function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean, updatesOpen: boolean): NavKey[] {
