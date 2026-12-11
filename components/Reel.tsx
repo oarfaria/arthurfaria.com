@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { forwardRef, useCallback, useMemo, useState, useEffect, useRef } from "react";
-import { LikeButton } from "./LikeButton";
-import { CommentButton, CommentSection } from "./CommentSection";
+import { CommentSection } from "./CommentSection";
+import { ReelActions, Toast, useSaved, useToast } from "./ReelActions";
 import { ReelActiveContext } from "./ReelActiveContext";
 import { ReelCommentsContext } from "./ReelCommentsContext";
 import { useReelsOptional } from "./ReelsContext";
@@ -33,13 +33,15 @@ interface ReelProps {
   description?: string;
   caption?: React.ReactNode;
   hasVideo?: boolean;
+  slug: string;
+  label: string;
   isActive?: boolean;
   shouldPreload?: boolean;
   reelId: string;
 }
 
 export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
-  { children, description, caption, hasVideo = false, isActive = false, shouldPreload = false, reelId },
+  { children, description, caption, hasVideo = false, isActive = false, shouldPreload = false, reelId, slug, label },
   ref
 ) {
   const [commentOpen, setCommentOpen] = useState(false);
@@ -52,6 +54,24 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
   const commentCount = reelsCtx?.commentCounts[reelId] ?? null;
   const { liked, toggle: toggleLike, like } = useLike(reelId, (delta) =>
     reelsCtx?.bumpLikeCount(reelId, delta)
+  );
+  const { saved, toggle: toggleSave } = useSaved(reelId);
+  const [toast, showToast] = useToast();
+  const actions = (
+    <ReelActions
+      slug={slug}
+      label={label}
+      liked={liked}
+      likeCount={likeCount}
+      onToggleLike={toggleLike}
+      reelId={reelId}
+      commentCount={commentCount}
+      onComment={handleCommentIconClick}
+      saved={saved}
+      onToggleSave={toggleSave}
+      hasAudio={hasVideo}
+      onToast={showToast}
+    />
   );
   const lastTapRef = useRef(0);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -188,9 +208,11 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
               type="button"
               onClick={toggleMuteWithFlash}
               aria-label={muted ? "Unmute video" : "Mute video"}
-              className="absolute right-3 top-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition hover:bg-black/70"
+              className="group absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center"
             >
-              <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition group-hover:bg-black/70">
+                <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
+              </span>
             </button>
           ) : (
             // Keyboard/screen-reader equivalent of the tap-to-mute gesture
@@ -199,27 +221,19 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
             </button>
           )}
           {description && (
-            <div className="absolute bottom-0 left-0 right-0 px-4 py-3 bg-linear-to-t from-black/80 to-transparent xl:hidden">
+            // pr-16 on mobile keeps the text clear of the action column.
+            <div className="absolute bottom-0 left-0 right-0 py-3 pl-4 pr-16 bg-linear-to-t from-black/80 to-transparent md:pr-4 xl:hidden">
               <p className="text-white text-sm leading-snug">{description}</p>
             </div>
           )}
-          <div className="md:hidden absolute right-3 bottom-[15%] flex flex-col items-center gap-4 z-20">
-            <LikeButton liked={liked} count={likeCount} onToggle={toggleLike} />
-            <CommentButton
-              reelId={reelId}
-              count={commentCount}
-              onClick={handleCommentIconClick}
-            />
+          <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20">
+            {actions}
           </div>
         </div>
-        <div className="hidden md:flex flex-col items-center justify-end pb-[20%] pl-4 gap-4">
-          <LikeButton liked={liked} count={likeCount} onToggle={toggleLike} />
-          <CommentButton
-            reelId={reelId}
-            count={commentCount}
-            onClick={handleCommentIconClick}
-          />
+        <div className="hidden md:flex flex-col items-center justify-end pb-6 pl-3 gap-2">
+          {actions}
         </div>
+        <Toast message={toast} />
         <CommentSection
           reelId={reelId}
           open={commentOpen}
