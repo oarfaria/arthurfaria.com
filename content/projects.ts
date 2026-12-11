@@ -54,7 +54,7 @@ export const projects: Project[] = [
           "Listings at or under it are opportunities; close ones are worth negotiating",
         ],
       },
-      { kind: "image", src: media("briques-pro", "popup.webp"), alt: "The extension's popup, signing in with Google", background: "#ffffff" },
+      { kind: "image", src: media("briques-pro", "popup.webp"), alt: "The extension's popup listing opportunities and listings worth negotiating", background: "#f0f0f3" },
       { kind: "list", title: "Under the hood", items: ["Rails 8 with Hotwire", "PostgreSQL and Solid Queue", "Chrome extension, Manifest V3", "37 architecture decision records"] },
       { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/briques.pro" },
     ],
