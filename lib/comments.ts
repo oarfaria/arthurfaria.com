@@ -55,6 +55,14 @@ export type CommentInput =
   | { ok: true; spam: boolean; content: string; username: string | null; parentId: string | null }
   | { ok: false; error: string };
 
+// The owner's names: only comments marked is_author (set in the database)
+// show them, so a visitor can't pass as the author by typing them.
+const RESERVED_NAMES = ["oarfaria", "arthurfaria", "arthur faria"];
+export function isReservedName(name: string): boolean {
+  const n = name.trim().replace(/^@/, "").replace(/\s+/g, " ").toLowerCase();
+  return RESERVED_NAMES.includes(n);
+}
+
 export function parseCommentInput(body: unknown): CommentInput {
   if (!body || typeof body !== "object") return { ok: false, error: "Invalid body" };
   const data = body as Record<string, unknown>;
@@ -65,6 +73,7 @@ export function parseCommentInput(body: unknown): CommentInput {
   if (!content) return { ok: false, error: "Content is required" };
   if (content.length > MAX_CONTENT) return { ok: false, error: `Comments are limited to ${MAX_CONTENT} characters` };
   if (username.length > MAX_USERNAME) return { ok: false, error: `Names are limited to ${MAX_USERNAME} characters` };
+  if (isReservedName(username)) return { ok: false, error: "That name is taken, pick another one" };
   const parent = data.parent_id ?? null;
   if (parent !== null && !isUuid(parent)) return { ok: false, error: "Invalid parent_id" };
   return { ok: true, spam, content, username: username || null, parentId: parent };

@@ -6,7 +6,9 @@ const nextConfig: NextConfig = {
   // make sure it ships with their server functions.
   outputFileTracingIncludes: {
     "/": ["./content/saved.yaml"],
-    "/**": ["./content/saved.yaml", "./assets/fonts/**"],
+    "/**": ["./content/saved.yaml"],
+    // Only the share image draws text with these.
+    "/opengraph-image": ["./assets/fonts/**"],
   },
 };
 

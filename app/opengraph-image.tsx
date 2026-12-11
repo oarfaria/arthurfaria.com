@@ -3,15 +3,12 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 import { AF_PATH, BRAND_INK } from "@/lib/brand";
+import { OG_ALT } from "@/lib/site";
 
-export const alt = "Arthur Faria (@oarfaria), Product Engineer";
+export const alt = OG_ALT;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const fonts = Promise.all([
-  readFile(join(process.cwd(), "assets/fonts/Roboto-Black.ttf")),
-  readFile(join(process.cwd(), "assets/fonts/Roboto-Regular.ttf")),
-]);
 
 const MUTED = "#A8B3BE";
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
@@ -19,7 +16,12 @@ const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 // The site's one share card (WhatsApp, X, LinkedIn…): the "af" mark in a
 // story ring, handle, name, headline and the address.
 export default async function OpengraphImage() {
-  const [black, regular] = await fonts;
+  // Read per call (the image is prerendered at build, so this runs once):
+  // a failed read surfaces here instead of as a cached module rejection.
+  const [black, regular] = await Promise.all([
+    readFile(join(process.cwd(), "assets/fonts/Roboto-Black.ttf")),
+    readFile(join(process.cwd(), "assets/fonts/Roboto-Regular.ttf")),
+  ]);
   return new ImageResponse(
     (
       <div
