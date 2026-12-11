@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { GridTile } from "@/content/types";
 import { ReelsIcon } from "../NavIcons";
-import { ExternalIcon, GridIcon } from "./ProfileIcons";
+import { ExternalIcon } from "./ProfileIcons";
 
 const LANGUAGE_DOT: Record<string, string> = {
   TypeScript: "bg-blue-400",
@@ -47,41 +47,33 @@ function TileBody({ tile }: { tile: GridTile }) {
 
 export function PostGrid({ tiles }: { tiles: GridTile[] }) {
   return (
-    <section aria-label="Posts" className="flex flex-col">
-      <div className="flex justify-center border-t border-white/15">
-        <span className="-mt-px flex h-[52px] items-center gap-2 border-t border-white text-xs font-semibold uppercase tracking-widest text-white">
-          <GridIcon />
-          Posts
-        </span>
-      </div>
-      <ul className="grid grid-cols-3 gap-[2px] md:grid-cols-4 md:gap-1">
-        {tiles.map((tile) => {
-          const label = `${tile.title} — ${tile.kind === "reel" ? "reel" : tile.kind === "article" ? "article" : "project"}`;
-          const className = "group relative block aspect-[3/4] overflow-hidden bg-[#1c1c1e]";
-          const inner = (
-            <>
-              <TileBody tile={tile} />
-              <span className="absolute right-2 top-2 text-white">
-                <TileBadge kind={tile.kind} />
-              </span>
-              <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/25" />
-            </>
-          );
-          return (
-            <li key={tile.key}>
-              {tile.external ? (
-                <a href={tile.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={className}>
-                  {inner}
-                </a>
-              ) : (
-                <Link href={tile.href} aria-label={label} className={className}>
-                  {inner}
-                </Link>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <ul className="grid grid-cols-3 gap-[2px] md:grid-cols-4 md:gap-1">
+      {tiles.map((tile) => {
+        const label = `${tile.title} — ${tile.kind === "reel" ? "reel" : tile.kind === "article" ? "article" : "project"}`;
+        const className = "group relative block aspect-[3/4] overflow-hidden bg-[#1c1c1e]";
+        const inner = (
+          <>
+            <TileBody tile={tile} />
+            <span className="absolute right-2 top-2 text-white">
+              <TileBadge kind={tile.kind} />
+            </span>
+            <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/25" />
+          </>
+        );
+        return (
+          <li key={tile.key}>
+            {tile.external ? (
+              <a href={tile.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={className}>
+                {inner}
+              </a>
+            ) : (
+              <Link href={tile.href} aria-label={label} className={className}>
+                {inner}
+              </Link>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
