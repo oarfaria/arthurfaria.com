@@ -18,8 +18,6 @@ function describe(entry: FeedEntry): { title: string; description: string } {
       };
     case "education":
       return { title: entry.label, description: entry.education.description };
-    default:
-      return { title: entry.label, description: "Something in between breaking and building things" };
   }
 }
 

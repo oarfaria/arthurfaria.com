@@ -3,7 +3,6 @@ import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
 import { ReelCaption } from "@/components/ReelCaption";
 import { ReelExperience, StackHashtags } from "@/components/ReelExperience";
 import { ReelVideo } from "@/components/ReelVideo";
-import { ReelContact } from "@/components/ReelContact";
 import { getFeed, type FeedEntry } from "@/content";
 import { experienceVideo, optimizeVideo, videoTitle } from "@/content/media";
 
@@ -63,8 +62,6 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
         ),
         content: <ReelVideo src={optimizeVideo(entry.education.videoUrl)} />,
       };
-    case "contact":
-      return { ...base, content: <ReelContact /> };
   }
 }
 

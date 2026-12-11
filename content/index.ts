@@ -38,7 +38,6 @@ export function getFeed(): FeedEntry[] {
       label: education.label,
       education,
     },
-    { kind: "contact", reelId: "contact", slug: "contact", label: "Contact" },
   ];
 }
 
@@ -121,7 +120,6 @@ export function getHighlightSlugs() {
     // Projects are posts now: the highlight opens the first one.
     projects: projects[0].slug,
     education: education.slug,
-    contact: "contact",
   };
 }
 

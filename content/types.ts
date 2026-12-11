@@ -37,8 +37,7 @@ export interface Education {
 
 export type FeedEntry =
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
-  | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
-  | { kind: "contact"; reelId: string; slug: string; label: string };
+  | { kind: "education"; reelId: string; slug: string; label: string; education: Education };
 
 export type PostSlide = { kind: "cover" } | { kind: "image"; src: string; alt: string };
 
