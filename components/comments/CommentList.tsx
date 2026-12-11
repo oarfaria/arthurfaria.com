@@ -34,6 +34,25 @@ export function Initial({ name, author = false, className = "h-8 w-8 text-[13px]
   );
 }
 
+// A note of mine shown like a pinned comment, above everyone else's (a
+// repost's "Why I saved it").
+export function PinnedAuthorNote({ label, children }: { label?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-2.5">
+      <Initial name={profile.username} author />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
+          <span className="font-semibold text-white">{profile.username}</span>
+          <span className="rounded bg-white px-1.5 py-px text-[9px] font-bold tracking-wide text-black">AUTHOR</span>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">· Pinned</span>
+        </p>
+        {label && <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{label}</p>}
+        <div className="whitespace-pre-line break-words text-[13px] leading-snug text-white/90">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 function Heart({ filled }: { filled: boolean }) {
   return (
     <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 ${filled ? "fill-[#ff3040] text-[#ff3040]" : "fill-none text-white/60"}`} stroke="currentColor" strokeWidth={2} aria-hidden="true">
