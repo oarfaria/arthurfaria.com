@@ -154,6 +154,24 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
           </div>
         </div>
       );
+    case "screen":
+      return (
+        <Panel project={project} className="items-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] pb-[7cqmin] pt-[9cqmin] text-center">
+          <div className="flex flex-col gap-[1.5cqmin]">
+            <h3 className="text-[6cqmin] font-black leading-tight">{slide.title}</h3>
+            <p className="mx-auto max-w-[70cqmin] text-[3.6cqmin] leading-snug opacity-70">{slide.caption}</p>
+          </div>
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.src}
+              alt={slide.alt}
+              loading="lazy"
+              className="max-h-full max-w-full rounded-[2cqmin] border border-black/10 object-contain shadow-[0_2cqmin_6cqmin_rgba(0,0,0,0.18)]"
+            />
+          </div>
+        </Panel>
+      );
     case "terminal":
       return (
         <Panel project={project} className="justify-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] py-[7cqmin]">
