@@ -5,6 +5,7 @@ import type { Repost } from "@/content/types";
 import { profile } from "@/content/profile";
 import { useReelComments } from "./ReelCommentsContext";
 import { RepostIcon } from "./profile/ProfileIcons";
+import { PinnedAuthorNote } from "./comments/CommentList";
 
 // Someone else's post in the feed: credit and a link to the original are
 // always visible, and the "REPOST" badge sits inside the media so a
@@ -15,7 +16,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 function Avatar({ name, className = "h-9 w-9 text-sm" }: { name: string; className?: string }) {
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-white/15 font-bold uppercase ${className}`}>
-      {name.trim().charAt(0) || "?"}
+      {Array.from(name.trim())[0] ?? "?"}
     </span>
   );
 }
@@ -65,22 +66,28 @@ function RepostDescription({ repost }: { repost: Repost }) {
       <RepostedBy repost={repost} withTime />
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
-      <div className="rounded-xl bg-white/10 px-4 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">Why I saved it</p>
-        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-white/90">{repost.insight}</p>
-      </div>
       {repost.originalText && (
         <blockquote className="whitespace-pre-line border-l-2 border-white/20 pl-3 text-sm leading-relaxed text-white/70">
           {repost.originalText}
         </blockquote>
       )}
       <Chips repost={repost} />
+      {/* My take reads as the first comment, pinned, like on Instagram. */}
+      <div data-comments-start className="pt-1">
+        <PinnedAuthorNote label="Why I saved it">{repost.insight}</PinnedAuthorNote>
+      </div>
       <a
         href={repost.sourceUrl}
         {...external}
-        className="flex h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-black hover:bg-white/90"
+        className="flex items-center gap-3 rounded-xl border border-white/15 px-4 py-3 hover:bg-white/5"
       >
-        {repost.cta} ↗
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-semibold text-white">{repost.cta}</span>
+          <span className="truncate text-xs text-white/50">
+            {repost.handle ?? repost.authorName} · {repost.sourceLabel}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-lg text-white/70">↗</span>
       </a>
     </div>
   );
