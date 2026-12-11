@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LinkIcon } from "./ProfileIcons";
 
-// "afaaafa.substack.com and 2 more" — the first link inline, the rest in a
+// "x.com/oarfaria and 2 more" — the first link inline, the rest in a
 // small popover, like Instagram's multi-link bio.
 export function ProfileLinks({ links }: { links: { label: string; href: string }[] }) {
   const [open, setOpen] = useState(false);

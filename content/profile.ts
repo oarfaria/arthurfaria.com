@@ -11,7 +11,6 @@ export const profile = {
   // The first one shows inline on the profile; X comes first.
   links: [
     { label: "x.com/oarfaria", href: "https://x.com/oarfaria" },
-    { label: "afaaafa.substack.com", href: "https://afaaafa.substack.com/" },
     { label: "linkedin.com/in/arfaria", href: "https://linkedin.com/in/arfaria" },
     { label: "github.com/oarfaria", href: "https://github.com/oarfaria" },
   ],
