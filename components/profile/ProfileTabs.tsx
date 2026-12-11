@@ -25,8 +25,8 @@ const EMPTY: Record<ProfileTab, { title: string; body: string }> = {
     body: "Posts by other people that I saved on X and around the web will show up here.",
   },
   saved: {
-    title: "The board is coming soon",
-    body: "A board of everything I saved — threads, articles and videos worth keeping.",
+    title: "Saved",
+    body: "Everything I saved — threads, articles and videos worth keeping — is on the board at /saved.",
   },
   tagged: { title: "No tagged posts", body: "When someone tags me in a post, it will show up here." },
 };
@@ -43,7 +43,7 @@ function tilesFor(tab: ProfileTab, tiles: GridTile[], reposts: GridTile[]): Grid
       return tiles.filter((tile) => tile.kind === "reel");
     case "reposts":
       return reposts;
-    // The saved board (Phase 3) and tagged posts have no content yet.
+    // Saved lives on /saved (the tab links there); tagged has no content yet.
     case "saved":
     case "tagged":
       return [];
@@ -78,7 +78,8 @@ export function ProfileTabsView({ tab, tiles, reposts }: { tab: ProfileTab; tile
           return (
             <Link
               key={key}
-              href={key === "posts" ? "/" : `/?tab=${key}`}
+              // Saved is its own page, the board.
+              href={key === "posts" ? "/" : key === "saved" ? "/saved" : `/?tab=${key}`}
               scroll={false}
               aria-label={label}
               // "true", not "page": the sidebar already marks Home/Profile as the page.

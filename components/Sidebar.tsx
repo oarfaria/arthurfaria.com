@@ -27,7 +27,7 @@ interface NavItem {
   action?: "messages";
 }
 
-// Destinations without a screen yet (search, updates, saved) are disabled
+// Destinations without a screen yet (search, updates) are disabled
 // until their issues land. The profile is the site's home, so Home and
 // Profile share `/`; Messages opens the DM panel.
 const NAV_ITEMS: NavItem[] = [
@@ -36,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: "search", label: "Search", Icon: SearchIcon, href: null },
   { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
   { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null },
-  { key: "saved", label: "Saved", Icon: SavedIcon, href: null },
+  { key: "saved", label: "Saved", Icon: SavedIcon, href: "/saved" },
   { key: "profile", label: "Profile", href: "/" },
 ];
 
@@ -54,6 +54,7 @@ function activeKeysFor(pathname: string, messagesOpen: boolean): NavKey[] {
   // `/p/*` is a post, usually a modal over the profile.
   if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
   else if (pathname === "/reels" || pathname.startsWith("/r/")) keys.push("reels");
+  else if (pathname === "/saved" || pathname.startsWith("/saved/")) keys.push("saved");
   // The DM panel opens over the page, which stays current.
   if (messagesOpen) keys.push("messages");
   return keys;

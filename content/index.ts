@@ -3,7 +3,7 @@ import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { experienceVideo, videoThumbnail } from "./media";
 import { getPublishedSaved, type SavedItem } from "./saved";
-import type { FeedEntry, GridTile, ProjectPost, Repost, SubstackPost } from "./types";
+import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SubstackPost } from "./types";
 
 export type * from "./types";
 
@@ -83,6 +83,32 @@ function getRepostEntries(): (FeedEntry & { kind: "repost"; inFeed: boolean })[]
     repost: toRepost(item),
     inFeed: item.show_in_feed,
   }));
+}
+
+function savedBadge(item: SavedItem): string {
+  if (item.kind === "video") return "▶";
+  if (item.media_count > 1) return `1/${item.media_count}`;
+  if (item.kind === "image") return "IMG";
+  if (item.source === "x") return "X";
+  if (item.source === "web") return "WEB";
+  return SOURCE_LABELS[item.source].toUpperCase();
+}
+
+const CATEGORY_COLORS = ["#3b82f6", "#f97316", "#22c55e", "#a855f7", "#eab308", "#ec4899", "#14b8a6", "#94a3b8"];
+
+// Everything published, newest first, for the saved board.
+export function getSavedBoard(): SavedBoard {
+  const items = getPublishedSaved();
+  const counts = new Map<string, number>();
+  for (const item of items) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+  const categories = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name], i) => ({ name, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }));
+  return {
+    cards: items.map((item) => ({ id: item.id, slug: item.slug, repost: toRepost(item), badge: savedBadge(item), savedAt: item.saved_at })),
+    categories,
+    updatedAt: items[0]?.saved_at ?? null,
+  };
 }
 
 // One repost after every REPOST_EVERY of my own reels.

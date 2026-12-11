@@ -59,6 +59,24 @@ export interface Repost {
   savedAgo: string;
 }
 
+// A card on the saved board (/saved).
+export interface SavedCard {
+  id: string;
+  slug: string;
+  repost: Repost;
+  // ▶ (video), 1/n (several media), IMG, X or WEB.
+  badge: string;
+  savedAt: string;
+}
+
+export interface SavedBoard {
+  cards: SavedCard[];
+  // Categories in use, most used first, each with its dot colour.
+  categories: { name: string; color: string }[];
+  // Latest saved_at, or null when nothing is published.
+  updatedAt: string | null;
+}
+
 export type FeedEntry =
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
