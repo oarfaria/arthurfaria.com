@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMessages } from "./messages/MessagesContext";
 import { useSearch } from "./search/SearchContext";
+import { useUpdates } from "./updates/UpdatesContext";
 import {
   HomeIcon,
   MessagesIcon,
@@ -25,23 +26,22 @@ interface NavItem {
   // Where the item goes. `null` = not built yet: rendered disabled.
   href: string | null;
   // Opens a panel instead of navigating.
-  action?: "messages" | "search";
+  action?: "messages" | "search" | "updates";
 }
 
-// Destinations without a screen yet (updates) are disabled until their
-// issues land. Search and Messages open panels. The profile is the site's home, so Home and
+// Search, Messages and Updates open panels. The profile is the site's home, so Home and
 // Profile share `/`; Messages opens the DM panel.
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", Icon: HomeIcon, href: "/" },
   { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
   { key: "search", label: "Search", Icon: SearchIcon, href: null, action: "search" },
   { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
-  { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null },
+  { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null, action: "updates" },
   { key: "saved", label: "Saved", Icon: SavedIcon, href: "/saved" },
   { key: "profile", label: "Profile", href: "/" },
 ];
 
-const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", "messages", "profile"];
+const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", "updates", "messages", "profile"];
 
 const MORE_LINKS = [
   { label: "LinkedIn", href: "https://linkedin.com/in/arfaria" },
@@ -49,7 +49,7 @@ const MORE_LINKS = [
   { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
 
-function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean): NavKey[] {
+function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean, updatesOpen: boolean): NavKey[] {
   const keys: NavKey[] = [];
   // `/p/*` is a post, usually a modal over the profile.
   if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
@@ -58,6 +58,7 @@ function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: bool
   // The DM panel opens over the page, which stays current.
   if (messagesOpen) keys.push("messages");
   if (searchOpen) keys.push("search");
+  if (updatesOpen) keys.push("updates");
   return keys;
 }
 
@@ -77,7 +78,8 @@ function useActiveKeys() {
   const pathname = usePathname();
   const { open } = useMessages();
   const { open: searchOpen } = useSearch();
-  const keys = activeKeysFor(pathname, open, searchOpen);
+  const { open: updatesOpen } = useUpdates();
+  const keys = activeKeysFor(pathname, open, searchOpen, updatesOpen);
   return (key: NavKey) => keys.includes(key);
 }
 
@@ -96,6 +98,23 @@ function NavEntry({
 }) {
   const { toggleMessages } = useMessages();
   const { toggleSearch } = useSearch();
+  const { toggleUpdates, unread } = useUpdates();
+  if (item.action === "updates") {
+    return (
+      <button
+        type="button"
+        onClick={toggleUpdates}
+        aria-label={unread ? `${item.label} (new)` : item.label}
+        aria-expanded={active}
+        aria-haspopup="dialog"
+        data-updates-opener
+        className={`${className} relative`}
+      >
+        {children}
+        {unread && <span aria-hidden="true" className="absolute left-[30px] top-2.5 h-2 w-2 rounded-full bg-[#ff3040]" />}
+      </button>
+    );
+  }
   if (item.action === "search") {
     return (
       <button

@@ -7,6 +7,8 @@ import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SavedDetail,
 
 export type * from "./types";
 import type { SearchItem } from "@/lib/search";
+import type { UpdateItem } from "@/lib/updates";
+import { siteUpdates } from "./updates";
 
 // Content invariants, checked once at module load so a bad edit fails the
 // build instead of 500-ing the home page at request time.
@@ -312,5 +314,19 @@ export function getSearchIndex(): SearchItem[] {
     keywords: [card.repost.category, card.repost.kindLabel, card.repost.authorName].filter(Boolean).join(" "),
   }));
   return [...posts, ...reels, ...saved];
+}
+
+// The Updates panel: site changes and recent saves, newest first.
+export function getUpdates(limit = 15): UpdateItem[] {
+  const site: UpdateItem[] = siteUpdates.map((u) => ({ ...u, kind: "site" }));
+  const saved: UpdateItem[] = getSavedBoard().cards.map((card) => ({
+    id: `saved-${card.id}`,
+    kind: "saved",
+    date: card.savedAt,
+    title: card.repost.title,
+    body: `Saved from ${card.repost.handle ?? card.repost.authorName} · ${card.repost.sourceLabel}`,
+    href: `/saved/${card.slug}`,
+  }));
+  return [...site, ...saved].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, limit);
 }
 
