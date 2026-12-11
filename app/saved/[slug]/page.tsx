@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { SavedDetail } from "@/components/saved/SavedDetail";
 import { getSavedDetail, getSavedSlugs } from "@/content";
-import { OG_IMAGES } from "@/lib/site";
+import { OG_IMAGES, TWITTER } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description: repost.insight,
     openGraph: { title, description: repost.insight, url: `/saved/${slug}`, siteName: "Arthur Faria", type: "article", images: OG_IMAGES },
-    twitter: { title, description: repost.insight },
+    twitter: { ...TWITTER, title, description: repost.insight },
   };
 }
 

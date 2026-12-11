@@ -6,7 +6,7 @@ import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { SavedBoard, SavedGrid } from "@/components/saved/SavedBoard";
 import { getSavedBoard } from "@/content";
 import { profile } from "@/content/profile";
-import { OG_IMAGES } from "@/lib/site";
+import { OG_IMAGES, TWITTER } from "@/lib/site";
 
 const description = "Threads, articles and videos by other people that I saved, each with why it stuck with me.";
 
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "Saved · Arthur Faria",
   description,
   openGraph: { title: "Saved · Arthur Faria", description, url: "/saved", siteName: "Arthur Faria", type: "website", images: OG_IMAGES },
+  twitter: { ...TWITTER, title: "Saved · Arthur Faria", description },
 };
 
 function formatDate(date: string): string {

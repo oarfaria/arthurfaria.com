@@ -5,7 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { MessagesProvider } from "@/components/messages/MessagesContext";
 import { MessagesPanel, MessagesPill } from "@/components/messages/MessagesPanel";
-import { OG_IMAGES, SITE_URL } from "@/lib/site";
+import { OG_IMAGES, SITE_URL, TWITTER } from "@/lib/site";
 import { SearchProvider } from "@/components/search/SearchContext";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { getSearchIndex, getUpdates } from "@/content";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     type: "website",
     images: OG_IMAGES,
   },
-  twitter: { card: "summary" },
+  twitter: TWITTER,
 };
 
 // `modal` is the post modal over the current page (see app/@modal).
