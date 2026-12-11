@@ -33,6 +33,7 @@ interface ReelProps {
   description?: string;
   caption?: React.ReactNode;
   hasVideo?: boolean;
+  glow?: string;
   slug: string;
   label: string;
   isActive?: boolean;
@@ -41,7 +42,7 @@ interface ReelProps {
 }
 
 export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
-  { children, description, caption, hasVideo = false, isActive = false, shouldPreload = false, reelId, slug, label },
+  { children, description, caption, hasVideo = false, glow, isActive = false, shouldPreload = false, reelId, slug, label },
   ref
 ) {
   const [commentOpen, setCommentOpen] = useState(false);
@@ -165,7 +166,7 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
   return (
     <ReelActiveContext.Provider value={{ isActive, shouldPreload }}>
       {/* md+: centred between the fixed 76px sidebar and the feed's ↑↓ arrows. */}
-      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start md:pl-[76px] md:pr-[76px]">
+      <div ref={ref} className="isolate h-full md:h-dvh flex justify-center snap-start md:pl-[76px] md:pr-[76px]">
         {/* xl+: caption beside the reel (Instagram web). The column is always
             there, so the reel keeps its place whether or not it has a caption. */}
         <div className="hidden w-[280px] shrink-0 flex-col justify-end pb-[8%] pr-8 xl:flex">
@@ -175,60 +176,78 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
             </ReelCommentsContext.Provider>
           )}
         </div>
-        <div className="relative w-full md:w-auto md:aspect-[9/16] md:my-4 h-full md:h-[calc(100%-2rem)] overflow-hidden md:border border-[#222427] md:rounded-2xl bg-black shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]">
-          <div className="h-full w-full" onClick={handleContentClick}>
-            <ReelCommentsContext.Provider value={commentsContextValue}>
-              {children}
-            </ReelCommentsContext.Provider>
-          </div>
-          {heartBurst && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <img
-                src="/Unlike.svg"
-                alt=""
-                className="h-24 w-24 animate-[heart-burst_0.8s_ease-out_forwards] drop-shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-              />
-            </div>
+        <div className="relative w-full md:w-auto md:aspect-[9/16] md:my-4 h-full md:h-[calc(100%-2rem)]">
+          {/* md+: light "spilling" from the video, like Instagram's: a still
+              of it, blurred, a little wider than the reel and behind it;
+              brighter on the reel that's playing. */}
+          {/* Only around the active reel: a 140px blur on every reel is costly. */}
+          {glow && (isActive || shouldPreload) && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={glow}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none absolute left-1/2 top-0 -z-10 hidden h-full w-[calc(100%+16px)] max-w-none -translate-x-1/2 object-cover blur-[140px] transition-opacity duration-300 md:block"
+              style={{ opacity: isActive ? 0.3 : 0.1 }}
+            />
           )}
-          {muteFlash && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-black/50 animate-[mute-flash_0.6s_ease-out_forwards]">
+          <div className={`relative h-full w-full overflow-hidden md:border border-[#222427] md:rounded-2xl bg-black ${glow ? "" : "shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]"}`}>
+            <div className="h-full w-full" onClick={handleContentClick}>
+              <ReelCommentsContext.Provider value={commentsContextValue}>
+                {children}
+              </ReelCommentsContext.Provider>
+            </div>
+            {heartBurst && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <img
-                  src={muted ? "/audio-muted.svg" : "/audio-playing.svg"}
+                  src="/Unlike.svg"
                   alt=""
-                  width={28}
-                  height={28}
-                  className="invert"
+                  className="h-24 w-24 animate-[heart-burst_0.8s_ease-out_forwards] drop-shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
                 />
               </div>
+            )}
+            {muteFlash && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-black/50 animate-[mute-flash_0.6s_ease-out_forwards]">
+                  <img
+                    src={muted ? "/audio-muted.svg" : "/audio-playing.svg"}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className="invert"
+                  />
+                </div>
+              </div>
+            )}
+            {hasVideo ? (
+              // Visible sound toggle (tapping the video still toggles it too).
+              <button
+                type="button"
+                onClick={toggleMuteWithFlash}
+                aria-label={muted ? "Unmute video" : "Mute video"}
+                className="group absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition group-hover:bg-black/70">
+                  <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
+                </span>
+              </button>
+            ) : (
+              // Keyboard/screen-reader equivalent of the tap-to-mute gesture
+              <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
+                {muted ? "Unmute video" : "Mute video"}
+              </button>
+            )}
+            {description && (
+              // pr-16 on mobile keeps the text clear of the action column.
+              <div className="absolute bottom-0 left-0 right-0 py-3 pl-4 pr-16 bg-linear-to-t from-black/80 to-transparent md:pr-4 xl:hidden">
+                <p className="text-white text-sm leading-snug">{description}</p>
+              </div>
+            )}
+            <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20">
+              {actions}
             </div>
-          )}
-          {hasVideo ? (
-            // Visible sound toggle (tapping the video still toggles it too).
-            <button
-              type="button"
-              onClick={toggleMuteWithFlash}
-              aria-label={muted ? "Unmute video" : "Mute video"}
-              className="group absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition group-hover:bg-black/70">
-                <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
-              </span>
-            </button>
-          ) : (
-            // Keyboard/screen-reader equivalent of the tap-to-mute gesture
-            <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
-              {muted ? "Unmute video" : "Mute video"}
-            </button>
-          )}
-          {description && (
-            // pr-16 on mobile keeps the text clear of the action column.
-            <div className="absolute bottom-0 left-0 right-0 py-3 pl-4 pr-16 bg-linear-to-t from-black/80 to-transparent md:pr-4 xl:hidden">
-              <p className="text-white text-sm leading-snug">{description}</p>
-            </div>
-          )}
-          <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20">
-            {actions}
           </div>
         </div>
         <div className="hidden md:flex flex-col items-center justify-end pb-6 pl-3 gap-2">
