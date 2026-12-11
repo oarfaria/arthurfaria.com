@@ -2,6 +2,7 @@ import { education } from "./education";
 import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { experienceVideo, videoThumbnail } from "./media";
+import { getPublishedSaved } from "./saved";
 import type { FeedEntry, GridTile, ProjectPost, SubstackPost } from "./types";
 
 export type * from "./types";
@@ -110,6 +111,21 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       image: a.image,
     })),
   ];
+}
+
+// The Reposts tab: other people's content I saved, with my take.
+// Until the repost reel exists (#14) a tile opens the original.
+export function getRepostTiles(): GridTile[] {
+  return getPublishedSaved().map((item) => ({
+    key: `repost-${item.id}`,
+    href: item.source_url,
+    external: true,
+    kind: "repost",
+    title: item.title,
+    caption: item.insight,
+    image: item.poster_url,
+    author: item.author,
+  }));
 }
 
 // Where each profile highlight opens, derived from content so a renamed

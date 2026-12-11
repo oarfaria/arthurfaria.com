@@ -55,7 +55,7 @@ export interface SubstackPost {
   image: string | null;
 }
 
-export type GridTileKind = "reel" | "project" | "article";
+export type GridTileKind = "reel" | "project" | "article" | "repost";
 
 // One square (3:4) of the profile grid.
 export interface GridTile {
@@ -67,4 +67,6 @@ export interface GridTile {
   caption: string;
   image: string | null;
   language?: string;
+  // Reposts: whose content it is.
+  author?: string | null;
 }

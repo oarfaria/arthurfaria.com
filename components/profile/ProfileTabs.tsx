@@ -35,14 +35,15 @@ function isTab(value: string | null): value is ProfileTab {
   return TABS.some((tab) => tab.key === value);
 }
 
-function tilesFor(tab: ProfileTab, tiles: GridTile[]): GridTile[] {
+function tilesFor(tab: ProfileTab, tiles: GridTile[], reposts: GridTile[]): GridTile[] {
   switch (tab) {
     case "posts":
       return tiles;
     case "reels":
       return tiles.filter((tile) => tile.kind === "reel");
-    // Reposts (#14), the saved board (Phase 3) and tagged posts have no content yet.
     case "reposts":
+      return reposts;
+    // The saved board (Phase 3) and tagged posts have no content yet.
     case "saved":
     case "tagged":
       return [];
@@ -67,8 +68,8 @@ function EmptyState({ tab }: { tab: ProfileTab }) {
 // the Suspense fallback while the client reads `?tab=`. Posts is what `/`
 // shows anyway and keeps the grid in the static HTML; a shared `?tab=` link
 // briefly shows Posts before hydrating to its tab.
-export function ProfileTabsView({ tab, tiles }: { tab: ProfileTab; tiles: GridTile[] }) {
-  const visible = tilesFor(tab, tiles);
+export function ProfileTabsView({ tab, tiles, reposts }: { tab: ProfileTab; tiles: GridTile[]; reposts: GridTile[] }) {
+  const visible = tilesFor(tab, tiles, reposts);
   return (
     <section aria-label={TABS.find((t) => t.key === tab)!.label} className="flex flex-col">
       <nav aria-label="Profile tabs" className="flex justify-around border-t border-white/15 md:justify-center md:gap-14">
@@ -97,7 +98,7 @@ export function ProfileTabsView({ tab, tiles }: { tab: ProfileTab; tiles: GridTi
   );
 }
 
-export function ProfileTabs({ tiles }: { tiles: GridTile[] }) {
+export function ProfileTabs({ tiles, reposts }: { tiles: GridTile[]; reposts: GridTile[] }) {
   const param = useSearchParams().get("tab");
-  return <ProfileTabsView tab={isTab(param) ? param : "posts"} tiles={tiles} />;
+  return <ProfileTabsView tab={isTab(param) ? param : "posts"} tiles={tiles} reposts={reposts} />;
 }
