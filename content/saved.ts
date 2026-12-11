@@ -1,0 +1,63 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { parse } from "yaml";
+import { DEFAULT_KIND, validateSavedItems } from "./saved-schema.mjs";
+
+export type SavedSource = "x" | "youtube" | "instagram" | "tiktok" | "linkedin" | "web";
+export type SavedKind = "post" | "thread" | "video" | "image" | "article";
+
+// One entry of content/saved.yaml (see content/saved-schema.mjs).
+export interface SavedItem {
+  id: string;
+  slug: string;
+  source: SavedSource;
+  source_url: string;
+  author: string | null;
+  author_url: string | null;
+  kind: SavedKind;
+  // Remote media only: third-party videos are embedded or linked, never downloaded.
+  media_url: string | null;
+  poster_url: string | null;
+  media_count: number;
+  title: string;
+  insight: string;
+  original_text: string | null;
+  category: string | null;
+  show_in_feed: boolean;
+  status: "draft" | "published";
+  saved_at: string;
+}
+
+function load(): SavedItem[] {
+  const file = path.join(process.cwd(), "content", "saved.yaml");
+  const data = parse(readFileSync(file, "utf8")) ?? [];
+  // Fails the build on a bad edit instead of rendering broken items.
+  const errors = validateSavedItems(data);
+  if (errors.length) throw new Error(`content/saved.yaml is invalid:\n- ${errors.join("\n- ")}`);
+  return (data as Partial<SavedItem>[]).map((item) => ({
+    author: null,
+    author_url: null,
+    media_url: null,
+    poster_url: null,
+    media_count: 0,
+    title: "",
+    insight: "",
+    original_text: null,
+    category: null,
+    show_in_feed: false,
+    ...item,
+    kind: item.kind ?? DEFAULT_KIND[item.source as SavedSource],
+  })) as SavedItem[];
+}
+
+// Loaded on first use, so routes that never show saved items (the feed)
+// don't read the file at all.
+let cache: SavedItem[] | null = null;
+
+// What the site shows: published items with an insight, newest first.
+export function getPublishedSaved(): SavedItem[] {
+  cache ??= load();
+  return cache
+    .filter((item) => item.status === "published" && item.insight.trim())
+    .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
+}
