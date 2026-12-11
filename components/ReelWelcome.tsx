@@ -4,17 +4,15 @@ import Image from "next/image";
 import { useReelsOptional } from "./ReelsContext";
 import Link from "next/link";
 
-export interface SubstackPost {
-  title: string;
-  link: string;
-  image: string | null;
-}
+import type { SubstackPost } from "@/content/types";
 
-const STATS = [
-  { value: "8", label: "projects" },
-  { value: "3+", label: "yrs exp" },
-  { value: "B.Sc.", label: "degree" },
-];
+function stats(projectCount: number) {
+  return [
+    { value: String(projectCount), label: "projects" },
+    { value: "3+", label: "yrs exp" },
+    { value: "B.Sc.", label: "degree" },
+  ];
+}
 
 const LINKEDIN_URL = "https://linkedin.com/in/arfaria";
 
@@ -81,9 +79,10 @@ function VerifiedBadge() {
 
 interface ReelWelcomeProps {
   posts: SubstackPost[];
+  projectCount: number;
 }
 
-export function ReelWelcome({ posts }: ReelWelcomeProps) {
+export function ReelWelcome({ posts, projectCount }: ReelWelcomeProps) {
   const reels = useReelsOptional();
 
   return (
@@ -111,7 +110,7 @@ export function ReelWelcome({ posts }: ReelWelcomeProps) {
             </div> */}
             <h1 className="text-[3.8cqw] font-bold tracking-tight">Arthur Faria</h1>
             <div className="flex gap-[6cqw]">
-              {STATS.map(({ value, label }) => (
+              {stats(projectCount).map(({ value, label }) => (
                 <div key={label} className="flex flex-col gap-[0.5cqw]">
                   <span className="text-[4.6cqw] font-black">{value}</span>
                   <span className="text-[3cqw] text-white/50">{label}</span>
