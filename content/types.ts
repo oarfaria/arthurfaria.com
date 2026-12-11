@@ -15,18 +15,16 @@ export interface Experience {
 }
 
 export interface Project {
+  // Each project is a post (`/p/[slug]`) with its own likes and comments.
+  reelId: string;
   slug: string;
   name: string;
   description: string;
   language: string;
   github: string;
-}
-
-export interface ProjectsPage {
-  reelId: string;
-  slug: string;
-  title: string;
-  projectSlugs: string[];
+  // Screenshots for the post carousel, after the cover. Without them the
+  // carousel shows the repo's GitHub preview card.
+  images?: string[];
 }
 
 export interface Education {
@@ -39,20 +37,17 @@ export interface Education {
 
 export type FeedEntry =
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
-  | { kind: "projects"; reelId: string; slug: string; label: string; title: string; projects: Project[] }
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
   | { kind: "contact"; reelId: string; slug: string; label: string };
 
-export type PostKind = "experience" | "project" | "education";
+export type PostSlide = { kind: "cover" } | { kind: "image"; src: string; alt: string };
 
-// A grid-ready summary of anything that can be shown as a post.
-export interface PostSummary {
-  kind: PostKind;
-  slug: string;
-  title: string;
-  subtitle: string;
-  // The feed reel this post lives in, for likes/comments and deep links.
-  reelId: string;
+// A project as a carousel post, with its neighbours for ‹ › navigation.
+export interface ProjectPost {
+  project: Project;
+  slides: PostSlide[];
+  prevSlug: string | null;
+  nextSlug: string | null;
 }
 
 export interface SubstackPost {

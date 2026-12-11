@@ -16,11 +16,6 @@ function describe(entry: FeedEntry): { title: string; description: string } {
         description:
           entry.experience.highlights[0] ?? `${entry.experience.role} at ${entry.experience.company}`,
       };
-    case "projects":
-      return {
-        title: entry.title,
-        description: entry.projects.map((p) => p.name).join(", "),
-      };
     case "education":
       return { title: entry.label, description: entry.education.description };
     default:
