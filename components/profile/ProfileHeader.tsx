@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getHighlightSlugs } from "@/content";
 import { profile } from "@/content/profile";
+import { OpenMessagesButton } from "../messages/MessagesContext";
 import { CopyLinkButton, ProfileLinks } from "./ProfileActions";
 import { ContactIcon, EducationIcon, ExperienceIcon, ProjectsIcon, VerifiedBadge } from "./ProfileIcons";
 
@@ -12,8 +13,17 @@ const HIGHLIGHTS = [
   { href: `/r/${slugs.experience}`, label: "Experience", Icon: ExperienceIcon },
   { href: `/p/${slugs.projects}`, label: "Projects", Icon: ProjectsIcon },
   { href: `/r/${slugs.education}`, label: "Education", Icon: EducationIcon },
-  { href: `/r/${slugs.contact}`, label: "Contact", Icon: ContactIcon },
 ];
+
+function HighlightRing({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-full border border-white/20 p-[3px]">
+      <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#121212] text-white transition group-hover:bg-[#1c1c1e] md:h-[77px] md:w-[77px]">
+        {children}
+      </span>
+    </span>
+  );
+}
 
 function Stats({ projectCount, className = "" }: { projectCount: number; className?: string }) {
   const stats = [
@@ -81,12 +91,9 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
       </div>
 
       <div className="grid grid-cols-[1fr_1fr_44px] gap-2 md:px-12">
-        <Link
-          href="/r/contact"
-          className="flex h-11 items-center justify-center rounded-lg bg-[#0095f6] text-sm font-semibold text-white transition hover:bg-[#1877f2] md:h-9"
-        >
+        <OpenMessagesButton className="flex h-11 items-center justify-center rounded-lg bg-[#0095f6] text-sm font-semibold text-white transition hover:bg-[#1877f2] md:h-9">
           Message
-        </Link>
+        </OpenMessagesButton>
         <a
           href={secondary.href}
           target="_blank"
@@ -101,14 +108,19 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
       <nav aria-label="Highlights" className="flex gap-4 overflow-x-auto pb-1 md:gap-12 md:px-12">
         {HIGHLIGHTS.map(({ href, label, Icon }) => (
           <Link key={href} href={href} className="group flex shrink-0 flex-col items-center gap-2">
-            <span className="rounded-full border border-white/20 p-[3px]">
-              <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#121212] text-white transition group-hover:bg-[#1c1c1e] md:h-[77px] md:w-[77px]">
-                <Icon />
-              </span>
-            </span>
+            <HighlightRing>
+              <Icon />
+            </HighlightRing>
             <span className="text-xs font-semibold text-white">{label}</span>
           </Link>
         ))}
+        {/* Contact opens the DM panel rather than a page. */}
+        <OpenMessagesButton className="group flex shrink-0 flex-col items-center gap-2">
+          <HighlightRing>
+            <ContactIcon />
+          </HighlightRing>
+          <span className="text-xs font-semibold text-white">Contact</span>
+        </OpenMessagesButton>
       </nav>
     </header>
   );

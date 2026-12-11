@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useReelsOptional } from "./ReelsContext";
+import { useMessages } from "./messages/MessagesContext";
 import {
   HomeIcon,
   MessagesIcon,
@@ -23,18 +23,18 @@ interface NavItem {
   Icon?: (props: { active?: boolean; className?: string }) => React.ReactNode;
   // Where the item goes. `null` = not built yet: rendered disabled.
   href: string | null;
-  // When already in the reels feed, scroll to this reel instead of navigating.
-  reelId?: string;
+  // Opens a panel instead of navigating.
+  action?: "messages";
 }
 
 // Destinations without a screen yet (search, updates, saved) are disabled
 // until their issues land. The profile is the site's home, so Home and
-// Profile share `/`; Messages opens the contact reel until the DM panel (#12).
+// Profile share `/`; Messages opens the DM panel.
 const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", Icon: HomeIcon, href: "/" },
   { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
   { key: "search", label: "Search", Icon: SearchIcon, href: null },
-  { key: "messages", label: "Messages", Icon: MessagesIcon, href: "/r/contact", reelId: "contact" },
+  { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
   { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null },
   { key: "saved", label: "Saved", Icon: SavedIcon, href: null },
   { key: "profile", label: "Profile", href: "/" },
@@ -49,13 +49,14 @@ const MORE_LINKS = [
   { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
 
-function activeKeysFor(pathname: string, activeReelId: string | null): NavKey[] {
+function activeKeysFor(pathname: string, messagesOpen: boolean): NavKey[] {
+  const keys: NavKey[] = [];
   // `/p/*` is a post, usually a modal over the profile.
-  if (pathname === "/" || pathname.startsWith("/p/")) return ["home", "profile"];
-  if (pathname === "/reels" || pathname.startsWith("/r/")) {
-    return activeReelId === "contact" ? ["messages"] : ["reels"];
-  }
-  return [];
+  if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
+  else if (pathname === "/reels" || pathname.startsWith("/r/")) keys.push("reels");
+  // The DM panel opens over the page, which stays current.
+  if (messagesOpen) keys.push("messages");
+  return keys;
 }
 
 function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; className?: string }) {
@@ -72,12 +73,13 @@ function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; cl
 
 function useActiveKeys() {
   const pathname = usePathname();
-  const reels = useReelsOptional();
-  const keys = activeKeysFor(pathname, reels?.activeReelId ?? null);
+  const { open } = useMessages();
+  const keys = activeKeysFor(pathname, open);
   return (key: NavKey) => keys.includes(key);
 }
 
-// A nav entry: a Link when it has a destination, a disabled button otherwise.
+// A nav entry: a Link when it has a destination, a panel toggle for an
+// action, a disabled button otherwise.
 function NavEntry({
   item,
   active,
@@ -89,7 +91,21 @@ function NavEntry({
   className: string;
   children: React.ReactNode;
 }) {
-  const reels = useReelsOptional();
+  const { toggleMessages } = useMessages();
+  if (item.action === "messages") {
+    return (
+      <button
+        type="button"
+        onClick={toggleMessages}
+        aria-label={item.label}
+        aria-expanded={active}
+        data-messages-opener
+        className={className}
+      >
+        {children}
+      </button>
+    );
+  }
   if (!item.href) {
     return (
       <button
@@ -109,12 +125,6 @@ function NavEntry({
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
       className={className}
-      onClick={(e) => {
-        // In the feed, keep its state (mute, counts) and just scroll there.
-        if (!reels || !item.reelId || e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault();
-        reels.scrollToReel(item.reelId);
-      }}
     >
       {children}
     </Link>
@@ -215,7 +225,7 @@ export function Sidebar() {
               key={item.key}
               item={item}
               active={active}
-              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white transition ${item.href ? "hover:bg-[#282a2c]" : ""}`}
+              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white transition ${item.href || item.action ? "hover:bg-[#282a2c]" : ""}`}
             >
               <span className="shrink-0">
                 <Icon active={active} />
@@ -223,7 +233,7 @@ export function Sidebar() {
               {expanded && (
                 <span className={`whitespace-nowrap ${active ? "font-bold" : ""}`}>
                   {item.label}
-                  {!item.href && <span className="ml-2 text-xs text-white/50">soon</span>}
+                  {!item.href && !item.action && <span className="ml-2 text-xs text-white/50">soon</span>}
                 </span>
               )}
             </NavEntry>
