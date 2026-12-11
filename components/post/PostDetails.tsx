@@ -93,8 +93,10 @@ export function PostDetails({ project }: { project: Project }) {
     <div className="flex h-full min-h-0 flex-col bg-[#0C1014] text-sm text-white">
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
         <Avatar />
-        <span className="font-semibold">{profile.username}</span>
-        <VerifiedBadge className="h-3.5 w-3.5" />
+        <span className="flex items-center gap-1">
+          <span className="font-semibold">{profile.username}</span>
+          <VerifiedBadge className="h-3.5 w-3.5" />
+        </span>
         <span className="text-white/50">•</span>
         <a href={project.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0095f6] hover:text-white">
           GitHub
