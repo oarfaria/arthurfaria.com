@@ -106,8 +106,14 @@ export function useComments(reelId: string, active: boolean) {
   // comment settles it: an older response arriving late is ignored, and a
   // failure rolls back only if no newer tap came after it.
   const latest = useRef(new Map<string, number>());
+  // Read through a ref so two quick taps see each other's change.
+  const likedRef = useRef(liked);
+  likedRef.current = liked;
   const toggleLike = useCallback(async (id: string) => {
-    const wasLiked = liked.has(id);
+    const wasLiked = likedRef.current.has(id);
+    likedRef.current = new Set(likedRef.current);
+    if (wasLiked) likedRef.current.delete(id);
+    else likedRef.current.add(id);
     const seq = (latest.current.get(id) ?? 0) + 1;
     latest.current.set(id, seq);
     const apply = (on: boolean) =>
@@ -129,7 +135,7 @@ export function useComments(reelId: string, active: boolean) {
       apply(wasLiked);
       setCount(id, (c) => Math.max(0, c + (wasLiked ? 1 : -1)));
     }
-  }, [liked]);
+  }, []);
 
   const sorted = useMemo(() => sortThreads(threads, sort), [threads, sort]);
   const total = threads.reduce((n, t) => n + 1 + t.replies.length, 0);
