@@ -23,15 +23,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// `modal` is the post modal over the current page (see app/@modal).
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body className={`${roboto.variable} antialiased`}>
         {children}
+        {modal}
         <Analytics />
         <SpeedInsights />
       </body>

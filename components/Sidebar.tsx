@@ -50,7 +50,8 @@ const MORE_LINKS = [
 ];
 
 function activeKeysFor(pathname: string, activeReelId: string | null): NavKey[] {
-  if (pathname === "/") return ["home", "profile"];
+  // `/p/*` is a post, usually a modal over the profile.
+  if (pathname === "/" || pathname.startsWith("/p/")) return ["home", "profile"];
   if (pathname === "/reels" || pathname.startsWith("/r/")) {
     return activeReelId === "contact" ? ["messages"] : ["reels"];
   }
