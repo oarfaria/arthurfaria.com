@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { forwardRef, useCallback, useMemo, useState, useEffect, useRef } from "react";
-import { LikeButton } from "./LikeButton";
-import { CommentButton, CommentSection } from "./CommentSection";
+import { CommentSection } from "./CommentSection";
+import { ReelActions, Toast, useSaved, useToast } from "./ReelActions";
 import { ReelActiveContext } from "./ReelActiveContext";
 import { ReelCommentsContext } from "./ReelCommentsContext";
 import { useReelsOptional } from "./ReelsContext";
@@ -30,13 +31,17 @@ function useFlash(duration: number) {
 interface ReelProps {
   children: React.ReactNode;
   description?: string;
+  caption?: React.ReactNode;
+  hasVideo?: boolean;
+  slug: string;
+  label: string;
   isActive?: boolean;
   shouldPreload?: boolean;
   reelId: string;
 }
 
 export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
-  { children, description, isActive = false, shouldPreload = false, reelId },
+  { children, description, caption, hasVideo = false, isActive = false, shouldPreload = false, reelId, slug, label },
   ref
 ) {
   const [commentOpen, setCommentOpen] = useState(false);
@@ -49,6 +54,24 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
   const commentCount = reelsCtx?.commentCounts[reelId] ?? null;
   const { liked, toggle: toggleLike, like } = useLike(reelId, (delta) =>
     reelsCtx?.bumpLikeCount(reelId, delta)
+  );
+  const { saved, toggle: toggleSave } = useSaved(reelId);
+  const [toast, showToast] = useToast();
+  const actions = (
+    <ReelActions
+      slug={slug}
+      label={label}
+      liked={liked}
+      likeCount={likeCount}
+      onToggleLike={toggleLike}
+      reelId={reelId}
+      commentCount={commentCount}
+      onComment={handleCommentIconClick}
+      saved={saved}
+      onToggleSave={toggleSave}
+      hasAudio={hasVideo}
+      onToast={showToast}
+    />
   );
   const lastTapRef = useRef(0);
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -83,7 +106,8 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
       // Defer the mute toggle until we're sure a second tap isn't coming.
       singleTapTimerRef.current = setTimeout(() => {
         singleTapTimerRef.current = null;
-        toggleMuteWithFlash();
+        // Nothing to mute on a reel without video (reposts).
+        if (hasVideo) toggleMuteWithFlash();
       }, DOUBLE_TAP_MS);
     }
   }
@@ -98,10 +122,10 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
     if (!isActive) setCommentOpen(false);
   }
 
-  // Two entry points into the same sheet: tapping the caption shows the full
-  // description with comments right below it (tapping it again closes it —
-  // a toggle, like the comment icon below); the comment icon shows only the
-  // comments, no description, since the focus there is the comments.
+  // Two entry points into the same sheet, which always has the description
+  // on top (like Instagram's caption): tapping the caption opens it at the
+  // description (tapping again closes it — a toggle, like the comment icon);
+  // the comment icon opens it scrolled to the comments.
   //
   // Read via refs (not the state closure) so this stays a stable callback —
   // required for commentsContextValue's memoization below — while still
@@ -140,7 +164,17 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
 
   return (
     <ReelActiveContext.Provider value={{ isActive, shouldPreload }}>
-      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start">
+      {/* md+: centred between the fixed 76px sidebar and the feed's ↑↓ arrows. */}
+      <div ref={ref} className="h-full md:h-dvh flex justify-center snap-start md:pl-[76px] md:pr-[76px]">
+        {/* xl+: caption beside the reel (Instagram web). The column is always
+            there, so the reel keeps its place whether or not it has a caption. */}
+        <div className="hidden w-[280px] shrink-0 flex-col justify-end pb-[8%] pr-8 xl:flex">
+          {caption && (
+            <ReelCommentsContext.Provider value={commentsContextValue}>
+              {caption}
+            </ReelCommentsContext.Provider>
+          )}
+        </div>
         <div className="relative w-full md:w-auto md:aspect-[9/16] md:my-4 h-full md:h-[calc(100%-2rem)] overflow-hidden md:border border-[#222427] md:rounded-2xl bg-black shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]">
           <div className="h-full w-full" onClick={handleContentClick}>
             <ReelCommentsContext.Provider value={commentsContextValue}>
@@ -169,32 +203,38 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
               </div>
             </div>
           )}
-          {/* Keyboard/screen-reader equivalent of the tap-to-mute gesture below */}
-          <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
-            {muted ? "Unmute video" : "Mute video"}
-          </button>
+          {hasVideo ? (
+            // Visible sound toggle (tapping the video still toggles it too).
+            <button
+              type="button"
+              onClick={toggleMuteWithFlash}
+              aria-label={muted ? "Unmute video" : "Mute video"}
+              className="group absolute right-1.5 top-1.5 z-20 flex h-11 w-11 items-center justify-center"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/50 transition group-hover:bg-black/70">
+                <Image src={muted ? "/audio-muted.svg" : "/audio-playing.svg"} alt="" width={16} height={16} className="invert" />
+              </span>
+            </button>
+          ) : (
+            // Keyboard/screen-reader equivalent of the tap-to-mute gesture
+            <button type="button" onClick={toggleMuteWithFlash} className="sr-only">
+              {muted ? "Unmute video" : "Mute video"}
+            </button>
+          )}
           {description && (
-            <div className="absolute bottom-0 left-0 right-0 px-4 py-3 bg-linear-to-t from-black/80 to-transparent">
+            // pr-16 on mobile keeps the text clear of the action column.
+            <div className="absolute bottom-0 left-0 right-0 py-3 pl-4 pr-16 bg-linear-to-t from-black/80 to-transparent md:pr-4 xl:hidden">
               <p className="text-white text-sm leading-snug">{description}</p>
             </div>
           )}
-          <div className="md:hidden absolute right-3 bottom-[15%] flex flex-col items-center gap-4 z-20">
-            <LikeButton liked={liked} count={likeCount} onToggle={toggleLike} />
-            <CommentButton
-              reelId={reelId}
-              count={commentCount}
-              onClick={handleCommentIconClick}
-            />
+          <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20">
+            {actions}
           </div>
         </div>
-        <div className="hidden md:flex flex-col items-center justify-end pb-[20%] pl-4 gap-4">
-          <LikeButton liked={liked} count={likeCount} onToggle={toggleLike} />
-          <CommentButton
-            reelId={reelId}
-            count={commentCount}
-            onClick={handleCommentIconClick}
-          />
+        <div className="hidden md:flex flex-col items-center justify-end pb-6 pl-3 gap-2">
+          {actions}
         </div>
+        <Toast message={toast} />
         <CommentSection
           reelId={reelId}
           open={commentOpen}

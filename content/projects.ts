@@ -1,0 +1,68 @@
+import type { Project } from "./types";
+
+export const projects: Project[] = [
+  {
+    reelId: "project-arthurfaria-com",
+    slug: "arthurfaria-com",
+    name: "arthurfaria.com",
+    description: "Personal portfolio built as a brainrot experience.",
+    language: "TypeScript",
+    github: "https://github.com/oarfaria/arthurfaria.com",
+  },
+  {
+    reelId: "project-lazycanvas",
+    slug: "lazycanvas",
+    name: "lazycanvas",
+    description: "Simple terminal UI for Canvas LMS.",
+    language: "Go",
+    github: "https://github.com/oarfaria/lazycanvas",
+  },
+  {
+    reelId: "project-rently",
+    slug: "rently",
+    name: "rently",
+    description: "Web system for managing car rentals.",
+    language: "HTML",
+    github: "https://github.com/oarfaria/rently",
+  },
+  {
+    reelId: "project-ipfas",
+    slug: "ipfas",
+    name: "ipfas",
+    description: "IP Finder as well as Server Names.",
+    language: "Go",
+    github: "https://github.com/oarfaria/ipfas",
+  },
+  {
+    reelId: "project-linkai",
+    slug: "linkai",
+    name: "linkai",
+    description: "Linktree clone built with Rails 8.",
+    language: "Ruby",
+    github: "https://github.com/oarfaria/linkai",
+  },
+  {
+    reelId: "project-photon-energia",
+    slug: "photon-energia",
+    name: "photon-energia",
+    description: "Institutional site for Photon Energia, a solar energy company.",
+    language: "TypeScript",
+    github: "https://github.com/oarfaria/photon-energia",
+  },
+  {
+    reelId: "project-ruby-oop",
+    slug: "ruby-oop",
+    name: "ruby-oop",
+    description: "Educational material on OOP in Ruby — classes, modules, namespaces, and mixins.",
+    language: "Ruby",
+    github: "https://github.com/oarfaria/ruby-oop",
+  },
+  {
+    reelId: "project-smoni",
+    slug: "smoni",
+    name: "smoni",
+    description: "Scope monitor for bug bounty programs. Stay aware of any updates on the scopes you hunt.",
+    language: "Python",
+    github: "https://github.com/oarfaria/smoni",
+  },
+];

@@ -1,0 +1,326 @@
+#!/usr/bin/env node
+/*
+Add links to content/saved.yaml and fill in what can be fetched about them:
+author, original text and thumbnail, via oEmbed (X, YouTube) or the page's
+Open Graph tags (everything else).
+
+Usage:
+  ./bin/import_saved URL [URL ...]     add new links (as drafts), then enrich
+  ./bin/import_saved                   enrich items with missing fields
+  ./bin/import_saved --refresh         re-fetch enriched fields for every item
+  ./bin/import_saved --dry-run URL     show the result without writing
+
+Rules:
+  - Idempotent: an item is identified by its source_url (normalized), so
+    running it twice never duplicates.
+  - Never writes `title` or `insight`: those are yours. New items are
+    `status: draft`; the site only shows `published` items with an insight.
+  - Never downloads media. Only remote URLs (thumbnails) are stored.
+
+Endpoints can be overridden for testing: X_OEMBED_ENDPOINT, YOUTUBE_OEMBED_ENDPOINT.
+*/
+
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const YAML = require("yaml");
+
+const FILE = path.join(__dirname, "..", "content", "saved.yaml");
+const TIMEOUT_MS = 8000;
+const USER_AGENT = "Mozilla/5.0 (compatible; saved-importer/1.0)";
+const X_OEMBED = process.env.X_OEMBED_ENDPOINT || "https://publish.twitter.com/oembed";
+const YOUTUBE_OEMBED = process.env.YOUTUBE_OEMBED_ENDPOINT || "https://www.youtube.com/oembed";
+
+// ---------------------------------------------------------------- helpers
+
+function sourceOf(url) {
+  const host = new URL(url).hostname.replace(/^www\.|^mobile\./, "");
+  if (host === "x.com" || host === "twitter.com") return "x";
+  if (host === "youtube.com" || host === "youtu.be" || host === "m.youtube.com") return "youtube";
+  if (host === "instagram.com") return "instagram";
+  if (host === "tiktok.com") return "tiktok";
+  if (host === "linkedin.com") return "linkedin";
+  return "web";
+}
+
+// Same link, same key: drop tracking params and fragments, and use one host
+// for X so twitter.com and x.com links match.
+function normalizeUrl(raw) {
+  const url = new URL(String(raw).trim());
+  url.hash = "";
+  for (const key of [...url.searchParams.keys()]) {
+    if (/^utm_|^(ref|ref_src|si|igsh|fbclid|gclid)$/.test(key)) url.searchParams.delete(key);
+  }
+  const source = sourceOf(url.href);
+  if (source === "x") {
+    // X share params (s, t) are tracking; the post is the user + status id.
+    const match = url.pathname.match(/^\/([^/]+)\/status(?:es)?\/(\d+)/);
+    if (match) return `https://x.com/${match[1]}/status/${match[2]}`;
+    url.hostname = "x.com";
+    url.searchParams.delete("s");
+    url.searchParams.delete("t");
+  }
+  if (source === "youtube") {
+    // youtu.be/ID, m.youtube.com/watch?v=ID, /shorts/ID → one canonical form
+    // (keeping a start time).
+    const id =
+      url.hostname === "youtu.be"
+        ? url.pathname.slice(1)
+        : url.searchParams.get("v") || url.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/)?.[1];
+    if (id) {
+      const canonical = new URL(`https://www.youtube.com/watch?v=${id}`);
+      const t = url.searchParams.get("t");
+      if (t) canonical.searchParams.set("t", t);
+      return canonical.href;
+    }
+  }
+  return url.href;
+}
+
+function safeNormalize(raw) {
+  try {
+    return normalizeUrl(raw);
+  } catch {
+    return null;
+  }
+}
+
+function decodeEntities(text) {
+  return text
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+
+const stripTags = (html) => decodeEntities(html.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")).trim();
+
+async function get(url, accept) {
+  const res = await fetch(url, {
+    headers: { "User-Agent": USER_AGENT, Accept: accept },
+    redirect: "follow",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res;
+}
+
+function metaTags(html) {
+  const tags = {};
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    // Match the closing quote of the same kind, so "Arthur's post" survives.
+    const keyMatch = tag.match(/\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const valueMatch = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const key = (keyMatch?.[1] ?? keyMatch?.[2])?.toLowerCase();
+    const value = valueMatch ? (valueMatch[1] ?? valueMatch[2]) : undefined;
+    if (key && value !== undefined && !(key in tags)) tags[key] = decodeEntities(value).trim();
+  }
+  return tags;
+}
+
+// ---------------------------------------------------------------- fetchers
+
+async function fromX(url) {
+  const endpoint = `${X_OEMBED}?url=${encodeURIComponent(url)}&omit_script=true&dnt=true`;
+  const data = await (await get(endpoint, "application/json")).json();
+  const quote = (data.html || "").match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? "";
+  // pic.twitter.com links in the embed mean the post carries media.
+  const media = (data.html || "").match(/pic\.twitter\.com\/\w+/g) || [];
+  const text = stripTags(quote.replace(/<a\b[^>]*>(pic\.twitter\.com\/\w+)<\/a>/gi, ""));
+  const handle = data.author_url ? `@${new URL(data.author_url).pathname.replace(/\//g, "")}` : null;
+  return {
+    author: [data.author_name, handle && `(${handle})`].filter(Boolean).join(" ") || null,
+    author_url: data.author_url || null,
+    kind: "post",
+    original_text: text || null,
+    media_count: media.length,
+  };
+}
+
+async function fromYouTube(url) {
+  const endpoint = `${YOUTUBE_OEMBED}?url=${encodeURIComponent(url)}&format=json`;
+  const data = await (await get(endpoint, "application/json")).json();
+  return {
+    author: data.author_name || null,
+    author_url: data.author_url || null,
+    kind: "video",
+    poster_url: data.thumbnail_url || null,
+    original_text: data.title || null,
+    media_count: 1,
+  };
+}
+
+// Relative og:image values ("/cover.png") are resolved against the page.
+function absoluteUrl(value, base) {
+  if (!value) return null;
+  try {
+    const url = new URL(value, base);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fromOpenGraph(url) {
+  const res = await get(url, "text/html,application/xhtml+xml");
+  const html = await res.text();
+  const meta = metaTags(html.slice(0, 500_000));
+  const type = meta["og:type"] || "";
+  const image = absoluteUrl(meta["og:image"] || meta["twitter:image"], res.url || url);
+  const kind = /video/.test(type) ? "video" : image && !meta["og:description"] ? "image" : "article";
+  // metaTags already decoded its values; only the <title> fallback needs it.
+  const title = meta["og:title"] || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "").trim();
+  const text = [title, meta["og:description"] || meta.description].filter(Boolean).join(" — ");
+  return {
+    author: meta.author || meta["article:author"] || meta["twitter:creator"] || meta["og:site_name"] || null,
+    kind,
+    poster_url: image,
+    original_text: text || null,
+    media_count: image ? 1 : 0,
+  };
+}
+
+function fetchDetails(item) {
+  if (item.source === "x") return fromX(item.source_url);
+  if (item.source === "youtube") return fromYouTube(item.source_url);
+  return fromOpenGraph(item.source_url);
+}
+
+// ---------------------------------------------------------------- items
+
+const isEmpty = (v) => v === null || v === undefined || v === "";
+
+function newItem(url, today) {
+  const id = crypto.createHash("sha1").update(url).digest("hex").slice(0, 10);
+  const source = sourceOf(url);
+  return {
+    id,
+    slug: `${source}-${id}`,
+    source,
+    source_url: url,
+    author: null,
+    author_url: null,
+    // Filled by enrichment (video/image detection); left empty until a fetch
+    // works, so it is retried on the next run.
+    kind: null,
+    media_url: null,
+    poster_url: null,
+    media_count: 0,
+    title: "",
+    insight: "",
+    original_text: null,
+    category: null,
+    show_in_feed: false,
+    status: "draft",
+    saved_at: today,
+  };
+}
+
+function needsEnrichment(item) {
+  // Not author: many pages have none, and they would be re-fetched forever.
+  return isEmpty(item.original_text) || isEmpty(item.kind);
+}
+
+// Fill only enriched fields (all of them with --refresh, else only empty
+// ones; fill-only fields such as kind are never overwritten). title and
+// insight are never written. Returns the changed fields.
+function merge(item, details, refresh, { ENRICHED_FIELDS, FILL_ONLY_FIELDS }) {
+  const changes = {};
+  for (const key of ENRICHED_FIELDS) {
+    if (!(key in details) || isEmpty(details[key])) continue;
+    const empty = isEmpty(item[key]) || (key === "media_count" && item[key] === 0);
+    const overwrite = refresh && !FILL_ONLY_FIELDS.includes(key) && item[key] !== details[key];
+    if (empty || overwrite) changes[key] = details[key];
+  }
+  return changes;
+}
+
+// ---------------------------------------------------------------- main
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes("-h") || args.includes("--help")) {
+    console.log(fs.readFileSync(__filename, "utf8").split("*/")[0].replace(/^[\s\S]*?\/\*\n?/, ""));
+    return;
+  }
+  const refresh = args.includes("--refresh");
+  const dryRun = args.includes("--dry-run");
+  const urls = args.filter((a) => !a.startsWith("--"));
+  const schema = await import("../content/saved-schema.mjs");
+
+  // Edit the YAML document in place, so the user's comments and formatting
+  // survive; plain objects are only read from it.
+  const raw = fs.readFileSync(FILE, "utf8");
+  const doc = YAML.parseDocument(raw);
+  if (doc.errors.length) throw new Error(`content/saved.yaml does not parse: ${doc.errors[0].message}`);
+  if (!YAML.isSeq(doc.contents)) doc.contents = doc.createNode([]);
+  doc.contents.flow = false; // "[]" placeholder → block list
+  const items = () => doc.toJS() || [];
+
+  const bad = items().filter((item) => !safeNormalize(item?.source_url));
+  if (bad.length) {
+    console.error(`✗ fix these items first (missing or invalid source_url): ${bad.map((b) => b?.slug ?? "?").join(", ")}`);
+    process.exit(1);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const added = new Set();
+  for (const input of urls) {
+    const url = safeNormalize(input);
+    if (!url) {
+      console.error(`✗ not a URL: ${input}`);
+      process.exitCode = 1;
+      continue;
+    }
+    const existing = items().find((item) => normalizeUrl(item.source_url) === url);
+    if (existing) {
+      console.log(`· already saved: ${url} (${existing.slug})`);
+      continue;
+    }
+    const item = newItem(url, today);
+    doc.contents.add(doc.createNode(item));
+    added.add(item.id);
+    console.log(`+ added: ${url}`);
+  }
+
+  const list = items();
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const node = doc.contents.items[i];
+    if (!refresh && !added.has(item.id) && !needsEnrichment(item)) continue;
+    try {
+      const changes = merge(item, await fetchDetails(item), refresh, schema);
+      for (const [key, value] of Object.entries(changes)) node.set(key, value);
+      const keys = Object.keys(changes);
+      console.log(keys.length ? `✓ ${item.slug}: ${keys.join(", ")}` : `· ${item.slug}: nothing new`);
+    } catch (error) {
+      console.warn(`! ${item.slug}: could not fetch details (${error.message}); kept as is`);
+    }
+  }
+
+  const errors = schema.validateSavedItems(items());
+  if (errors.length) {
+    console.error(`✗ not writing, saved.yaml would be invalid:\n- ${errors.join("\n- ")}`);
+    process.exit(1);
+  }
+  const out = doc.toString({ lineWidth: 0 });
+  if (dryRun) {
+    process.stdout.write(out);
+    return;
+  }
+  if (out !== raw) {
+    fs.writeFileSync(FILE, out);
+    console.log(`wrote ${path.relative(process.cwd(), FILE)} (${list.length} items)`);
+  } else {
+    console.log("no changes");
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

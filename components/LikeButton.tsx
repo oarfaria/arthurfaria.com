@@ -12,7 +12,7 @@ export function LikeButton({ liked, count, onToggle }: LikeButtonProps) {
   return (
     <button
       onClick={onToggle}
-      className="flex flex-col items-center gap-1 hover:scale-105"
+      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 hover:scale-105"
       aria-label={liked ? "Unlike" : "Like"}
     >
       <Image

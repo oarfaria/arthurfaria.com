@@ -2,23 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-
-interface Comment {
-  id: string;
-  username: string | null;
-  content: string;
-  created_at: string;
-}
-
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
-  return `${Math.floor(h / 24)}d`;
-}
+import type { CommentRow, CommentThread } from "@/lib/comments";
+import { CommentList, displayName, SortSelect } from "./comments/CommentList";
+import { CommentComposer, type CommentComposerHandle, type ReplyTarget } from "./comments/CommentComposer";
+import { useComments } from "./comments/useComments";
 
 // ---------------------------------------------------------------------------
 // CommentSection — a bottom sheet over the reel on mobile (Instagram app),
@@ -37,10 +24,12 @@ interface CommentSectionProps {
 }
 
 export function CommentSection({ reelId, open, onClose, onPosted, description, showDescription = false }: CommentSectionProps) {
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [username, setUsername] = useState("");
-  const [content, setContent] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const { threads, total, status, sort, setSort, liked, toggleLike, post } = useComments(reelId, open);
+  const loaded = status === "ready" || status === "error";
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  // A reply started and then abandoned by closing the panel is dropped.
+  if (!open && replyTo) setReplyTo(null);
+  const composerRef = useRef<CommentComposerHandle>(null);
   const dragStartRef = useRef<number | null>(null);
   const dragYRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -77,13 +66,6 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
     if (shouldClose) onClose();
   }
 
-  useEffect(() => {
-    if (!open) return;
-    fetch(`/api/comments/${reelId}`)
-      .then((r) => r.json())
-      .then((d) => setComments(d.comments ?? []));
-  }, [open, reelId]);
-
   // Close on any click outside the panel — the desktop side-panel variant has
   // no dimmed backdrop to catch that, unlike the mobile sheet's own backdrop.
   useEffect(() => {
@@ -98,37 +80,41 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [open, onClose, reelId]);
 
-  // Scroll back to the top on open, so the description (when present) is
-  // what the user sees first instead of jumping straight to the comments.
+  // The description sits on top, like Instagram's caption. Opened from the
+  // caption, start there; from the comment icon, start at the comments.
+  // Runs again once the comments have loaded: before that the list is too
+  // short to scroll past the description.
+  const descriptionRef = useRef<HTMLDivElement>(null);
+  // Where the comments begin: past the description, or at a pinned note of
+  // mine inside it (marked data-comments-start), which reads as the first
+  // comment.
+  function commentsStart() {
+    const description = descriptionRef.current;
+    if (!description) return 0;
+    const pinned = description.querySelector<HTMLElement>("[data-comments-start]");
+    return pinned ? pinned.offsetTop - 16 : description.offsetHeight;
+  }
   useEffect(() => {
-    if (open && listRef.current) listRef.current.scrollTop = 0;
-  }, [open]);
+    if (!open || !listRef.current) return;
+    listRef.current.scrollTop = showDescription ? 0 : commentsStart();
+  }, [open, showDescription, loaded]);
 
-  async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!content.trim()) return;
-    setSubmitting(true);
-    const res = await fetch(`/api/comments/${reelId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, content }),
-    });
-    if (res.ok) {
-      const { comment } = await res.json();
-      setComments((prev) => [...prev, comment]);
-      setContent("");
-      onPosted?.();
-      // Only the newly-posted comment should pull the view down — the
-      // scroll-to-top-on-open effect above owns the initial position.
-      requestAnimationFrame(() => {
-        if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-      });
-    }
-    setSubmitting(false);
+  async function handleSubmit(input: Parameters<typeof post>[0]) {
+    const comment = await post(input);
+    onPosted?.();
+    // A new top-level comment lands first, under the description.
+    if (!comment.parent_id && listRef.current) listRef.current.scrollTop = commentsStart();
+  }
+
+  function startReply(thread: CommentThread, to: CommentRow) {
+    setReplyTo({ id: thread.id, name: displayName(to) });
+    composerRef.current?.focus();
   }
 
   return (
     <div
+      // Read by the feed's keyboard shortcuts, which stand down while open.
+      data-comments-open={open || undefined}
       className={`fixed inset-0 z-50 flex flex-col justify-end md:relative md:inset-auto md:my-4 md:ml-4 md:h-[calc(100%-2rem)] md:justify-stretch transition-opacity duration-200 ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
     >
       {/* backdrop — mobile sheet only, desktop panel sits inline */}
@@ -154,71 +140,42 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
           <div className="w-9 h-1 rounded-full bg-white/20" />
         </div>
 
-        <div className="relative flex items-center justify-center px-5 py-4 border-b border-white/10">
+        <div className="relative flex items-center justify-center gap-2 border-b border-white/10 px-4 py-3.5 md:justify-start">
           <button
             onClick={onClose}
-            aria-label="Close"
-            className="absolute left-5 text-white/70 hover:text-white"
+            aria-label="Close comments"
+            className="absolute left-3 flex h-9 w-9 items-center justify-center text-white/70 hover:text-white md:static md:-ml-2"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
-          <span className="text-white text-base font-bold">Comments</span>
+          <span className="text-base font-bold text-white">Comments</span>
+          {total > 0 && <span className="text-sm text-white/45">{total}</span>}
+          <span className="absolute right-4 md:static md:ml-auto">
+            <SortSelect sort={sort} onChange={setSort} />
+          </span>
         </div>
 
         <div
           ref={listRef}
           onTouchMove={(e) => e.stopPropagation()}
-          className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 flex flex-col gap-6 min-h-0"
+          className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4"
         >
-          {showDescription && description && (
-            <div className="pb-6 border-b border-white/10">{description}</div>
-          )}
-          {comments.length === 0 && (
-            <p className="text-white/30 text-xs text-center mt-4">No comments yet. Be the first!</p>
-          )}
-          {comments.map((c) => (
-            <div key={c.id} className="flex flex-col gap-1">
-              <div className="flex items-baseline gap-2">
-                <span className="text-white text-sm font-semibold">{c.username || "Anonymous"}</span>
-                <span className="text-white/40 text-xs">{timeAgo(c.created_at)}</span>
-              </div>
-              <p className="text-white/90 text-sm leading-relaxed">{c.content}</p>
+          {description && (
+            <div ref={descriptionRef} className="border-b border-white/10 pb-5">
+              {description}
             </div>
-          ))}
+          )}
+          <CommentList threads={threads} status={status} liked={liked} onLike={toggleLike} onReply={startReply} />
         </div>
 
-        <form
+        <CommentComposer
+          ref={composerRef}
+          replyTo={replyTo}
+          onCancelReply={() => setReplyTo(null)}
           onSubmit={handleSubmit}
-          onTouchMove={(e) => e.stopPropagation()}
-          className="px-5 pt-4 flex flex-col gap-2 border-t border-white/10"
-          style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
-        >
-          <input
-            type="text"
-            placeholder="Name (optional)"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="bg-[#232326] text-white text-sm placeholder-white/30 rounded-full px-4 py-2 outline-none border border-transparent focus:border-white/20"
-          />
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              placeholder="Add a comment…"
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="flex-1 bg-[#232326] text-white text-sm placeholder-white/30 rounded-full px-4 py-3 outline-none border border-transparent focus:border-white/20"
-            />
-            <button
-              type="submit"
-              disabled={submitting || !content.trim()}
-              className="shrink-0 text-sky-400 text-sm font-semibold px-1 disabled:opacity-30 transition-opacity"
-            >
-              Post
-            </button>
-          </div>
-        </form>
+        />
       </div>
     </div>
   );
@@ -239,7 +196,7 @@ export function CommentButton({ reelId, count, onClick }: CommentButtonProps) {
     <button
       onClick={onClick}
       data-comment-toggle={reelId}
-      className="flex flex-col items-center gap-1 hover:scale-105"
+      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 hover:scale-105"
       aria-label="Comments"
     >
       <Image src="/Comment.svg" alt="Comments" width={28} height={28} />

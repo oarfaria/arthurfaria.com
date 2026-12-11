@@ -1,0 +1,5 @@
+# Things I saved around the web (posts on X, videos, articles), shown on the
+# site with my own take. Add links with `bin/import_saved <url>`, then write
+# `title` and `insight` by hand and set `status: published`.
+# Only published items with an insight appear on the site. See README.
+[]
