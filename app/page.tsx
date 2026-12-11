@@ -57,8 +57,13 @@ export default async function Home() {
   const posts = await getSubstackPosts(6);
 
   const reels = feed.map((entry) => toReel(entry, { posts, nextVideo }));
+  const firstReelId = feed.find((entry) => entry.kind !== "welcome")?.reelId ?? feed[0].reelId;
 
   return (
-    <ReelsFeed reels={reels} sidebar={<Sidebar key="sidebar" />} mobileNav={<MobileNav key="mobile-nav" />} />
+    <ReelsFeed
+      reels={reels}
+      sidebar={<Sidebar key="sidebar" firstReelId={firstReelId} />}
+      mobileNav={<MobileNav key="mobile-nav" firstReelId={firstReelId} />}
+    />
   );
 }
