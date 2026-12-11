@@ -122,10 +122,10 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
     if (!isActive) setCommentOpen(false);
   }
 
-  // Two entry points into the same sheet: tapping the caption shows the full
-  // description with comments right below it (tapping it again closes it —
-  // a toggle, like the comment icon below); the comment icon shows only the
-  // comments, no description, since the focus there is the comments.
+  // Two entry points into the same sheet, which always has the description
+  // on top (like Instagram's caption): tapping the caption opens it at the
+  // description (tapping again closes it — a toggle, like the comment icon);
+  // the comment icon opens it scrolled to the comments.
   //
   // Read via refs (not the state closure) so this stays a stable callback —
   // required for commentsContextValue's memoization below — while still
