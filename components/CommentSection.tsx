@@ -85,16 +85,25 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
   // Runs again once the comments have loaded: before that the list is too
   // short to scroll past the description.
   const descriptionRef = useRef<HTMLDivElement>(null);
+  // Where the comments begin: past the description, or at a pinned note of
+  // mine inside it (marked data-comments-start), which reads as the first
+  // comment.
+  function commentsStart() {
+    const description = descriptionRef.current;
+    if (!description) return 0;
+    const pinned = description.querySelector<HTMLElement>("[data-comments-start]");
+    return pinned ? pinned.offsetTop - 16 : description.offsetHeight;
+  }
   useEffect(() => {
     if (!open || !listRef.current) return;
-    listRef.current.scrollTop = showDescription ? 0 : (descriptionRef.current?.offsetHeight ?? 0);
+    listRef.current.scrollTop = showDescription ? 0 : commentsStart();
   }, [open, showDescription, loaded]);
 
   async function handleSubmit(input: Parameters<typeof post>[0]) {
     const comment = await post(input);
     onPosted?.();
     // A new top-level comment lands first, under the description.
-    if (!comment.parent_id && listRef.current) listRef.current.scrollTop = descriptionRef.current?.offsetHeight ?? 0;
+    if (!comment.parent_id && listRef.current) listRef.current.scrollTop = commentsStart();
   }
 
   function startReply(thread: CommentThread, to: CommentRow) {
@@ -151,7 +160,7 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
         <div
           ref={listRef}
           onTouchMove={(e) => e.stopPropagation()}
-          className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4"
+          className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4"
         >
           {description && (
             <div ref={descriptionRef} className="border-b border-white/10 pb-5">
