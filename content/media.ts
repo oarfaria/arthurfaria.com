@@ -21,11 +21,24 @@ export function experienceVideo(index: number): string {
   return BRAINROT_VIDEOS[index % BRAINROT_VIDEOS.length];
 }
 
+// The glow behind a reel on desktop, like Instagram's: a still of the video,
+// drawn blurred (blur(140px)), so a tiny 9:16 frame is plenty.
+export function videoGlow(url: string): string {
+  return videoStill(url, "so_1,w_72,ar_9:16,c_fill,q_auto");
+}
+
+// A JPG frame of a Cloudinary video with the given transformations, in
+// place of whatever transformations the URL already had (everything between
+// /upload/ and the /v123/ version segment).
+function videoStill(url: string, transformations: string): string {
+  return url
+    .replace(/\/video\/upload\/(?:(?!v\d+\/)[^/]+\/)*/, `/video/upload/${transformations}/`)
+    .replace(/\.mp4$/, ".jpg");
+}
+
 // A still frame of a Cloudinary video, for grid thumbnails.
 export function videoThumbnail(url: string, width = 480): string {
-  return url
-    .replace(/\/video\/upload\/(?:[^/]*,[^/]*\/)?/, `/video/upload/so_1,w_${width},c_fill,ar_3:4/`)
-    .replace(/\.mp4$/, ".jpg");
+  return videoStill(url, `so_1,w_${width},c_fill,ar_3:4`);
 }
 
 // "Original audio · <name>" label from a Cloudinary video URL:
