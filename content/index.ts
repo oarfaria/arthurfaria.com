@@ -1,7 +1,8 @@
 import { education } from "./education";
 import { experiences } from "./experiences";
 import { projectPages, projects } from "./projects";
-import type { FeedEntry, PostSummary, Project } from "./types";
+import { experienceVideo, videoThumbnail } from "./media";
+import type { FeedEntry, GridTile, PostSummary, Project, SubstackPost } from "./types";
 
 export type * from "./types";
 
@@ -33,7 +34,6 @@ const projectBySlug = (slug: string): Project => projectsBySlug.get(slug)!;
 // The reels feed, in display order.
 export function getFeed(): FeedEntry[] {
   return [
-    { kind: "welcome", reelId: "welcome", slug: "welcome", label: "Welcome" },
     ...experiences.map((experience) => ({
       kind: "experience" as const,
       reelId: experience.reelId,
@@ -89,6 +89,60 @@ export function getPosts(): PostSummary[] {
       reelId: education.reelId,
     },
   ];
+}
+
+// The profile grid: experiences, projects, education, then Substack articles.
+export function getGridTiles(articles: SubstackPost[]): GridTile[] {
+  return [
+    ...experiences.map((e, i): GridTile => ({
+      key: `reel-${e.slug}`,
+      href: `/r/${e.slug}`,
+      external: false,
+      kind: "reel",
+      title: e.company,
+      caption: e.role,
+      image: videoThumbnail(experienceVideo(i)),
+    })),
+    ...projects.map((p): GridTile => ({
+      key: `project-${p.slug}`,
+      href: `/p/${p.slug}`,
+      external: false,
+      kind: "project",
+      title: p.name,
+      caption: p.description,
+      image: null,
+      language: p.language,
+    })),
+    {
+      key: `reel-${education.slug}`,
+      href: `/r/${education.slug}`,
+      external: false,
+      kind: "reel",
+      title: "PUC Minas",
+      caption: education.description,
+      image: videoThumbnail(education.videoUrl),
+    },
+    ...articles.map((a, i): GridTile => ({
+      key: `article-${i}-${a.link}`,
+      href: a.link,
+      external: true,
+      kind: "article",
+      title: a.title,
+      caption: "Substack",
+      image: a.image,
+    })),
+  ];
+}
+
+// Where each profile highlight opens, derived from content so a renamed
+// slug can't silently 404.
+export function getHighlightSlugs() {
+  return {
+    experience: experiences[0].slug,
+    projects: projectPages[0].slug,
+    education: education.slug,
+    contact: "contact",
+  };
 }
 
 export function getProjectCount(): number {

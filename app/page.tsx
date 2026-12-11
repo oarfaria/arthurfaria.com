@@ -1,7 +1,33 @@
-import { FeedPage } from "./_feed/FeedPage";
+import { MobileNav, Sidebar } from "@/components/Sidebar";
+import { PostGrid } from "@/components/profile/PostGrid";
+import { ProfileHeader } from "@/components/profile/ProfileHeader";
+import { getGridTiles, getProjectCount } from "@/content";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { getSubstackPosts } from "@/lib/substack";
 
-export const dynamic = "force-dynamic";
+// Static profile, refreshed hourly so new Substack posts show up.
+export const revalidate = 3600;
 
-export default function Home() {
-  return <FeedPage />;
+export default async function ProfilePage() {
+  // At build an outage just ships an empty grid; on revalidation it throws so
+  // Next keeps the last good page.
+  const articles = await getSubstackPosts(6, {
+    onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
+  });
+  const tiles = getGridTiles(articles);
+
+  return (
+    <>
+      <Sidebar />
+      <main className="min-h-dvh pb-24 md:pb-12 md:pl-[76px]">
+        <div className="mx-auto flex max-w-[935px] flex-col gap-8 px-4 pt-6 md:gap-12 md:px-5 md:pt-12">
+          <ProfileHeader projectCount={getProjectCount()} />
+          <PostGrid tiles={tiles} />
+        </div>
+      </main>
+      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+        <MobileNav />
+      </div>
+    </>
+  );
 }

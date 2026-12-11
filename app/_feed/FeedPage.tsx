@@ -1,19 +1,15 @@
 import { Sidebar, MobileNav } from "@/components/Sidebar";
 import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
-import { ReelWelcome } from "@/components/ReelWelcome";
 import { ReelExperience } from "@/components/ReelExperience";
 import { ReelVideo } from "@/components/ReelVideo";
 import { ReelContact } from "@/components/ReelContact";
 import { ReelProjects } from "@/components/ReelProjects";
-import { getFeed, getProjectCount, type FeedEntry, type SubstackPost } from "@/content";
-import { optimizeVideo, randomBrainrotVideos } from "@/content/media";
-import { getSubstackPosts } from "@/lib/substack";
+import { getFeed, type FeedEntry } from "@/content";
+import { experienceVideo, optimizeVideo } from "@/content/media";
 
-function toReel(entry: FeedEntry, ctx: { posts: SubstackPost[]; nextVideo: () => string }): ReelData {
+function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }): ReelData {
   const base = { id: entry.reelId, slug: entry.slug, label: entry.label };
   switch (entry.kind) {
-    case "welcome":
-      return { ...base, content: <ReelWelcome posts={ctx.posts} projectCount={getProjectCount()} /> };
     case "experience": {
       const src = ctx.nextVideo();
       const { role, company, period, highlights, stack } = entry.experience;
@@ -44,27 +40,21 @@ function toReel(entry: FeedEntry, ctx: { posts: SubstackPost[]; nextVideo: () =>
   }
 }
 
-// The reels feed, shared by `/` and `/r/[slug]`. Routes using it must be
-// dynamic: it picks random brainrot clips per request.
-export async function FeedPage({ initialReelId }: { initialReelId?: string } = {}) {
+// The reels feed, shared by `/reels` and `/r/[slug]`.
+export function FeedPage({ initialReelId }: { initialReelId?: string } = {}) {
   const feed = getFeed();
-  const experienceCount = feed.filter((entry) => entry.kind === "experience").length;
-  const videos = randomBrainrotVideos(experienceCount);
   let videoIndex = 0;
-  // A random brainrot clip per experience reel, in feed order. Clips repeat
-  // only if experiences ever outnumber BRAINROT_VIDEOS.
-  const nextVideo = () => videos[videoIndex++ % videos.length];
-  const posts = await getSubstackPosts(6);
+  // One brainrot clip per experience reel, in feed order (see experienceVideo).
+  const nextVideo = () => experienceVideo(videoIndex++);
 
-  const reels = feed.map((entry) => toReel(entry, { posts, nextVideo }));
-  const firstReelId = feed.find((entry) => entry.kind !== "welcome")?.reelId ?? feed[0].reelId;
+  const reels = feed.map((entry) => toReel(entry, { nextVideo }));
 
   return (
     <ReelsFeed
       reels={reels}
       initialReelId={initialReelId}
-      sidebar={<Sidebar key="sidebar" firstReelId={firstReelId} />}
-      mobileNav={<MobileNav key="mobile-nav" firstReelId={firstReelId} />}
+      sidebar={<Sidebar key="sidebar" />}
+      mobileNav={<MobileNav key="mobile-nav" />}
     />
   );
 }

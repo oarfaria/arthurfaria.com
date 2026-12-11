@@ -15,7 +15,15 @@ export const BRAINROT_VIDEOS: string[] = [
   "https://res.cloudinary.com/dad5eakr9/video/upload/v1772802417/cat_mzsna5.mp4",
 ].map(optimizeVideo);
 
-export function randomBrainrotVideos(count: number): string[] {
-  const shuffled = [...BRAINROT_VIDEOS].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+// The clip for the i-th experience reel. Fixed (not random) so the profile
+// grid thumbnail matches the reel it opens.
+export function experienceVideo(index: number): string {
+  return BRAINROT_VIDEOS[index % BRAINROT_VIDEOS.length];
+}
+
+// A still frame of a Cloudinary video, for grid thumbnails.
+export function videoThumbnail(url: string, width = 480): string {
+  return url
+    .replace(/\/video\/upload\/(?:[^/]*,[^/]*\/)?/, `/video/upload/so_1,w_${width},c_fill,ar_3:4/`)
+    .replace(/\.mp4$/, ".jpg");
 }

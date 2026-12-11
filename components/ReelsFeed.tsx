@@ -25,7 +25,7 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
   const startReelId = initialReelId ?? reels[0]?.id ?? null;
   const [activeReelId, setActiveReelId] = useState<string | null>(startReelId);
   // The URL only follows the feed once the visitor has moved off the reel
-  // they landed on, so `/` stays `/` until they actually scroll — and goes
+  // they landed on, so `/reels` stays `/reels` until they actually scroll — and goes
   // back to the landing path when they return to that reel.
   const hasLeftStartRef = useRef(false);
   const landingPathRef = useRef<string | null>(null);

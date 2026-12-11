@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useReelsOptional } from "./ReelsContext";
 import {
@@ -20,21 +22,22 @@ interface NavItem {
   label: string;
   Icon?: (props: { active?: boolean; className?: string }) => React.ReactNode;
   // Where the item goes. `null` = not built yet: rendered disabled.
-  reelId: string | null;
+  href: string | null;
+  // When already in the reels feed, scroll to this reel instead of navigating.
+  reelId?: string;
 }
 
 // Destinations without a screen yet (search, updates, saved) are disabled
-// until their issues land; Home/Profile both open the welcome reel until the
-// profile page replaces it. "reels" is resolved from the feed at runtime.
-const REELS_TARGET = "__first-reel__";
+// until their issues land. The profile is the site's home, so Home and
+// Profile share `/`; Messages opens the contact reel until the DM panel (#12).
 const NAV_ITEMS: NavItem[] = [
-  { key: "home", label: "Home", Icon: HomeIcon, reelId: "welcome" },
-  { key: "reels", label: "Reels", Icon: ReelsIcon, reelId: REELS_TARGET },
-  { key: "search", label: "Search", Icon: SearchIcon, reelId: null },
-  { key: "messages", label: "Messages", Icon: MessagesIcon, reelId: "contact" },
-  { key: "updates", label: "Updates", Icon: UpdatesIcon, reelId: null },
-  { key: "saved", label: "Saved", Icon: SavedIcon, reelId: null },
-  { key: "profile", label: "Profile", reelId: "welcome" },
+  { key: "home", label: "Home", Icon: HomeIcon, href: "/" },
+  { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
+  { key: "search", label: "Search", Icon: SearchIcon, href: null },
+  { key: "messages", label: "Messages", Icon: MessagesIcon, href: "/r/contact", reelId: "contact" },
+  { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null },
+  { key: "saved", label: "Saved", Icon: SavedIcon, href: null },
+  { key: "profile", label: "Profile", href: "/" },
 ];
 
 // Search is swapped back in for More once it exists (#23).
@@ -46,12 +49,12 @@ const MORE_LINKS = [
   { label: "Substack", href: "https://afaaafa.substack.com/" },
 ];
 
-function activeKeysFor(reelId: string | null): NavKey[] {
-  if (!reelId) return [];
-  // Home and Profile share the welcome reel until the profile page exists.
-  if (reelId === "welcome") return ["home", "profile"];
-  if (reelId === "contact") return ["messages"];
-  return ["reels"];
+function activeKeysFor(pathname: string, activeReelId: string | null): NavKey[] {
+  if (pathname === "/") return ["home", "profile"];
+  if (pathname === "/reels" || pathname.startsWith("/r/")) {
+    return activeReelId === "contact" ? ["messages"] : ["reels"];
+  }
+  return [];
 }
 
 function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; className?: string }) {
@@ -66,19 +69,55 @@ function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; cl
   );
 }
 
-interface NavProps {
-  // The first content reel after welcome — the Reels destination.
-  firstReelId: string;
+function useActiveKeys() {
+  const pathname = usePathname();
+  const reels = useReelsOptional();
+  const keys = activeKeysFor(pathname, reels?.activeReelId ?? null);
+  return (key: NavKey) => keys.includes(key);
 }
 
-function useNav(firstReelId: string) {
+// A nav entry: a Link when it has a destination, a disabled button otherwise.
+function NavEntry({
+  item,
+  active,
+  className,
+  children,
+}: {
+  item: NavItem;
+  active: boolean;
+  className: string;
+  children: React.ReactNode;
+}) {
   const reels = useReelsOptional();
-  const activeKeys = activeKeysFor(reels?.activeReelId ?? null);
-  const select = (item: NavItem) => {
-    if (!item.reelId) return;
-    reels?.scrollToReel(item.reelId === REELS_TARGET ? firstReelId : item.reelId);
-  };
-  return { isActive: (key: NavKey) => activeKeys.includes(key), select };
+  if (!item.href) {
+    return (
+      <button
+        type="button"
+        aria-disabled
+        aria-label={`${item.label} (coming soon)`}
+        title={`${item.label} · coming soon`}
+        className={`${className} cursor-not-allowed opacity-40`}
+      >
+        {children}
+      </button>
+    );
+  }
+  return (
+    <Link
+      href={item.href}
+      aria-label={item.label}
+      aria-current={active ? "page" : undefined}
+      className={className}
+      onClick={(e) => {
+        // In the feed, keep its state (mute, counts) and just scroll there.
+        if (!reels || !item.reelId || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        reels.scrollToReel(item.reelId);
+      }}
+    >
+      {children}
+    </Link>
+  );
 }
 
 function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: boolean }) {
@@ -147,14 +186,14 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
   );
 }
 
-export function Sidebar({ firstReelId }: NavProps) {
-  const { isActive, select } = useNav(firstReelId);
+export function Sidebar() {
+  const isActive = useActiveKeys();
   const [expanded, setExpanded] = useState(false);
 
   return (
     <aside
       aria-label="Main navigation"
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col justify-between px-3 py-6 md:flex ${expanded ? "w-56" : "w-[76px]"} transition-[width] duration-300`}
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col justify-between bg-[#0C1014] px-3 py-6 md:flex ${expanded ? "w-56 border-r border-white/10" : "w-[76px]"} transition-[width] duration-300`}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
@@ -162,25 +201,20 @@ export function Sidebar({ firstReelId }: NavProps) {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setExpanded(false);
       }}
     >
-      <div className="flex h-10 items-center px-3 text-lg font-black tracking-tight text-white">
+      <Link href="/" className="flex h-10 items-center px-3 text-lg font-black tracking-tight text-white">
         {expanded ? "arthurfaria" : "AF"}
-      </div>
+      </Link>
 
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.key);
-          const disabled = item.reelId === null;
           const Icon = item.Icon ?? ProfileAvatar;
           return (
-            <button
+            <NavEntry
               key={item.key}
-              type="button"
-              aria-disabled={disabled || undefined}
-              aria-label={disabled ? `${item.label} (coming soon)` : item.label}
-              aria-current={active ? "page" : undefined}
-              title={disabled ? `${item.label} · coming soon` : undefined}
-              onClick={() => select(item)}
-              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white transition ${disabled ? "cursor-not-allowed opacity-40" : "hover:bg-[#282a2c]"}`}
+              item={item}
+              active={active}
+              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white transition ${item.href ? "hover:bg-[#282a2c]" : ""}`}
             >
               <span className="shrink-0">
                 <Icon active={active} />
@@ -188,10 +222,10 @@ export function Sidebar({ firstReelId }: NavProps) {
               {expanded && (
                 <span className={`whitespace-nowrap ${active ? "font-bold" : ""}`}>
                   {item.label}
-                  {disabled && <span className="ml-2 text-xs text-white/50">soon</span>}
+                  {!item.href && <span className="ml-2 text-xs text-white/50">soon</span>}
                 </span>
               )}
-            </button>
+            </NavEntry>
           );
         })}
       </nav>
@@ -208,8 +242,8 @@ export function Sidebar({ firstReelId }: NavProps) {
 // hand-calculated dvh/calc/env subtraction.
 // ---------------------------------------------------------------------------
 
-export function MobileNav({ firstReelId }: NavProps) {
-  const { isActive, select } = useNav(firstReelId);
+export function MobileNav() {
+  const isActive = useActiveKeys();
   const items = MOBILE_KEYS.map((key) => NAV_ITEMS.find((item) => item.key === key)!);
 
   return (
@@ -219,20 +253,16 @@ export function MobileNav({ firstReelId }: NavProps) {
     >
       {items.map((item) => {
         const active = isActive(item.key);
-        const disabled = item.reelId === null;
         const Icon = item.Icon ?? ProfileAvatar;
         return (
-          <button
+          <NavEntry
             key={item.key}
-            type="button"
-            aria-disabled={disabled || undefined}
-            aria-label={disabled ? `${item.label} (coming soon)` : item.label}
-            aria-current={active ? "page" : undefined}
-            onClick={() => select(item)}
-            className={`flex h-11 w-11 items-center justify-center text-white ${disabled ? "opacity-40" : ""}`}
+            item={item}
+            active={active}
+            className="flex h-11 w-11 items-center justify-center text-white"
           >
             <Icon active={active} className="h-[26px] w-[26px]" />
-          </button>
+          </NavEntry>
         );
       })}
       <MoreMenu expanded={false} compact />
