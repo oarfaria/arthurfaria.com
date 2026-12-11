@@ -30,3 +30,12 @@ body {
   70% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* Scroll containers that should scroll without a visible scrollbar (reels
+   feed, post carousel). */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
