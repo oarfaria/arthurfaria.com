@@ -6,6 +6,7 @@ import type { NowStory } from "@/content/now";
 
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 const STORY_MS = 6000;
+const SEEN_RING = "#3A3F45";
 const HOLD_MS = 200;
 const SEEN_KEY = "now_seen";
 const SEEN_EVENT = "now-seen-change";
@@ -52,13 +53,15 @@ function subscribeSeen(callback: () => void) {
 }
 
 function useSeen(): Set<string> | null {
-  // null on the server: no ring until we know, so it never flashes.
+  // null on the server: the ring shows as new until we know (most visits are
+  // first visits), so it never pops in late.
   const raw = useSyncExternalStore(subscribeSeen, readSeen, () => null);
   return raw === null ? null : parseSeen(raw);
 }
 
-// The profile avatar. With stories, it opens them, with a ring while any is
-// unseen; without, it's just the photo.
+// The profile avatar. With stories, it opens them: a gradient ring while any
+// is unseen, a grey one once all are seen (like Instagram); without stories,
+// it's just the photo.
 export function NowAvatar({ stories, children }: { stories: NowStory[]; children: React.ReactNode }) {
   const seen = useSeen();
   const [open, setOpen] = useState(false);
@@ -70,7 +73,7 @@ export function NowAvatar({ stories, children }: { stories: NowStory[]; children
   }, []);
 
   const frame = (
-    <span className="block shrink-0 rounded-full p-[3px]" style={{ background: unseen ? IG_GRADIENT : "transparent" }}>
+    <span className="block shrink-0 rounded-full p-[3px]" style={{ background: stories.length === 0 ? "transparent" : seen === null || unseen ? IG_GRADIENT : SEEN_RING }}>
       <span className="block rounded-full bg-[#0C1014] p-[3px]">{children}</span>
     </span>
   );
@@ -115,6 +118,11 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
   const holdRef = useRef<{ timer: number; held: boolean } | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const story = stories[index];
+  const storyMs = Math.max(1, story.seconds ?? STORY_MS / 1000) * 1000;
+  const isVideo = !!story.youtube;
+  // Bumped to restart the current story (its video too, by remounting it).
+  const [restart, setRestart] = useState(0);
+  const playerRef = useRef<HTMLIFrameElement>(null);
 
   const next = useCallback(() => {
     if (index >= stories.length - 1) onClose();
@@ -125,6 +133,7 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
     }
   }, [index, stories.length, onClose]);
   const prev = useCallback(() => {
+    if (index === 0) setRestart((r) => r + 1);
     setIndex(Math.max(0, index - 1));
     setProgress(0);
     setPaused(false);
@@ -145,11 +154,12 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
     progressRef.current = progress;
   }, [progress]);
   useEffect(() => {
-    if (paused) return;
+    // A video drives its own progress (see the player effect below).
+    if (paused || isVideo) return;
     let last = performance.now();
     const id = window.setInterval(() => {
       const now = performance.now();
-      const value = Math.min(1, progressRef.current + (now - last) / STORY_MS);
+      const value = Math.min(1, progressRef.current + (now - last) / storyMs);
       last = now;
       progressRef.current = value;
       if (value >= 1) {
@@ -158,7 +168,43 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
       } else setProgress(value);
     }, 50);
     return () => window.clearInterval(id);
-  }, [paused, index]);
+  }, [paused, index, storyMs, isVideo, restart]);
+
+  // YouTube's iframe API over postMessage: the bar follows the video's real
+  // time, the story ends when the video does, and our pause pauses it.
+  useEffect(() => {
+    const frame = playerRef.current;
+    if (!isVideo || !frame) return;
+    const origin = "https://www.youtube-nocookie.com";
+    const listen = () => frame.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: story.id, channel: "widget" }), origin);
+    frame.addEventListener("load", listen);
+    function onMessage(e: MessageEvent) {
+      if (e.origin !== origin || e.source !== frame?.contentWindow || typeof e.data !== "string") return;
+      let data: { event?: string; info?: { currentTime?: number; duration?: number; playerState?: number } | number };
+      try {
+        data = JSON.parse(e.data);
+      } catch {
+        return;
+      }
+      const info = typeof data.info === "object" ? data.info : undefined;
+      const state = data.event === "onStateChange" ? data.info : info?.playerState;
+      if (state === 0) nextRef.current();
+      if (info?.currentTime != null && info.duration) setProgress(Math.min(1, info.currentTime / info.duration));
+    }
+    window.addEventListener("message", onMessage);
+    return () => {
+      frame.removeEventListener("load", listen);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [isVideo, story.id, restart]);
+
+  useEffect(() => {
+    if (!isVideo) return;
+    playerRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: "command", func: paused ? "pauseVideo" : "playVideo", args: [] }),
+      "https://www.youtube-nocookie.com",
+    );
+  }, [paused, isVideo]);
 
   // Set up once: focus, scroll lock and keys. Handlers are read through refs
   // so moving between stories doesn't pull focus back to the dialog.
@@ -182,9 +228,18 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
       e.preventDefault();
       e.stopImmediatePropagation();
     }
+    // Clicking the player moves focus into YouTube's frame, where our keys
+    // don't reach: take it back once the click has gone through.
+    function onBlur() {
+      window.setTimeout(() => {
+        if (document.activeElement instanceof HTMLIFrameElement) dialogRef.current?.focus();
+      }, 0);
+    }
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener("blur", onBlur);
     return () => {
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("blur", onBlur);
       if (!locked) document.body.style.overflow = "";
     };
   }, []);
@@ -212,11 +267,25 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
       setPaused(false);
       return;
     }
-    // A tap: left third goes back, the rest forward.
+    // A tap: left third goes back, the rest forward. On a video only the
+    // edge strips listen, so the middle stays the player's.
+    const side = e.currentTarget.dataset.side;
+    if (side) return side === "prev" ? prev() : next();
     const rect = e.currentTarget.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width / 3) prev();
     else next();
   }
+
+  const tapHandlers = {
+    onPointerDown,
+    onPointerUp,
+    onPointerCancel: () => {
+      if (holdRef.current) window.clearTimeout(holdRef.current.timer);
+      holdRef.current = null;
+      setPaused(false);
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
 
   return (
     <div
@@ -261,15 +330,26 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
           </div>
         </div>
 
+        {story.youtube ? (
+          <div className="relative flex flex-1 flex-col bg-black">
+            <p aria-live="polite" className="relative z-10 mt-24 px-6 text-center text-lg font-bold leading-snug text-white">
+              {story.text}
+            </p>
+            <iframe
+              ref={playerRef}
+              key={`${story.id}-${restart}`}
+              src={`https://www.youtube-nocookie.com/embed/${story.youtube}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+              title={story.text}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              className="w-full flex-1 border-0"
+            />
+            <div data-side="prev" {...tapHandlers} className="absolute inset-y-24 left-0 z-10 w-[18%] touch-none" />
+            <div data-side="next" {...tapHandlers} className="absolute inset-y-24 right-0 z-10 w-[18%] touch-none" />
+          </div>
+        ) : (
         <div
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          onPointerCancel={() => {
-            if (holdRef.current) window.clearTimeout(holdRef.current.timer);
-            holdRef.current = null;
-            setPaused(false);
-          }}
-          onContextMenu={(e) => e.preventDefault()}
+          {...tapHandlers}
           className="relative flex flex-1 touch-none select-none items-center justify-center"
           style={{ background: story.image ? undefined : IG_GRADIENT }}
         >
@@ -286,6 +366,7 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
             {story.text}
           </p>
         </div>
+        )}
 
         {story.link &&
           (/^https?:\/\//.test(story.link.href) ? (
