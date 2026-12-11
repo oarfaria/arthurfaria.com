@@ -1,5 +1,6 @@
 import { MobileNav, Sidebar } from "@/components/Sidebar";
-import { PostGrid } from "@/components/profile/PostGrid";
+import { Suspense } from "react";
+import { ProfileTabs, ProfileTabsView } from "@/components/profile/ProfileTabs";
 import { ProfileHeader } from "@/components/profile/ProfileHeader";
 import { getGridTiles, getProjectCount } from "@/content";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
@@ -22,7 +23,10 @@ export default async function ProfilePage() {
       <main className="min-h-dvh pb-24 md:pb-12 md:pl-[76px]">
         <div className="mx-auto flex max-w-[935px] flex-col gap-8 px-4 pt-6 md:gap-12 md:px-5 md:pt-12">
           <ProfileHeader projectCount={getProjectCount()} />
-          <PostGrid tiles={tiles} />
+          {/* The page is static; the tab comes from `?tab=` on the client. */}
+          <Suspense fallback={<ProfileTabsView tab="posts" tiles={tiles} />}>
+            <ProfileTabs tiles={tiles} />
+          </Suspense>
         </div>
       </main>
       <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
