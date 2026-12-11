@@ -18,6 +18,8 @@ function describe(entry: FeedEntry): { title: string; description: string } {
       };
     case "education":
       return { title: entry.label, description: entry.education.description };
+    case "repost":
+      return { title: `${entry.repost.title} · repost of ${entry.repost.authorName}`, description: entry.repost.insight };
   }
 }
 
@@ -38,5 +40,5 @@ export default async function ReelPage({ params }: Props) {
   const { slug } = await params;
   const entry = getFeedEntryBySlug(slug);
   if (!entry) notFound();
-  return <FeedPage initialReelId={entry.reelId} />;
+  return <FeedPage initial={entry} />;
 }

@@ -50,14 +50,14 @@ function load(): SavedItem[] {
   })) as SavedItem[];
 }
 
-// Loaded on first use, so routes that never show saved items (the feed)
-// don't read the file at all.
+// Loaded once, on first use. In development it is re-read on every call, so
+// edits to saved.yaml show up on reload (the dev server doesn't watch it).
 let cache: SavedItem[] | null = null;
 
 // What the site shows: published items with an insight, newest first.
 export function getPublishedSaved(): SavedItem[] {
-  cache ??= load();
-  return cache
+  const items = process.env.NODE_ENV === "development" ? load() : (cache ??= load());
+  return items
     .filter((item) => item.status === "published" && item.insight.trim())
     .sort((a, b) => b.saved_at.localeCompare(a.saved_at));
 }

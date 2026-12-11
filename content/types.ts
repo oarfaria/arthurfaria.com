@@ -61,7 +61,8 @@ export interface Repost {
 
 export type FeedEntry =
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
-  | { kind: "education"; reelId: string; slug: string; label: string; education: Education };
+  | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
+  | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
 
 export type PostSlide = { kind: "cover" } | { kind: "image"; src: string; alt: string };
 

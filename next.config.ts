@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // content/saved.yaml is read with fs at render time (content/saved.ts);
-  // make sure it ships with the profile's server function (ISR revalidation).
+  // content/saved.yaml is read with fs at render time (content/saved.ts) by
+  // every route that loads content (the profile's ISR, the dynamic feed);
+  // make sure it ships with their server functions.
   outputFileTracingIncludes: {
     "/": ["./content/saved.yaml"],
+    "/**": ["./content/saved.yaml"],
   },
 };
 
