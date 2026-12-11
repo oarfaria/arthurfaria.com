@@ -35,9 +35,34 @@ export interface Education {
   videoUrl: string;
 }
 
+// Someone else's post I saved (content/saved.yaml), ready to render: plain
+// data, so client components never import the fs-based loader.
+export interface Repost {
+  title: string;
+  insight: string;
+  originalText: string | null;
+  authorName: string;
+  // "@handle" when the source has one (X), else null.
+  handle: string | null;
+  sourceUrl: string;
+  // "X", "YouTube", … or the site's host for web pages.
+  sourceLabel: string;
+  // "Open on X", or "Open original" for web pages.
+  cta: string;
+  kind: "post" | "thread" | "video" | "image" | "article";
+  kindLabel: string;
+  category: string | null;
+  posterUrl: string | null;
+  // Shown full-bleed (video/image with a thumbnail); otherwise a quote card.
+  isMedia: boolean;
+  // "2 days ago", computed on the server.
+  savedAgo: string;
+}
+
 export type FeedEntry =
   | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
-  | { kind: "education"; reelId: string; slug: string; label: string; education: Education };
+  | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
+  | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
 
 export type PostSlide = { kind: "cover" } | { kind: "image"; src: string; alt: string };
 

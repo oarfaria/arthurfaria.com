@@ -2,6 +2,7 @@ import { Sidebar, MobileNav } from "@/components/Sidebar";
 import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
 import { ReelCaption } from "@/components/ReelCaption";
 import { ReelExperience, StackHashtags } from "@/components/ReelExperience";
+import { ReelRepost, RepostCaption } from "@/components/ReelRepost";
 import { ReelVideo } from "@/components/ReelVideo";
 import { getFeed, type FeedEntry } from "@/content";
 import { experienceVideo, optimizeVideo, videoTitle } from "@/content/media";
@@ -62,12 +63,21 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
         ),
         content: <ReelVideo src={optimizeVideo(entry.education.videoUrl)} />,
       };
+    case "repost":
+      return {
+        ...base,
+        hasVideo: false,
+        caption: <RepostCaption repost={entry.repost} />,
+        content: <ReelRepost repost={entry.repost} />,
+      };
   }
 }
 
-// The reels feed, shared by `/reels` and `/r/[slug]`.
-export function FeedPage({ initialReelId }: { initialReelId?: string } = {}) {
+// The reels feed, shared by `/reels` and `/r/[slug]`. A deep-linked reel
+// that isn't in the feed (a repost without show_in_feed) opens first.
+export function FeedPage({ initial }: { initial?: FeedEntry } = {}) {
   const feed = getFeed();
+  if (initial && !feed.some((entry) => entry.reelId === initial.reelId)) feed.unshift(initial);
   let videoIndex = 0;
   // One brainrot clip per experience reel, in feed order (see experienceVideo).
   const nextVideo = () => experienceVideo(videoIndex++);
@@ -77,7 +87,7 @@ export function FeedPage({ initialReelId }: { initialReelId?: string } = {}) {
   return (
     <ReelsFeed
       reels={reels}
-      initialReelId={initialReelId}
+      initialReelId={initial?.reelId}
       sidebar={<Sidebar key="sidebar" />}
       mobileNav={<MobileNav key="mobile-nav" />}
     />

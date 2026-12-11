@@ -106,7 +106,8 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
       // Defer the mute toggle until we're sure a second tap isn't coming.
       singleTapTimerRef.current = setTimeout(() => {
         singleTapTimerRef.current = null;
-        toggleMuteWithFlash();
+        // Nothing to mute on a reel without video (reposts).
+        if (hasVideo) toggleMuteWithFlash();
       }, DOUBLE_TAP_MS);
     }
   }

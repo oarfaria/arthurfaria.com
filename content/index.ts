@@ -2,8 +2,8 @@ import { education } from "./education";
 import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { experienceVideo, videoThumbnail } from "./media";
-import { getPublishedSaved } from "./saved";
-import type { FeedEntry, GridTile, ProjectPost, SubstackPost } from "./types";
+import { getPublishedSaved, type SavedItem } from "./saved";
+import type { FeedEntry, GridTile, ProjectPost, Repost, SubstackPost } from "./types";
 
 export type * from "./types";
 
@@ -13,18 +13,84 @@ function validateContent() {
   const postSlugs = [...experiences.map((e) => e.slug), ...projects.map((p) => p.slug), education.slug];
   const duplicate = postSlugs.find((slug, i) => postSlugs.indexOf(slug) !== i);
   if (duplicate) throw new Error(`Duplicate post slug "${duplicate}"`);
-  const reelSlugs = getFeed().map((entry) => entry.slug);
+  const reels = [...getFeed(), ...getRepostEntries().filter((r) => !r.inFeed)];
+  const reelSlugs = reels.map((entry) => entry.slug);
   const duplicateReel = reelSlugs.find((slug, i) => reelSlugs.indexOf(slug) !== i);
   if (duplicateReel) throw new Error(`Duplicate reel slug "${duplicateReel}"`);
   // Reels and project posts share the likes/comments tables, so their ids
   // must not collide.
-  const reelIds = [...getFeed().map((entry) => entry.reelId), ...projects.map((p) => p.reelId)];
+  const reelIds = [...reels.map((entry) => entry.reelId), ...projects.map((p) => p.reelId)];
   const duplicateId = reelIds.find((id, i) => reelIds.indexOf(id) !== i);
   if (duplicateId) throw new Error(`Duplicate reelId "${duplicateId}"`);
 }
+const SOURCE_LABELS: Record<SavedItem["source"], string> = {
+  x: "X",
+  youtube: "YouTube",
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  linkedin: "LinkedIn",
+  web: "the web",
+};
+
+const KIND_LABELS: Record<SavedItem["kind"], string> = {
+  post: "Post",
+  thread: "Thread",
+  video: "Video",
+  image: "Image",
+  article: "Article",
+};
+
+function timeAgo(date: string, now = new Date()): string {
+  const days = Math.round((now.getTime() - new Date(`${date}T00:00:00Z`).getTime()) / 86_400_000);
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  if (days < 7) return rtf.format(-Math.max(days, 0), "day");
+  if (days < 30) return rtf.format(-Math.round(days / 7), "week");
+  if (days < 365) return rtf.format(-Math.round(days / 30), "month");
+  return rtf.format(-Math.round(days / 365), "year");
+}
+
+function toRepost(item: SavedItem): Repost {
+  // The importer writes X authors as "Name (@handle)".
+  const match = item.author?.match(/^(.*?)\s*\((@[^)]+)\)$/);
+  const authorName = (match ? match[1] : item.author) || new URL(item.source_url).hostname.replace(/^www\./, "");
+  const sourceLabel = item.source === "web" ? new URL(item.source_url).hostname.replace(/^www\./, "") : SOURCE_LABELS[item.source];
+  return {
+    title: item.title,
+    insight: item.insight,
+    originalText: item.original_text,
+    authorName,
+    handle: match ? match[2] : null,
+    sourceUrl: item.source_url,
+    sourceLabel,
+    cta: item.source === "web" ? "Open original" : `Open on ${sourceLabel}`,
+    kind: item.kind,
+    kindLabel: KIND_LABELS[item.kind],
+    category: item.category,
+    posterUrl: item.poster_url,
+    isMedia: Boolean(item.poster_url) && (item.kind === "video" || item.kind === "image"),
+    savedAgo: timeAgo(item.saved_at),
+  };
+}
+
+// Every published saved item as a reel (`/r/<slug>` works for all of them;
+// only those with `show_in_feed` are interleaved in the feed).
+function getRepostEntries(): (FeedEntry & { kind: "repost"; inFeed: boolean })[] {
+  return getPublishedSaved().map((item) => ({
+    kind: "repost" as const,
+    reelId: `saved-${item.id}`,
+    slug: item.slug,
+    label: item.title,
+    repost: toRepost(item),
+    inFeed: item.show_in_feed,
+  }));
+}
+
+// One repost after every REPOST_EVERY of my own reels.
+const REPOST_EVERY = 2;
+
 // The reels feed, in display order.
 export function getFeed(): FeedEntry[] {
-  return [
+  const own: FeedEntry[] = [
     ...experiences.map((experience) => ({
       kind: "experience" as const,
       reelId: experience.reelId,
@@ -40,6 +106,13 @@ export function getFeed(): FeedEntry[] {
       education,
     },
   ];
+  const reposts = getRepostEntries().filter((entry) => entry.inFeed);
+  const feed: FeedEntry[] = [];
+  own.forEach((entry, i) => {
+    feed.push(entry);
+    if ((i + 1) % REPOST_EVERY === 0 && reposts.length) feed.push(reposts.shift()!);
+  });
+  return [...feed, ...reposts];
 }
 
 // The GitHub social preview card, standing in for missing screenshots.
@@ -113,13 +186,13 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   ];
 }
 
-// The Reposts tab: other people's content I saved, with my take.
-// Until the repost reel exists (#14) a tile opens the original.
+// The Reposts tab: other people's content I saved, with my take. Each tile
+// opens its repost reel.
 export function getRepostTiles(): GridTile[] {
   return getPublishedSaved().map((item) => ({
     key: `repost-${item.id}`,
-    href: item.source_url,
-    external: true,
+    href: `/r/${item.slug}`,
+    external: false,
     kind: "repost",
     title: item.title,
     caption: item.insight,
@@ -143,8 +216,10 @@ export function getProjectCount(): number {
   return projects.length;
 }
 
+// A feed reel, or a published repost that isn't in the feed (opened from the
+// profile's Reposts tab).
 export function getFeedEntryBySlug(slug: string): FeedEntry | undefined {
-  return getFeed().find((entry) => entry.slug === slug);
+  return getFeed().find((entry) => entry.slug === slug) ?? getRepostEntries().find((entry) => entry.slug === slug);
 }
 
 validateContent();
