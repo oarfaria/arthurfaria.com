@@ -14,6 +14,8 @@ export interface ReelData {
   caption?: React.ReactNode;
   // Whether the reel plays a video (shows the sound button).
   hasVideo?: boolean;
+  // A still of the video, drawn blurred behind the reel on desktop.
+  glow?: string;
 }
 
 function isTypingTarget(target: EventTarget | null) {
@@ -216,6 +218,7 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
               description={reel.description}
               caption={reel.caption}
               hasVideo={reel.hasVideo}
+              glow={reel.glow}
               isActive={reel.id === activeReelId}
               shouldPreload={preloadReelIds.has(reel.id)}
             >

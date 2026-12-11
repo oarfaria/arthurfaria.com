@@ -5,7 +5,7 @@ import { ReelExperience, StackHashtags } from "@/components/ReelExperience";
 import { ReelRepost, RepostCaption } from "@/components/ReelRepost";
 import { ReelVideo } from "@/components/ReelVideo";
 import { getFeed, type FeedEntry } from "@/content";
-import { experienceVideo, optimizeVideo, videoTitle } from "@/content/media";
+import { experienceVideo, optimizeVideo, videoGlow, videoTitle } from "@/content/media";
 
 function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }): ReelData {
   const base = { id: entry.reelId, slug: entry.slug, label: entry.label };
@@ -17,6 +17,7 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
       return {
         ...base,
         hasVideo: Boolean(src),
+        glow: src ? videoGlow(src) : undefined,
         caption: (
           <ReelCaption
             eyebrow="Experience"
@@ -46,6 +47,7 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
         ...base,
         description: entry.education.description,
         hasVideo: true,
+        glow: videoGlow(entry.education.videoUrl),
         caption: (
           <ReelCaption
             eyebrow="Education"
