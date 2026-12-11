@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { voterId } from "@/lib/comment-voter";
 import { NextRequest, NextResponse } from "next/server";
 import { buildThreads, clientIp, createRateLimiter, parseCommentInput, type CommentRow } from "@/lib/comments";
 
@@ -51,8 +52,22 @@ export async function GET(req: NextRequest, { params }: Params) {
     replies = result.data as CommentRow[];
   }
 
+  // Which of these this visitor liked, by the same voter id the like
+  // endpoints use, so the hearts match what the server counts.
+  const rows = [...(top as CommentRow[]), ...replies];
+  let liked: string[] = [];
+  if (rows.length) {
+    const result = await supabase
+      .from("reel_comment_likes")
+      .select("comment_id")
+      .eq("voter", voterId(clientIp(req.headers)))
+      .in("comment_id", rows.map((row) => row.id));
+    if (result.error) return NextResponse.json({ error: result.error.message }, { status: 500 });
+    liked = result.data.map((row) => row.comment_id as string);
+  }
+
   // Replies grouped under their comment.
-  return NextResponse.json({ comments: buildThreads([...(top as CommentRow[]), ...replies]) });
+  return NextResponse.json({ comments: buildThreads(rows), liked });
 }
 
 export async function POST(req: NextRequest, { params }: Params) {
