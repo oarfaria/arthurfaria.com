@@ -4,7 +4,7 @@ import { getHighlightSlugs } from "@/content";
 import { profile } from "@/content/profile";
 import { OpenMessagesButton } from "../messages/MessagesContext";
 import { NowAvatar } from "../now/NowStories";
-import { nowStories } from "@/content/now";
+import { avatarLink, nowStories } from "@/content/now";
 import { CopyLinkButton, ProfileLinks } from "./ProfileActions";
 import { ContactIcon, EducationIcon, ExperienceIcon, ProjectsIcon, VerifiedBadge } from "./ProfileIcons";
 
@@ -51,7 +51,7 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
   return (
     <header className="flex flex-col gap-6 md:gap-10">
       <div className="flex items-center gap-6 md:gap-16 md:px-12">
-        <NowAvatar stories={nowStories}>
+        <NowAvatar stories={nowStories} link={avatarLink}>
           <Image
             src="/Profile.jpg"
             alt={profile.name}
