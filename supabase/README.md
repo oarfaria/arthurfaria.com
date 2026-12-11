@@ -1,38 +1,42 @@
-# Database migrations
+# Database
 
-The Supabase schema (likes and comments) is versioned here as plain SQL.
+The Supabase schema (likes and comments) is versioned here as plain SQL, in a
+single migration that describes the whole database.
 
 | File | What it does |
 |---|---|
-| `migrations/20261211000000_baseline.sql` | The schema as it already exists: `reel_likes`, `reel_comments`, `increment_like`, `decrement_like`. Only creates what is missing, so it is safe to run against the live database. |
-| `migrations/20261211000100_comment_threads.sql` | Adds `parent_id` (replies), `like_count`, `is_author`, `pinned` and `hidden` to `reel_comments`, indexes on `(reel_id, created_at)` and `parent_id`, and the `increment_comment_like` / `decrement_comment_like` functions. Existing comments get the defaults. |
-| `rollbacks/20261211000100_comment_threads.down.sql` | Reverts the above. Comments are kept; replies become top-level again and likes/pins/hidden flags are lost. |
-| `migrations/20261211000200_comment_likes_and_counts.sql` | `reel_comment_likes` (one like per visitor), `like_comment` / `unlike_comment` (replacing the plain counters), `visible_comment_counts`, and a trigger that keeps replies one level deep and on their comment's reel. |
-| `rollbacks/20261211000200_comment_likes_and_counts.down.sql` | Reverts the above; `like_count` keeps its last value. |
+| `migrations/20261211000000_init.sql` | Everything: `reel_likes` with `increment_like` / `decrement_like`; `reel_comments` with replies (`parent_id`, one level deep, enforced by a trigger), `like_count`, `is_author`, `pinned` and `hidden`; `reel_comment_likes` (one like per visitor) with `like_comment` / `unlike_comment`; and `visible_comment_counts`. |
+| `rollbacks/20261211000000_init.down.sql` | Drops all of it, data included. Back up first. |
 
-The baseline was reconstructed from the README, not dumped from production. Before the first run, compare it with the live schema (Dashboard → Database → Tables, or `supabase db dump --schema public`).
+## Access
 
-## Running a migration
+The site only talks to the database from its server (`lib/supabase.ts`, with
+`SUPABASE_SERVICE_ROLE_KEY`), and the `service_role` bypasses row level
+security. So the migration turns RLS on in every table with **no policies**
+and revokes everything from `anon` and `authenticated`: the public `anon` key
+can't read, write or call anything through the Supabase API. Functions pin an
+empty `search_path` and name their tables in full.
 
-Every file is idempotent (`if not exists`), so re-running one is harmless.
+If the browser ever needs to read something directly, add a narrow policy for
+that case (for example, `anon` may select comments where `not hidden`) in a new
+migration; don't grant the tables back.
 
-**Dashboard:** open **SQL Editor**, paste the file, **Run**. Run them in order, baseline first.
+## Changing the schema
 
-**CLI** (with the [Supabase CLI](https://supabase.com/docs/guides/cli) linked to the project):
+Add a new file to `migrations/` (`<yyyymmddhhmmss>_<name>.sql`) and its
+`rollbacks/` counterpart, then, with the [Supabase CLI](https://supabase.com/docs/guides/cli)
+logged in and linked (`supabase link --project-ref <ref>`):
 
 ```bash
-supabase link --project-ref <project-ref>
-supabase db push          # applies migrations/ in order and records them
+supabase db push --remote --dry-run   # what would run
+supabase db push --remote             # apply and record it
+supabase db advisors --remote --type security
 ```
 
-**psql:**
+Run a migration **before** deploying code that needs it.
 
-```bash
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261211000100_comment_threads.sql
-```
+## History
 
-To roll back, run the matching file in `rollbacks/` the same way (and, if the CLI recorded the migration, `supabase migration repair --status reverted 20261211000100`).
-
-## Order with deploys
-
-Run a migration **before** deploying code that needs it. The comments API from issue #19 on needs both `20261211000100` and `20261211000200`; the API before it selects explicit columns, so it keeps working once they're applied.
+On 2026-12-11 the production database was backed up, dropped and recreated
+from `20261211000000_init.sql`, then its data (10 comments, 9 like counters)
+was restored. Earlier, the schema had never been versioned.
