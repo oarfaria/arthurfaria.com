@@ -171,25 +171,14 @@ export function getFeed(): FeedEntry[] {
   return [...feed, ...reposts];
 }
 
-// The GitHub social preview card, standing in for missing screenshots.
-function githubPreview(githubUrl: string): string {
-  const repo = new URL(githubUrl).pathname.replace(/^\/|\/$/g, "");
-  return `https://opengraph.githubassets.com/1/${repo}`;
-}
-
-// A project as a carousel post: cover card, then screenshots (or the repo's
-// preview card when there are none).
+// A project as a carousel post: its cover, then its own slides.
 export function getProjectPost(slug: string): ProjectPost | undefined {
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) return undefined;
   const project = projects[index];
-  const images = project.images?.length ? project.images : [githubPreview(project.github)];
   return {
     project,
-    slides: [
-      { kind: "cover" },
-      ...images.map((src, i) => ({ kind: "image" as const, src, alt: `${project.name} screenshot ${i + 1}` })),
-    ],
+    slides: [{ kind: "cover" }, ...project.slides],
     prevSlug: projects[index - 1]?.slug ?? null,
     nextSlug: projects[index + 1]?.slug ?? null,
   };
@@ -219,7 +208,7 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       title: p.name,
       caption: p.description,
       image: null,
-      language: p.language,
+      project: { name: p.name, theme: p.theme, cover: p.cover },
     })),
     {
       key: `reel-${education.slug}`,

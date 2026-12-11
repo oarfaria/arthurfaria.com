@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
     // Only the share image draws text with these.
     "/opengraph-image": ["./assets/fonts/**"],
   },
+  redirects() {
+    return [
+      // The post was removed from the profile; the repo is still public.
+      { source: "/p/ruby-oop", destination: "https://github.com/oarfaria/ruby-oop", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -91,3 +91,13 @@ export function TaggedIcon({ className = "h-3 w-3" }: IconProps) {
     </svg>
   );
 }
+
+// Instagram's carousel mark: two stacked squares.
+export function CarouselIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M17.5 4H8a2 2 0 0 0-2 2v.5h9.5A2.5 2.5 0 0 1 18 9v9.5h.5a2 2 0 0 0 2-2V7a3 3 0 0 0-3-3Z" />
+      <rect x="3.5" y="8" width="12.5" height="12.5" rx="2" />
+    </svg>
+  );
+}
