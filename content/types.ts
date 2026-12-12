@@ -49,6 +49,9 @@ export type ProjectSlide =
   | { kind: "video"; src: string; poster: string; alt: string }
   | { kind: "image"; src: string; alt: string; background?: string }
   | { kind: "phone"; src: string; alt: string }
+  // A product screen with what it does: a short title and one sentence above it.
+  // With a poster, src is a video (muted, looping, played while on screen).
+  | { kind: "screen"; src: string; alt: string; title: string; caption: string; poster?: string }
   | { kind: "terminal"; title: string; lines: string[] }
   | { kind: "flow"; title: string; steps: string[] }
   | { kind: "list"; title: string; items: string[] }

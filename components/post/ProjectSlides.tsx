@@ -3,10 +3,13 @@
 import { useEffect, useRef } from "react";
 import type { Project, ProjectSlide } from "@/content/types";
 
+// Text panels keep px >= 3.5rem so the carousel's arrows never cover them.
 // Sizes are in container units (cqmin: the smaller of the slide's width and
 // height), so the same cover fills a tall phone post, the wide desktop modal
 // and a small profile grid tile. Container units resolve against the nearest
 // *ancestor* container's content box: the container itself gets no padding.
+
+const SCREEN_FRAME = "rounded-[2cqmin] border border-black/10 shadow-[0_2cqmin_6cqmin_rgba(0,0,0,0.18)]";
 
 function Panel({ project, className, children }: { project: Project; className: string; children: React.ReactNode }) {
   const { background, foreground } = project.theme;
@@ -105,7 +108,9 @@ export function ProjectCover({ project, asTile = false }: { project: ProjectCove
 }
 
 // A GIF-as-video that plays only while its slide is the one in view.
-function SlideVideo({ slide, active }: { slide: Extract<ProjectSlide, { kind: "video" }>; active: boolean }) {
+type VideoProps = { src: string; poster: string; alt: string; active: boolean; className?: string };
+
+function SlideVideo({ src, poster, alt, active, className = "h-full w-full object-contain" }: VideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -120,10 +125,10 @@ function SlideVideo({ slide, active }: { slide: Extract<ProjectSlide, { kind: "v
   return (
     <video
       ref={ref}
-      src={slide.src}
-      poster={slide.poster}
-      aria-label={slide.alt}
-      className="h-full w-full object-contain"
+      src={src}
+      poster={poster}
+      aria-label={alt}
+      className={className}
       muted
       loop
       playsInline
@@ -136,7 +141,7 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
   const { background, foreground } = project.theme;
   switch (slide.kind) {
     case "video":
-      return <SlideVideo slide={slide} active={active} />;
+      return <SlideVideo src={slide.src} poster={slide.poster} alt={slide.alt} active={active} />;
     case "image":
       return (
         <div className="flex h-full w-full items-center justify-center" style={{ background: slide.background ?? "#000" }}>
@@ -153,9 +158,26 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
           </div>
         </div>
       );
+    case "screen":
+      return (
+        <Panel project={project} className="items-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] pb-[7cqmin] pt-[9cqmin] text-center">
+          <div className="flex flex-col gap-[1.5cqmin]">
+            <h3 className="text-[6cqmin] font-black leading-tight">{slide.title}</h3>
+            <p className="mx-auto max-w-[70cqmin] text-[3.6cqmin] leading-snug opacity-70">{slide.caption}</p>
+          </div>
+          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+            {slide.poster ? (
+              <SlideVideo src={slide.src} poster={slide.poster} alt={slide.alt} active={active} className={`max-h-full max-w-full object-contain ${SCREEN_FRAME}`} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={slide.src} alt={slide.alt} loading="lazy" className={`max-h-full max-w-full object-contain ${SCREEN_FRAME}`} />
+            )}
+          </div>
+        </Panel>
+      );
     case "terminal":
       return (
-        <Panel project={project} className="justify-center gap-[4cqmin] p-[7cqmin]">
+        <Panel project={project} className="justify-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] py-[7cqmin]">
           <p className="text-[3.4cqmin] font-bold uppercase tracking-[0.2em] opacity-60">{slide.title}</p>
           <div className="rounded-[2cqmin] bg-black/40 p-[5cqmin] text-[3.4cqmin]">
             <TerminalLines lines={slide.lines} color={foreground} />
@@ -164,7 +186,7 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
       );
     case "flow":
       return (
-        <Panel project={project} className="justify-center gap-[5cqmin] p-[8cqmin]">
+        <Panel project={project} className="justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin]">
           <h3 className="text-[7cqmin] font-black leading-tight">{slide.title}</h3>
           <ol className="flex flex-col gap-[3.5cqmin]">
             {slide.steps.map((step, i) => (
@@ -183,12 +205,13 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
       );
     case "list":
       return (
-        <Panel project={project} className="justify-center gap-[5cqmin] p-[8cqmin]">
+        <Panel project={project} className="justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin]">
           <h3 className="text-[7cqmin] font-black leading-tight">{slide.title}</h3>
           <ul className="flex flex-col gap-[3cqmin]">
             {slide.items.map((item, i) => (
-              <li key={i} className="flex items-center gap-[3cqmin] text-[4.6cqmin] leading-snug">
-                <span className="h-[1.8cqmin] w-[1.8cqmin] shrink-0 rounded-full" style={{ background: foreground }} />
+              <li key={i} className="flex items-start gap-[3cqmin] text-[4.6cqmin] leading-snug">
+                {/* On the first line of the item, however many lines it wraps to. */}
+                <span className="mt-[2.2cqmin] h-[1.8cqmin] w-[1.8cqmin] shrink-0 rounded-full" style={{ background: foreground }} />
                 {item}
               </li>
             ))}
@@ -197,7 +220,7 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
       );
     case "link":
       return (
-        <Panel project={project} className="items-center justify-center gap-[5cqmin] p-[8cqmin] text-center">
+        <Panel project={project} className="items-center justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin] text-center">
           <p className="font-mono text-[8cqmin] font-black">{project.name}</p>
           <a
             href={slide.href}
