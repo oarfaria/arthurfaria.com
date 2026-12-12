@@ -9,6 +9,8 @@ import type { Project, ProjectSlide } from "@/content/types";
 // and a small profile grid tile. Container units resolve against the nearest
 // *ancestor* container's content box: the container itself gets no padding.
 
+const SCREEN_FRAME = "rounded-[2cqmin] border border-black/10 shadow-[0_2cqmin_6cqmin_rgba(0,0,0,0.18)]";
+
 function Panel({ project, className, children }: { project: Project; className: string; children: React.ReactNode }) {
   const { background, foreground } = project.theme;
   return (
@@ -106,7 +108,9 @@ export function ProjectCover({ project, asTile = false }: { project: ProjectCove
 }
 
 // A GIF-as-video that plays only while its slide is the one in view.
-function SlideVideo({ slide, active }: { slide: Extract<ProjectSlide, { kind: "video" }>; active: boolean }) {
+type VideoProps = { src: string; poster: string; alt: string; active: boolean; className?: string };
+
+function SlideVideo({ src, poster, alt, active, className = "h-full w-full object-contain" }: VideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
@@ -121,10 +125,10 @@ function SlideVideo({ slide, active }: { slide: Extract<ProjectSlide, { kind: "v
   return (
     <video
       ref={ref}
-      src={slide.src}
-      poster={slide.poster}
-      aria-label={slide.alt}
-      className="h-full w-full object-contain"
+      src={src}
+      poster={poster}
+      aria-label={alt}
+      className={className}
       muted
       loop
       playsInline
@@ -137,7 +141,7 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
   const { background, foreground } = project.theme;
   switch (slide.kind) {
     case "video":
-      return <SlideVideo slide={slide} active={active} />;
+      return <SlideVideo src={slide.src} poster={slide.poster} alt={slide.alt} active={active} />;
     case "image":
       return (
         <div className="flex h-full w-full items-center justify-center" style={{ background: slide.background ?? "#000" }}>
@@ -162,13 +166,12 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
             <p className="mx-auto max-w-[70cqmin] text-[3.6cqmin] leading-snug opacity-70">{slide.caption}</p>
           </div>
           <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={slide.src}
-              alt={slide.alt}
-              loading="lazy"
-              className="max-h-full max-w-full rounded-[2cqmin] border border-black/10 object-contain shadow-[0_2cqmin_6cqmin_rgba(0,0,0,0.18)]"
-            />
+            {slide.poster ? (
+              <SlideVideo src={slide.src} poster={slide.poster} alt={slide.alt} active={active} className={`max-h-full max-w-full object-contain ${SCREEN_FRAME}`} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={slide.src} alt={slide.alt} loading="lazy" className={`max-h-full max-w-full object-contain ${SCREEN_FRAME}`} />
+            )}
           </div>
         </Panel>
       );
