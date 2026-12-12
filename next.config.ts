@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     return [
       // The post was removed from the profile; the repo is still public.
       { source: "/p/ruby-oop", destination: "https://github.com/oarfaria/ruby-oop", permanent: true },
+      { source: "/p/linkai", destination: "https://github.com/oarfaria/linkai", permanent: true },
     ];
   },
 };
