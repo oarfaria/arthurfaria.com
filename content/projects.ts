@@ -305,9 +305,11 @@ export const projects: Project[] = [
     language: "Python",
     github: "https://github.com/oarfaria/smoni",
     theme: { background: "#111111", foreground: "#fca5a5" },
+    // A radar over the scope, with a new target lit up.
     cover: {
-      layout: "terminal",
-      lines: ["$ python3 smoni.py -s h1:netflix", "www.netflix.com", "beacon.netflix.com", "secure.netflix.com", "help.netflix.com"],
+      layout: "logo",
+      logo: { src: media("smoni", "logo.svg"), alt: "smoni" },
+      title: "smoni",
       tagline: "Know when the scope you hunt changes.",
     },
     slides: [
