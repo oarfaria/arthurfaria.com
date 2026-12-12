@@ -218,9 +218,36 @@ export const projects: Project[] = [
       title: "Linkaí",
       tagline: "All your links on one page.",
     },
+    // Screens from the app running locally with sample pages.
     slides: [
-      { kind: "list", title: "What it does", items: ["Sign up and sign in", "Links to Instagram, X, YouTube and more", "A friendly URL for your page"] },
-      { kind: "list", title: "Built with", items: ["Rails 8", "PostgreSQL", "Devise", "Tailwind"] },
+      {
+        kind: "screen",
+        src: media("linkai", "pages.webp"),
+        alt: "A user's link pages: Marina Costa, Estúdio Pão de Queijo and Lucas Prado",
+        title: "Your pages",
+        caption: "Each page holds someone's Instagram, X and YouTube, with a style of its own.",
+      },
+      {
+        kind: "screen",
+        src: media("linkai", "editor.webp"),
+        alt: "Editing a page: name, Instagram, X, YouTube and style",
+        title: "Edit in one form",
+        caption: "Name, links and style. Links are checked to be real URLs before saving.",
+      },
+      {
+        kind: "screen",
+        src: media("linkai", "page.webp"),
+        alt: "Marina Costa's page",
+        title: "A friendly URL",
+        caption: "Every page gets a slug from its name, like /trees/marina-costa.",
+      },
+      {
+        kind: "screen",
+        src: media("linkai", "signup.webp"),
+        alt: "The sign-up form",
+        title: "Accounts",
+        caption: "Sign up and sign in with Devise; each account lists its own pages.",
+      },
       { kind: "link", label: "See it on GitHub", href: "https://github.com/oarfaria/linkai" },
     ],
   },
