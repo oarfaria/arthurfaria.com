@@ -113,13 +113,11 @@ export const projects: Project[] = [
     description: "Car rentals: customer, agent and bank in one flow.",
     language: "Ruby",
     github: "https://github.com/oarfaria/rently",
-    // The app's own cream and ink.
-    theme: { background: "#f3f5ec", foreground: "#111111" },
+    // The app's own ink, with its lime car mark.
+    theme: { background: "#12140f", foreground: "#f7faf3" },
     cover: {
-      layout: "backdrop",
-      image: { src: media("rently", "home.webp"), alt: "" },
-      imageOpacity: 0.3,
-      position: "0% 0%",
+      layout: "logo",
+      logo: { src: media("rently", "logo.svg"), alt: "rently" },
       title: "rently",
       tagline: "Car rentals: customer, agent and bank in one flow.",
     },
