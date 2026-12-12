@@ -170,9 +170,11 @@ export const projects: Project[] = [
     language: "Go",
     github: "https://github.com/oarfaria/ipfas",
     theme: { background: "#0b3d2e", foreground: "#b6f5d8" },
+    // A lens over the domain's globe, with the IPs it found lit up.
     cover: {
-      layout: "terminal",
-      lines: ["$ ipfas ip -host google.com", "List of Ips for this Domain:", "2800:3f0:4001:814::200e", "172.217.172.142"],
+      layout: "logo",
+      logo: { src: media("ipfas", "logo.svg"), alt: "ipfas" },
+      title: "ipfas",
       tagline: "IP Finder as well as Server Names.",
     },
     // Real output, run against live DNS.
