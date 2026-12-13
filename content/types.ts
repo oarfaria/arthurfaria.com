@@ -235,3 +235,21 @@ export interface GridTile {
   // Reels: whose content it is.
   author?: string | null;
 }
+
+// The home mural: what I saved, my projects and my Substack posts, mixed.
+export type MuralKind = "saved" | "project" | "post";
+
+export interface MuralCard {
+  key: string;
+  kind: MuralKind;
+  href: string;
+  external: boolean;
+  title: string;
+  // Under the title: who made it and where (saved), or what it is.
+  meta: string;
+  image: string | null;
+  // Projects draw their cover instead of a picture.
+  project?: Pick<Project, "name" | "theme" | "cover">;
+  // The inner glow: the item's own colour.
+  glow: string;
+}
