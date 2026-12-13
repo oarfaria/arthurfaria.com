@@ -1,6 +1,6 @@
 "use client";
 
-import { Frame } from "./Frame";
+import { CoverLayout, Frame } from "./Frame";
 import { at, useCountUp, useStage } from "./hooks";
 import { buildPingbackMark } from "./three/pingbackMark";
 import type { SceneProps } from "./Scene";
@@ -15,17 +15,18 @@ const GRID = "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), line
 export function PingbackCover({ active }: SceneProps) {
   const stage = useStage(buildPingbackMark, active);
   return (
-    <div className="absolute inset-0 text-white" style={{ background: BG }}>
-      <div className="absolute inset-0" style={{ backgroundImage: GRID, backgroundSize: "8cqmin 8cqmin", maskImage: "radial-gradient(circle at 50% 40%, black, transparent 70%)" }} />
-      <div ref={stage} className="absolute inset-x-0 top-[6%] h-[58%]" />
-      <div className="absolute inset-x-0 bottom-[9cqmin] flex flex-col items-center gap-[3cqmin] px-[8cqmin] text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/projects/pingback/wordmark.svg" alt="Pingback" className="sc-rise w-[52cqmin]" style={at(1.2)} />
-        <p className="sc-rise text-[3.6cqmin] font-semibold opacity-80" style={at(1.4)}>
-          Software Engineer · Oct 2023 – Jul 2024
-        </p>
-      </div>
-    </div>
+    <CoverLayout
+      stage={stage}
+      background={BG}
+      color="#ffffff"
+      backdrop={<div className="absolute inset-0" style={{ backgroundImage: GRID, backgroundSize: "8cqmin 8cqmin", maskImage: "radial-gradient(circle at 50% 40%, black, transparent 70%)" }} />}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/projects/pingback/wordmark.svg" alt="Pingback" className="sc-rise w-[52cqmin]" style={at(1.2)} />
+      <p className="sc-rise text-[3.6cqmin] font-semibold opacity-80" style={at(1.4)}>
+        Software Engineer · Oct 2023 – Jul 2024
+      </p>
+    </CoverLayout>
   );
 }
 

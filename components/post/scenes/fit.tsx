@@ -1,6 +1,6 @@
 "use client";
 
-import { Frame } from "./Frame";
+import { CoverLayout, Frame } from "./Frame";
 import { at, useCountUp, useStage } from "./hooks";
 import { buildFitMark } from "./three/fitMark";
 import type { SceneProps } from "./Scene";
@@ -25,22 +25,23 @@ function GradientText({ children, className = "" }: { children: React.ReactNode;
 export function FitCover({ active }: SceneProps) {
   const stage = useStage(buildFitMark, active);
   return (
-    <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 34%, #ffffff 0 30%, ${PALE} 100%)`, color: NAVY }}>
-      <div ref={stage} className="absolute inset-x-0 top-[4%] h-[62%]" />
-      {/* A soft contact shadow under the floating mark. */}
-      <div className="absolute left-1/2 top-[62%] h-[4cqmin] w-[34cqmin] -translate-x-1/2 rounded-[50%] bg-[#03487C]/15 blur-[2cqmin]" />
-      <div className="absolute inset-x-0 bottom-[8cqmin] flex flex-col items-center gap-[1.8cqmin] px-[8cqmin] text-center">
-        <p className="sc-rise text-[3cqmin] font-bold uppercase tracking-[0.3em]" style={{ ...at(0.6), color: "#565F66" }}>
-          FIT Energia · Santander Group
-        </p>
-        <h2 className="sc-rise text-[8.5cqmin] font-black leading-none tracking-tight" style={at(0.75)}>
-          Product Engineer
-        </h2>
-        <p className="sc-rise rounded-full px-[3cqmin] py-[1cqmin] text-[3.2cqmin] font-semibold" style={{ ...at(0.9), background: PALE }}>
-          Mar 2025 – Aug 2026
-        </p>
-      </div>
-    </div>
+    <CoverLayout
+      stage={stage}
+      background={`radial-gradient(circle at 50% 34%, #ffffff 0 30%, ${PALE} 100%)`}
+      color={NAVY}
+      // A soft contact shadow under the floating mark.
+      underStage={<div className="absolute bottom-[2%] left-1/2 h-[4cqmin] w-[34cqmin] -translate-x-1/2 rounded-[50%] bg-[#03487C]/15 blur-[2cqmin]" />}
+    >
+      <p className="sc-rise text-[3cqmin] font-bold uppercase tracking-[0.3em]" style={{ ...at(0.6), color: "#565F66" }}>
+        FIT Energia · Santander Group
+      </p>
+      <h2 className="sc-rise text-[8.5cqmin] font-black leading-none tracking-tight" style={at(0.75)}>
+        Product Engineer
+      </h2>
+      <p className="sc-rise rounded-full px-[3cqmin] py-[1cqmin] text-[3.2cqmin] font-semibold" style={{ ...at(0.9), background: PALE }}>
+        Mar 2025 – Aug 2026
+      </p>
+    </CoverLayout>
   );
 }
 

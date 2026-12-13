@@ -31,3 +31,34 @@ export function Frame({
     </div>
   );
 }
+
+// A cover: the 3D stage with the words right under it, centred together so
+// the gap between them stays the same however long the tagline is.
+export function CoverLayout({
+  stage,
+  background,
+  color,
+  backdrop,
+  underStage,
+  children,
+}: {
+  stage: React.Ref<HTMLDivElement>;
+  background: string;
+  color: string;
+  // Drawn behind everything (a grid, a texture).
+  backdrop?: React.ReactNode;
+  // Drawn under the 3D object, inside its area (a contact shadow).
+  underStage?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center pb-[4cqmin]" style={{ background, color }}>
+      {backdrop}
+      <div className="relative h-[56%] w-full shrink-0">
+        {underStage}
+        <div ref={stage} className="absolute inset-0" />
+      </div>
+      <div className="relative flex flex-col items-center gap-[2cqmin] px-[9cqmin] text-center">{children}</div>
+    </div>
+  );
+}

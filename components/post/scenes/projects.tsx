@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverLayout } from "./Frame";
 import { at, useStage, type StageBuild } from "./hooks";
 import { buildCarTile, buildPriceTag, buildRingMark, buildTerminalScreen } from "./three/logoMarks";
 import { buildAgencies, buildGlobe, buildRadar, buildSolarField } from "./three/worlds";
@@ -19,17 +20,14 @@ function Cover3D({ active, project, build, glow, background, color, name, mono =
   const stage = useStage(build, active);
   const tagline = "tagline" in project.cover ? project.cover.tagline : project.description;
   return (
-    <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 32%, ${glow}, ${background} 72%)`, color }}>
-      <div ref={stage} className="absolute inset-x-0 top-[4%] h-[60%]" />
-      <div className="absolute inset-x-0 bottom-[8cqmin] flex flex-col items-center gap-[2cqmin] px-[9cqmin] text-center">
-        <h2 className={`sc-rise text-[9cqmin] font-black leading-none tracking-tight ${mono ? "font-mono" : ""}`} style={at(0.6)}>
-          {name ?? project.name}
-        </h2>
-        <p className="sc-rise max-w-[76cqmin] text-[3.8cqmin] leading-snug opacity-80" style={at(0.75)}>
-          {tagline}
-        </p>
-      </div>
-    </div>
+    <CoverLayout stage={stage} background={`radial-gradient(circle at 50% 32%, ${glow}, ${background} 72%)`} color={color}>
+      <h2 className={`sc-rise text-[9cqmin] font-black leading-none tracking-tight ${mono ? "font-mono" : ""}`} style={at(0.6)}>
+        {name ?? project.name}
+      </h2>
+      <p className="sc-rise max-w-[76cqmin] text-[3.8cqmin] leading-snug opacity-80" style={at(0.75)}>
+        {tagline}
+      </p>
+    </CoverLayout>
   );
 }
 

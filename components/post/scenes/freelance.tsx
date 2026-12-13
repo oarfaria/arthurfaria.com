@@ -1,6 +1,6 @@
 "use client";
 
-import { Frame } from "./Frame";
+import { CoverLayout, Frame } from "./Frame";
 import { at, useCountUp, useStage } from "./hooks";
 import { buildFreelanceHouse } from "./three/freelanceHouse";
 import type { SceneProps } from "./Scene";
@@ -21,24 +21,21 @@ function GradientText({ children }: { children: React.ReactNode }) {
 export function FreelanceCover({ active }: SceneProps) {
   const stage = useStage(buildFreelanceHouse, active);
   return (
-    <div className="absolute inset-0 text-white" style={{ background: BG }}>
-      <div ref={stage} className="absolute inset-x-0 top-[3%] h-[60%]" />
-      <div className="absolute inset-x-0 bottom-[8cqmin] flex flex-col items-center gap-[2cqmin] px-[8cqmin] text-center">
-        <h2 className="sc-rise text-[10cqmin] font-black leading-none tracking-tight" style={at(0.6)}>
-          <GradientText>Freelancing</GradientText>
-        </h2>
-        <p className="sc-rise text-[3.4cqmin] font-semibold" style={at(0.75)}>
-          Fullstack Software Engineer · Jul 2024 – Mar 2025
-        </p>
-        <div className="sc-rise flex gap-[1.5cqmin]" style={at(0.9)}>
-          {["Solar energy", "Real estate"].map((client) => (
-            <span key={client} className="rounded-full border border-white/20 px-[2.5cqmin] py-[0.8cqmin] text-[3cqmin] font-semibold text-white/80">
-              {client}
-            </span>
-          ))}
-        </div>
+    <CoverLayout stage={stage} background={BG} color="#ffffff">
+      <h2 className="sc-rise text-[10cqmin] font-black leading-none tracking-tight" style={at(0.6)}>
+        <GradientText>Freelancing</GradientText>
+      </h2>
+      <p className="sc-rise text-[3.4cqmin] font-semibold" style={at(0.75)}>
+        Fullstack Software Engineer · Jul 2024 – Mar 2025
+      </p>
+      <div className="sc-rise flex gap-[1.5cqmin]" style={at(0.9)}>
+        {["Solar energy", "Real estate"].map((client) => (
+          <span key={client} className="rounded-full border border-white/20 px-[2.5cqmin] py-[0.8cqmin] text-[3cqmin] font-semibold text-white/80">
+            {client}
+          </span>
+        ))}
       </div>
-    </div>
+    </CoverLayout>
   );
 }
 
