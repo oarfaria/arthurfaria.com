@@ -15,7 +15,8 @@ Rules:
     running it twice never duplicates.
   - Never writes `title` or `insight`: those are yours. New items are
     `status: draft`; the site only shows `published` items with an insight.
-  - Never downloads media. Only remote URLs (thumbnails) are stored.
+  - Never stores media. Only remote URLs (thumbnails) are kept, plus a
+    3-colour palette read from the thumbnail for the reel's background.
 
 Endpoints can be overridden for testing: X_OEMBED_ENDPOINT, YOUTUBE_OEMBED_ENDPOINT.
 */
@@ -184,10 +185,67 @@ async function fromOpenGraph(url) {
   };
 }
 
-function fetchDetails(item) {
-  if (item.source === "x") return fromX(item.source_url);
-  if (item.source === "youtube") return fromYouTube(item.source_url);
-  return fromOpenGraph(item.source_url);
+async function fetchDetails(item) {
+  const details =
+    item.source === "x" ? await fromX(item.source_url) : item.source === "youtube" ? await fromYouTube(item.source_url) : await fromOpenGraph(item.source_url);
+  details.colors = await paletteOf(details.poster_url || item.poster_url);
+  return details;
+}
+
+// ---------------------------------------------------------------- palette
+
+const hex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+function hsl([r, g, b]) {
+  const [R, G, B] = [r / 255, g / 255, b / 255];
+  const max = Math.max(R, G, B), min = Math.min(R, G, B), l = (max + min) / 2, d = max - min;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+function rgbOf([h, s, l]) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r, g, b].map((v) => (v + m) * 255);
+}
+
+// The thumbnail's three most vivid colours, for the reel's moving background
+// (white, black and greys are skipped). A picture with fewer than three gets
+// neighbours of its main hue; one with none gets no palette (null).
+async function paletteOf(url) {
+  if (!url) return null;
+  let sharp;
+  try {
+    sharp = require("sharp");
+  } catch {
+    return null;
+  }
+  try {
+    const input = Buffer.from(await (await get(url, "image/*")).arrayBuffer());
+    const { data } = await sharp(input).removeAlpha().resize(32, 32, { fit: "cover" }).raw().toBuffer({ resolveWithObject: true });
+    const buckets = new Map();
+    for (let i = 0; i < data.length; i += 3) {
+      const rgb = [data[i], data[i + 1], data[i + 2]];
+      const [h, s, l] = hsl(rgb);
+      if (s < 0.3 || l < 0.15 || l > 0.85) continue;
+      const key = Math.round(h / 30) % 12;
+      const bucket = buckets.get(key) ?? { weight: 0, sum: [0, 0, 0], n: 0 };
+      bucket.weight += s;
+      bucket.n += 1;
+      bucket.sum = bucket.sum.map((v, j) => v + rgb[j]);
+      buckets.set(key, bucket);
+    }
+    const top = [...buckets.values()].filter((b) => b.n >= 3).sort((a, b) => b.weight - a.weight).slice(0, 3);
+    if (!top.length) return null;
+    const colors = top.map((b) => b.sum.map((v) => v / b.n));
+    const [h, s, l] = hsl(colors[0]);
+    for (const shift of [40, -40]) if (colors.length < 3) colors.push(rgbOf([(h + shift + 360) % 360, s, l]));
+    return colors.map(hex);
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------- items
@@ -221,7 +279,7 @@ function newItem(url, today) {
 
 function needsEnrichment(item) {
   // Not author: many pages have none, and they would be re-fetched forever.
-  return isEmpty(item.original_text) || isEmpty(item.kind);
+  return isEmpty(item.original_text) || isEmpty(item.kind) || (!isEmpty(item.poster_url) && isEmpty(item.colors));
 }
 
 // Fill only enriched fields (all of them with --refresh, else only empty

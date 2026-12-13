@@ -245,7 +245,8 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
                 <p className="text-white text-sm leading-snug">{description}</p>
               </div>
             )}
-            <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20">
+            {/* The shadow keeps icons and counts readable over light content. */}
+            <div className="md:hidden absolute right-2 bottom-6 flex flex-col items-center gap-2 z-20 drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
               {actions}
             </div>
           </div>

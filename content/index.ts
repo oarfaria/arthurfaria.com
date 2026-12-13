@@ -77,6 +77,7 @@ function toRepost(item: SavedItem): Repost {
     kindLabel: KIND_LABELS[item.kind],
     category: item.category,
     posterUrl: item.poster_url,
+    colors: item.colors,
     isMedia: Boolean(item.poster_url) && (item.kind === "video" || item.kind === "image"),
     savedAgo: timeAgo(item.saved_at),
   };

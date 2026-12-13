@@ -53,6 +53,22 @@ body {
 .story-enter-prev { animation: story-enter-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: right center; }
 /* A held or paused story freezes its animations where they are. */
 .story[data-paused] * { animation-play-state: paused !important; }
+/* Saved items' background (ReelRepost's Aurora): three blurred blobs in the
+   original picture's colours, drifting slowly, each on its own path. */
+.aurora > span {
+  filter: blur(64px);
+  opacity: 0.55;
+  will-change: transform;
+  animation: 10s ease-in-out infinite alternate;
+}
+.aurora > .aurora-a { left: -30%; top: -15%; animation-name: aurora-a; }
+.aurora > .aurora-b { right: -35%; top: 25%; animation-name: aurora-b; animation-duration: 13s; }
+.aurora > .aurora-c { left: -20%; bottom: -25%; animation-name: aurora-c; animation-duration: 11s; }
+@keyframes aurora-a { to { transform: translate(25%, 18%) rotate(35deg) scale(1.25); } }
+@keyframes aurora-b { to { transform: translate(-30%, -12%) rotate(-40deg) scale(0.85); } }
+@keyframes aurora-c { to { transform: translate(18%, -28%) rotate(25deg) scale(1.2); } }
+.aurora[data-paused] > * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .story-enter-next, .story-enter-prev { animation: none; }
+  .aurora > .aurora-a, .aurora > .aurora-b, .aurora > .aurora-c { animation: none; }
 }
