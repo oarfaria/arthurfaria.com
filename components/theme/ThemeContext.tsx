@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useLayoutEffect, useSyncExternalStore } from "react";
-import { BAR_COLOR, THEME_STORAGE_KEY as STORAGE_KEY, type ThemePref } from "@/lib/theme";
+import { BAR_COLOR, THEME_SCRIPT, THEME_STORAGE_KEY as STORAGE_KEY, type ThemePref } from "@/lib/theme";
 
 const CHANGE_EVENT = "themechange";
 
@@ -63,6 +63,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return <ThemeContext.Provider value={{ pref, setPref }}>{children}</ThemeContext.Provider>;
+}
+
+// The inline <head> script that applies a stored theme before the first
+// paint. On the client it renders as text/plain: the browser already ran it
+// while parsing, and React warns about rendering a live <script>.
+export function ThemeScript() {
+  return (
+    <script
+      type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+    />
+  );
 }
 
 export function useTheme() {

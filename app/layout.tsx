@@ -10,8 +10,8 @@ import { SearchProvider } from "@/components/search/SearchContext";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { getSearchIndex, getUpdates } from "@/content";
 import { UpdatesProvider } from "@/components/updates/UpdatesContext";
-import { ThemeProvider } from "@/components/theme/ThemeContext";
-import { BAR_COLOR, THEME_SCRIPT } from "@/lib/theme";
+import { ThemeProvider, ThemeScript } from "@/components/theme/ThemeContext";
+import { BAR_COLOR } from "@/lib/theme";
 // import { UpdatesPanel } from "@/components/updates/UpdatesPanel";
 
 const roboto = Roboto({
@@ -47,7 +47,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
     // `data-theme` is set by the inline script before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body className={`${roboto.variable} antialiased`}>
         <ThemeProvider>
