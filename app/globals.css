@@ -5,9 +5,15 @@
    one from the element's `color-scheme`. The page follows the system unless
    the visitor picked a theme in the More menu (`data-theme` on <html>, set
    before paint by the script in app/layout.tsx), and media that stays dark in
-   both themes (reels, stories) just sets `scheme-dark`. */
+   both themes (reels, stories) just sets `scheme-dark`.
+   Chrome resolves `light-dark()` in a custom property where the property is
+   declared, so the tokens are declared again on every `scheme-*` element for
+   them to take that element's scheme. */
 :root {
   color-scheme: light dark;
+}
+:root,
+[class*="scheme-"] {
   --background: light-dark(#ffffff, #0c1014);
   --foreground: light-dark(#0c1014, #f8f9f9);
   --surface: light-dark(#f3f5f7, #25292e);
