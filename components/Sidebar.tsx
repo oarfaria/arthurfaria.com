@@ -199,16 +199,28 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const appearanceRef = useRef<HTMLButtonElement>(null);
   const pickerRef = useRef<HTMLFieldSetElement>(null);
+  // Set when leaving the picker, so focus lands back on its entry.
+  const backFromPicker = useRef(false);
 
   function close() {
     setOpen(false);
     setView("main");
   }
 
-  // Moves focus into whichever view just opened.
+  function backToMain() {
+    backFromPicker.current = true;
+    setView("main");
+  }
+
+  // Moves focus into whichever view just rendered.
   useEffect(() => {
     if (!open) return;
-    if (view === "appearance") pickerRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+    if (view === "appearance") {
+      pickerRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+    } else if (backFromPicker.current) {
+      backFromPicker.current = false;
+      appearanceRef.current?.focus();
+    }
   }, [open, view]);
 
   useEffect(() => {
@@ -219,9 +231,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       if (view === "appearance") {
-        setView("main");
-        // After the main view renders back.
-        requestAnimationFrame(() => appearanceRef.current?.focus());
+        backToMain();
       } else {
         close();
         buttonRef.current?.focus();
@@ -296,10 +306,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
                 <button
                   type="button"
                   aria-label="Back"
-                  onClick={() => {
-                    setView("main");
-                    requestAnimationFrame(() => appearanceRef.current?.focus());
-                  }}
+                  onClick={backToMain}
                   className="flex h-9 w-9 items-center justify-center rounded-full text-foreground hover:bg-hover"
                 >
                   <ChevronLeftIcon className="h-5 w-5" />
