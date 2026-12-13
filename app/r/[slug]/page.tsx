@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFeedEntryBySlug, type FeedEntry } from "@/content";
-import { OG_IMAGES, TWITTER } from "@/lib/site";
+import { TWITTER } from "@/lib/site";
 import { FeedPage } from "../../_feed/FeedPage";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${title} · Arthur Faria`,
     description,
-    openGraph: { title, description, url: `/r/${entry.slug}`, siteName: "Arthur Faria", type: "website", images: OG_IMAGES },
-    twitter: { ...TWITTER, title, description },
+    // The image is this item's own card, from ./opengraph-image.tsx.
+    openGraph: { title, description, url: `/r/${entry.slug}`, siteName: "Arthur Faria", type: "article" },
+    twitter: { card: TWITTER.card, site: TWITTER.site, creator: TWITTER.creator, title, description },
   };
 }
 
