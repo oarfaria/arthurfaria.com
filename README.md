@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>My portfolio, built as an Instagram profile.</b><br>
-  Experience as reels over brainrot videos, projects as posts, comments on everything, and a DM box that lands in my inbox.
+  Jobs and projects as posts, comments on everything, and a DM box that lands in my inbox.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@ Minor rant incoming: portfolios are boring. A white page, a hero with a headshot
 
 Meanwhile, everyone already knows how to read one app without thinking: Instagram. You know the profile tells you who someone is, the grid is what they make, reels are where you lose an hour, and the DM button is how you say hi.
 
-So this portfolio *is* that. My experience is a reel feed playing over Subway Surfers and slime videos. My projects are posts with a carousel and comments. Things I saved around the web live in a Saved board, each with why it stuck with me. And the DM box sends me an email.
+So this portfolio *is* that. My jobs and projects are posts with a carousel and comments. Things I saved around the web live in a Saved board, each with why it stuck with me. And the DM box sends me an email.
 
 ## Table of contents
 
@@ -50,17 +50,9 @@ Bio, stats, links, highlights and a tabbed grid: posts, reels, reposts, saved an
   <img src="docs/assets/profile.png" alt="Profile page" width="100%">
 </p>
 
-### Experience as reels
+### Jobs and projects as posts
 
-Each job is a full-screen reel with a looping brainrot video underneath, a caption with the role, dates and stack, and the usual action bar: like, comment, repost, send, save. Scroll, swipe, or use `J`/`K` and the arrows. Every reel has its own link (`/r/<slug>`), so you can send someone straight to one.
-
-<p align="center">
-  <img src="docs/assets/reel-comments.png" alt="Reel with the comments panel open" width="100%">
-</p>
-
-### Projects as posts
-
-Projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page.
+Jobs and projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page. Jobs are pinned to the top of the grid: the cover is the company's logo and the slides use the company's colours.
 
 <p align="center">
   <img src="docs/assets/post.png" alt="Project post modal" width="100%">
@@ -183,10 +175,9 @@ Everything on the site lives in [`content/`](content), typed and validated when 
 | File | What's in it |
 | --- | --- |
 | `profile.ts` | Name, handle, bio, stats and links |
-| `experiences.ts` | Jobs, shown as reels |
+| `experiences.ts` | Jobs, shown as pinned posts |
 | `projects.ts` | Projects, shown as posts |
 | `education.ts` | The education reel |
-| `media.ts` | The pool of background videos |
 | `saved.yaml` | Saved items (see below) |
 | `updates.ts` | What's new, shown in the Updates panel |
 | `now.ts` | Stories behind the profile photo, or the link it opens |
@@ -217,9 +208,9 @@ The script fetches the author, original text and thumbnail (oEmbed for X and You
 
 </details>
 
-### Background videos
+### Reel videos
 
-Reel backgrounds are short clips hosted on Cloudinary and listed in `content/media.ts`; each reel picks one. To add a clip, cut it with `bin/download_video`, upload it to Cloudinary and add its URL to the list:
+Reel videos are hosted on Cloudinary. To cut a clip for one, use `bin/download_video`, then upload it:
 
 ```sh
 ./bin/download_video "https://youtube.com/watch?v=xxx" subway_surfers.mp4 00:01:00 00:01:30
@@ -295,9 +286,6 @@ arthurfaria.com/
 
 **Is this affiliated with Instagram or Meta?**
 No. It's a personal portfolio that borrows Instagram's layout because everyone already knows how to read it.
-
-**Why brainrot videos?**
-Because a list of job titles doesn't hold anyone's attention, and Subway Surfers does.
 
 **Do I need an account to comment or like?**
 No. Comments are anonymous unless you pick a name, and likes are counted once per visitor without an account.
