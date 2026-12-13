@@ -115,15 +115,15 @@ function Aurora({ colors }: { colors: string[] | null }) {
 // picture shows it on top, like a link card on X, linking to the original.
 function QuoteCard({ repost }: { repost: Repost }) {
   return (
-    <figure className="flex max-h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-black shadow-xl">
+    <figure className="w-full overflow-hidden rounded-2xl bg-white text-black shadow-xl">
       {repost.posterUrl && (
-        <a href={repost.sourceUrl} {...external} aria-label={`${repost.cta}: ${repost.title}`} className="block min-h-0 shrink overflow-hidden">
+        <a href={repost.sourceUrl} {...external} aria-label={`${repost.cta}: ${repost.title}`} className="block">
           {/* Remote thumbnail only — third-party media is never downloaded. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={repost.posterUrl} alt="" className="aspect-[1200/630] w-full object-cover" />
         </a>
       )}
-      <div className="shrink-0 p-4 md:p-5">
+      <div className="p-4 md:p-5">
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={repost.authorName} className="h-8 w-8 bg-black/10 text-xs" />
         <div className="flex min-w-0 flex-col">
@@ -132,7 +132,7 @@ function QuoteCard({ repost }: { repost: Repost }) {
         </div>
         <span className="ml-auto shrink-0 text-xs font-black">{repost.sourceLabel}</span>
       </figcaption>
-      <blockquote className={`mt-3 whitespace-pre-line text-[15px] leading-snug ${repost.posterUrl ? "line-clamp-4" : "line-clamp-6 md:line-clamp-[10]"}`}>
+      <blockquote className={`mt-3 whitespace-pre-line text-[15px] leading-snug ${repost.posterUrl ? "line-clamp-4 [@media(max-height:700px)]:line-clamp-2" : "line-clamp-6 md:line-clamp-[10]"}`}>
         {repost.originalText ?? repost.title}
       </blockquote>
       <a href={repost.sourceUrl} {...external} className="mt-3 inline-block text-xs font-semibold text-black/60 hover:text-black">
@@ -174,9 +174,9 @@ export function ReelRepost({ repost }: { repost: Repost }) {
           </a>
         )
       ) : (
-        // Centred, ending above the action column on phones (22rem from the
-        // bottom); on short screens the card's picture gives up height.
-        <div className="absolute inset-x-0 bottom-[22rem] top-14 flex items-center px-10 md:bottom-60 md:px-5 xl:bottom-6">
+        // Centred between the top and the caption, picture and text together;
+        // on phones the action buttons may sit over its edge.
+        <div className="absolute inset-x-0 bottom-48 top-14 flex items-center px-5 md:bottom-60 xl:bottom-6">
           <QuoteCard repost={repost} />
         </div>
       )}
