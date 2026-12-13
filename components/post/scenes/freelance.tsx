@@ -2,7 +2,7 @@
 
 import { CoverLayout, Frame } from "./Frame";
 import { at, useCountUp, useStage } from "./hooks";
-import { buildFreelanceHouse } from "./three/freelanceHouse";
+import { buildFreelanceOrbit } from "./three/freelanceOrbit";
 import type { SceneProps } from "./Scene";
 
 // No company of its own: the site's colours, and the gradient of my avatar's ring.
@@ -19,7 +19,7 @@ function GradientText({ children }: { children: React.ReactNode }) {
 }
 
 export function FreelanceCover({ active }: SceneProps) {
-  const stage = useStage(buildFreelanceHouse, active);
+  const stage = useStage(buildFreelanceOrbit, active);
   return (
     <CoverLayout stage={stage} background={BG} color="#ffffff">
       <h2 className="sc-rise text-[10cqmin] font-black leading-none tracking-tight" style={at(0.6)}>
