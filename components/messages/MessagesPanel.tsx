@@ -68,9 +68,30 @@ export function MessagesPanel() {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  // On a phone the keyboard covers the bottom of the screen without shrinking
+  // the panel (iOS), so the panel follows the visible part of the page: the
+  // form then stays right above the keyboard.
+  const [viewport, setViewport] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !isModal || !vv) return;
+    const update = () => setViewport({ top: vv.offsetTop, height: vv.height });
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      setViewport(null);
+    };
+  }, [open, isModal]);
+
   useEffect(() => {
     if (!open) return;
-    firstFieldRef.current?.focus();
+    // On a phone, focusing a field would pop the keyboard over the
+    // conversation before anyone reads it: focus the panel instead.
+    if (isModal) panelRef.current?.focus();
+    else firstFieldRef.current?.focus();
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && !e.defaultPrevented) {
         // Capture phase + stop: Esc closes this panel only, not the menus
@@ -137,7 +158,7 @@ export function MessagesPanel() {
   if (!open) return null;
 
   const field =
-    "w-full rounded-full border border-white/10 bg-transparent px-4 py-2 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-white/30";
+    "w-full min-w-0 rounded-full border border-white/10 bg-transparent px-4 py-2 text-base text-white md:text-sm placeholder:text-white/40 outline-none transition focus:border-white/30";
 
   return (
     <div
@@ -145,7 +166,9 @@ export function MessagesPanel() {
       role="dialog"
       aria-modal={isModal || undefined}
       aria-label={`Message ${profile.name}`}
-      className="fixed inset-0 z-[60] flex flex-col bg-[#0C1014] md:inset-auto md:bottom-6 md:right-6 md:h-[560px] md:max-h-[calc(100dvh-48px)] md:w-[380px] md:overflow-hidden md:rounded-2xl md:border md:border-white/10 md:shadow-[0_8px_40px_rgba(0,0,0,0.6)]"
+      tabIndex={-1}
+      style={viewport ? { top: viewport.top, height: viewport.height, bottom: "auto" } : undefined}
+      className="fixed inset-0 z-[60] flex flex-col bg-[#0C1014] outline-none md:inset-auto md:bottom-6 md:right-6 md:h-[560px] md:max-h-[calc(100dvh-48px)] md:w-[380px] md:overflow-hidden md:rounded-2xl md:border md:border-white/10 md:shadow-[0_8px_40px_rgba(0,0,0,0.6)]"
     >
       <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
         <Avatar size={40} />
@@ -168,7 +191,7 @@ export function MessagesPanel() {
         </button>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-5">
         <div className="mb-3 flex flex-col items-center gap-2 text-center">
           <Avatar size={72} />
           <p className="text-base font-semibold text-white">{profile.name}</p>
@@ -198,8 +221,30 @@ export function MessagesPanel() {
 
       <form onSubmit={send} className="flex flex-col gap-2 border-t border-white/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex gap-2">
-          <input ref={firstFieldRef} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" aria-label="Name" required maxLength={80} className={field} />
-          <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Email" aria-label="Email" required maxLength={120} className={field} />
+          <input
+            ref={firstFieldRef}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name"
+            aria-label="Name"
+            autoComplete="name"
+            enterKeyHint="next"
+            required
+            maxLength={80}
+            className={field}
+          />
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            placeholder="Email"
+            aria-label="Email"
+            autoComplete="email"
+            enterKeyHint="next"
+            required
+            maxLength={120}
+            className={field}
+          />
         </div>
         <div className="flex items-end gap-2 rounded-3xl border border-white/10 px-4 py-2 focus-within:border-white/30">
           <textarea
@@ -207,7 +252,9 @@ export function MessagesPanel() {
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={(e) => {
               // Not while an IME is composing: that Enter confirms the text.
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              // Not on a phone either: there Enter starts a new line, and
+              // Send sends, as in a messaging app.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isModal) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
               }
@@ -217,12 +264,12 @@ export function MessagesPanel() {
             placeholder="Message…"
             aria-label="Message"
             required
-            className="max-h-32 min-h-6 flex-1 resize-none bg-transparent text-sm text-white placeholder:text-white/40 outline-none field-sizing-content"
+            className="max-h-32 min-h-6 min-w-0 flex-1 resize-none bg-transparent text-base text-white md:text-sm placeholder:text-white/40 outline-none field-sizing-content"
           />
           <button
             type="submit"
             disabled={!message.trim() || status === "sending"}
-            className="text-sm font-semibold text-[#0095f6] transition hover:text-white disabled:opacity-40 disabled:hover:text-[#0095f6]"
+            className="py-1 text-sm font-semibold text-[#0095f6] transition hover:text-white disabled:opacity-40 disabled:hover:text-[#0095f6]"
           >
             Send
           </button>
