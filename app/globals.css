@@ -58,7 +58,12 @@ body {
 .aurora > span {
   opacity: 0.9;
   will-change: transform;
-  animation: 10s ease-in-out infinite alternate;
+  /* Longhands: the minifier turns this shorthand (no name) into
+     "animation: none", which stops the loop. */
+  animation-duration: 10s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
 }
 .aurora > .aurora-a { left: -30%; top: -15%; animation-name: aurora-a; }
 .aurora > .aurora-b { right: -35%; top: 25%; animation-name: aurora-b; animation-duration: 13s; }
