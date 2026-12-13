@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Repost } from "@/content/types";
 import { profile } from "@/content/profile";
+import { useReelActive } from "./ReelActiveContext";
 import { useReelComments } from "./ReelCommentsContext";
 import { SavedIcon } from "./NavIcons";
 import { PinnedAuthorNote } from "./comments/CommentList";
@@ -92,6 +93,24 @@ function RepostDescription({ repost }: { repost: Repost }) {
   );
 }
 
+// Behind a text post: slow blobs in the original picture's own colours
+// (`colors`, read by bin/import_saved), so every saved item gets its own
+// mood. Paused off screen; still with reduced motion (globals.css).
+const BLOBS = ["aurora-a", "aurora-b", "aurora-c"];
+const FALLBACK = ["#6228d7", "#ee2a7b", "#f9ce34"];
+
+function Aurora({ colors }: { colors: string[] | null }) {
+  const active = useReelActive();
+  const palette = colors?.length ? colors : FALLBACK;
+  return (
+    <div aria-hidden="true" data-paused={active ? undefined : ""} className="aurora absolute inset-0 overflow-hidden bg-[#0b0c0e]">
+      {BLOBS.map((name, i) => (
+        <span key={name} className={`${name} absolute h-[60%] w-[90%] rounded-full`} style={{ background: palette[i % palette.length] }} />
+      ))}
+    </div>
+  );
+}
+
 // A text post as a quote card, like the original's embed. An article with a
 // picture shows it on top, like a link card on X, linking to the original.
 function QuoteCard({ repost }: { repost: Repost }) {
@@ -133,20 +152,13 @@ export function ReelRepost({ repost }: { repost: Repost }) {
 
   return (
     <div className="relative h-full overflow-hidden bg-[#111214] text-white">
-      {repost.posterUrl && (
+      {repost.isMedia && repost.posterUrl ? (
         // Remote thumbnail only — third-party media is never downloaded.
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={repost.posterUrl}
-          alt=""
-          className={
-            repost.isMedia
-              ? "absolute inset-0 h-full w-full object-cover"
-              : "absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl"
-          }
-        />
+        <img src={repost.posterUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <Aurora colors={repost.colors} />
       )}
-      {!repost.posterUrl && <div className="absolute inset-0 bg-linear-to-br from-[#2a2d33] via-[#16171a] to-black" />}
 
       {repost.isMedia ? (
         repost.kind === "video" && (
