@@ -53,7 +53,9 @@ export function Toast({ message }: { message: string | null }) {
   );
 }
 
-const ICON = "h-7 w-7 drop-shadow md:drop-shadow-none";
+// A shadow on each icon (not on the whole column: Safari draws boxes around
+// images under a parent's drop-shadow) keeps them readable over light content.
+const ICON = "h-7 w-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none";
 const BUTTON = "flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 text-white transition hover:scale-105";
 
 function RepostIcon() {
