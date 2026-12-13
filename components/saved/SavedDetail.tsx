@@ -149,7 +149,6 @@ export function SavedDetail({ detail }: { detail: Detail }) {
     ["Media", card.mediaCount > 1 ? `${repost.kindLabel} · ${card.mediaCount}` : repost.kindLabel],
     ["Source", repost.sourceLabel],
     ["Saved on", formatDate(card.savedAt)],
-    ["In the feed", card.inFeed ? "Yes" : "No"],
   ];
 
   return (
