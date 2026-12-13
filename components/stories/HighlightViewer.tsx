@@ -117,6 +117,10 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
   const videoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
+  const progressRef = useRef(0);
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
   const { entry: entryIndex, item: itemIndex } = position;
   const { highlight, group } = entries[entryIndex];
   const item = group.items[itemIndex];
@@ -155,7 +159,12 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
       const previous = entries[entryIndex - 1].group;
       setPosition({ entry: entryIndex - 1, item: previous.items.length - 1, direction: -1 });
       setProgress(0);
-    } else setProgress(0);
+    } else {
+      // The very first story: start it over.
+      if (videoRef.current) videoRef.current.currentTime = 0;
+      progressRef.current = 0;
+      setProgress(0);
+    }
   }, [entryIndex, itemIndex, entries]);
 
   // The address follows the group on screen, so it can be shared.
@@ -170,16 +179,14 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
   useEffect(() => {
     nextRef.current = next;
   }, [next]);
-  const progressRef = useRef(0);
-  useEffect(() => {
-    progressRef.current = progress;
-  }, [progress]);
   useEffect(() => {
     const duration = durationOf(item);
     if (stopped || duration === 0) return;
     let last = performance.now();
     let frame = requestAnimationFrame(function tick(now) {
-      const value = Math.min(1, progressRef.current + (now - last) / duration);
+      // Capped, so time spent in a background tab (no frames) isn't counted,
+      // while a slow frame (a heavy 3D scene) still counts in full.
+      const value = Math.min(1, progressRef.current + Math.min(now - last, 500) / duration);
       last = now;
       progressRef.current = value;
       if (value >= 1) nextRef.current();
@@ -192,13 +199,17 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
   }, [stopped, item, position]);
 
   // A video story plays while not paused; its bar is its playback.
+  const stoppedRef = useRef(stopped);
   useEffect(() => {
+    stoppedRef.current = stopped;
     const video = videoRef.current;
     if (!video) return;
     if (stopped) video.pause();
     else
-      video.play().catch(() => {
+      video.play().catch((error: unknown) => {
         // Sound needs a gesture first: play muted, the speaker icon unmutes.
+        // Any other rejection (a pause() before play() resolved) is ignored.
+        if (!(error instanceof DOMException && error.name === "NotAllowedError") || stoppedRef.current) return;
         setMuted(true);
         video.muted = true;
         video.play().catch(() => {});
@@ -266,7 +277,8 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
       return;
     }
     if (dy > SWIPE_PX * 2) return close();
-    if (g.held) return;
+    // Any other vertical swipe does nothing, as on Instagram.
+    if (g.held || Math.abs(dy) > SWIPE_PX) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (e.clientX - rect.left < rect.width / 3) prev();
     else next();
@@ -430,6 +442,8 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
                     if (v.duration) setProgress(v.currentTime / v.duration);
                   }}
                   onEnded={next}
+                  // A video that can't load moves on rather than hanging there.
+                  onError={next}
                   className="absolute inset-0 h-full w-full object-cover"
                 />
                 <p className="absolute inset-x-4 bottom-6 rounded-xl bg-black/55 px-4 py-3 text-center text-base font-semibold leading-snug text-white">
