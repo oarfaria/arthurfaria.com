@@ -43,9 +43,9 @@ export default async function PostPage({ params }: Props) {
           {/* Plain <a> on purpose: a soft <Link> to /p/* is intercepted by
               app/@modal and would open a modal over this page. */}
           <nav aria-label="More posts" className="flex justify-between px-4 text-sm font-semibold md:px-0">
-            {post.prevSlug ? <a href={`/p/${post.prevSlug}`} className="text-white/70 hover:text-white">‹ Previous post</a> : <span />}
-            <Link href="/" className="text-white/70 hover:text-white">Back to profile</Link>
-            {post.nextSlug ? <a href={`/p/${post.nextSlug}`} className="text-white/70 hover:text-white">Next post ›</a> : <span />}
+            {post.prevSlug ? <a href={`/p/${post.prevSlug}`} className="text-muted hover:text-foreground">‹ Previous post</a> : <span />}
+            <Link href="/" className="text-muted hover:text-foreground">Back to profile</Link>
+            {post.nextSlug ? <a href={`/p/${post.nextSlug}`} className="text-muted hover:text-foreground">Next post ›</a> : <span />}
           </nav>
         </div>
       </main>
