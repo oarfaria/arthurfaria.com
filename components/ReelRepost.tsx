@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Repost } from "@/content/types";
 import { profile } from "@/content/profile";
 import { useReelComments } from "./ReelCommentsContext";
-import { RepostIcon } from "./profile/ProfileIcons";
+import { SavedIcon } from "./NavIcons";
 import { PinnedAuthorNote } from "./comments/CommentList";
 
-// Someone else's post in the feed: credit and a link to the original are
-// always visible, and the "REPOST" badge sits inside the media so a
-// screenshot of it still says it isn't mine.
+// Someone else's post in the feed: credit (author and source) and a link to
+// the original are always visible.
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -21,12 +20,12 @@ function Avatar({ name, className = "h-9 w-9 bg-white/15 text-sm" }: { name: str
   );
 }
 
-function RepostedBy({ repost, withTime = false }: { repost: Repost; withTime?: boolean }) {
+function SavedBy({ repost, withTime = false }: { repost: Repost; withTime?: boolean }) {
   return (
     <p className="flex items-center gap-1.5 text-xs font-bold text-white/70">
-      <RepostIcon className="h-3.5 w-3.5" />
+      <SavedIcon className="h-3.5 w-3.5" />
       <span>
-        {profile.username} reposted{withTime && <span className="font-medium text-white/50"> · {repost.savedAgo}</span>}
+        {profile.username} saved{withTime && <span className="font-medium text-white/50"> · {repost.savedAgo}</span>}
       </span>
     </p>
   );
@@ -63,7 +62,7 @@ function Chips({ repost }: { repost: Repost }) {
 function RepostDescription({ repost }: { repost: Repost }) {
   return (
     <div className="flex flex-col gap-4">
-      <RepostedBy repost={repost} withTime />
+      <SavedBy repost={repost} withTime />
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
       {repost.originalText && (
@@ -90,15 +89,6 @@ function RepostDescription({ repost }: { repost: Repost }) {
         <span aria-hidden="true" className="text-lg text-white/70">↗</span>
       </a>
     </div>
-  );
-}
-
-function RepostBadge({ repost }: { repost: Repost }) {
-  return (
-    <span className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-4.5rem)] items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold tracking-wide text-black shadow">
-      <RepostIcon className="h-3 w-3 shrink-0" />
-      <span className="truncate">REPOST · {repost.handle ?? repost.authorName}</span>
-    </span>
   );
 }
 
@@ -158,8 +148,6 @@ export function ReelRepost({ repost }: { repost: Repost }) {
       )}
       {!repost.posterUrl && <div className="absolute inset-0 bg-linear-to-br from-[#2a2d33] via-[#16171a] to-black" />}
 
-      <RepostBadge repost={repost} />
-
       {repost.isMedia ? (
         repost.kind === "video" && (
           <a
@@ -194,7 +182,7 @@ export function ReelRepost({ repost }: { repost: Repost }) {
           }}
           className="flex cursor-pointer flex-col gap-1.5 text-left"
         >
-          <RepostedBy repost={repost} />
+          <SavedBy repost={repost} />
           <p className="text-xs text-white/60">
             {repost.authorName}
             {repost.handle ? ` ${repost.handle}` : ""} · {repost.sourceLabel}
@@ -232,7 +220,7 @@ export function RepostCaption({ repost }: { repost: Repost }) {
 
   return (
     <div className="flex flex-col gap-3 text-white">
-      <RepostedBy repost={repost} withTime />
+      <SavedBy repost={repost} withTime />
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
       <div className="rounded-xl bg-white/10 px-3.5 py-3">
