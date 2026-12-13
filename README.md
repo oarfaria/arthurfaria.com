@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>My portfolio, built as an Instagram profile.</b><br>
-  Jobs and projects as posts, comments on everything, and a DM box that lands in my inbox.
+  Jobs as posts, projects as stories, the things I saved as reels, and a DM box that lands in my inbox.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@ Minor rant incoming: portfolios are boring. A white page, a hero with a headshot
 
 Meanwhile, everyone already knows how to read one app without thinking: Instagram. You know the profile tells you who someone is, the grid is what they make, reels are where you lose an hour, and the DM button is how you say hi.
 
-So this portfolio *is* that. My jobs and projects are posts with a carousel and comments. Things I saved around the web live in a Saved board, each with why it stuck with me. And the DM box sends me an email.
+So this portfolio *is* that. My jobs are posts with a carousel and comments, and my projects are highlight stories. Reels are things I saved around the web, shuffled, each with why it stuck with me; they also live in a Saved board. And the DM box sends me an email.
 
 ## Table of contents
 
@@ -44,15 +44,15 @@ So this portfolio *is* that. My jobs and projects are posts with a carousel and 
 
 ### A profile you already know how to read
 
-Bio, stats, links, highlights and a tabbed grid: posts, reels, reposts, saved and tagged. Every highlight and tile opens the right reel or post.
+Bio, stats, links, highlights and a tabbed grid: posts, reels and saved. The Projects and Education highlights open as stories, like Instagram's: each project is a run of animated stories that plays on into the next (`/stories/projects/<slug>`). Tap or use the arrow keys to move, hold to pause, swipe sideways to change project, and reply straight into my DMs.
 
 <p align="center">
   <img src="docs/assets/profile.png" alt="Profile page" width="100%">
 </p>
 
-### Jobs and projects as posts
+### Jobs as posts, projects as stories
 
-Jobs and projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page. Every post opens on a 3D cover drawn with three.js, and its slides animate in as they come into view (`components/post/scenes`). Jobs are pinned to the top of the grid: the tile is the company's logo, and the slides are animated scenes in the company's colours.
+Jobs open as an Instagram post, pinned to the top of the grid: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page. Projects are highlight stories instead. Both open on a 3D cover drawn with three.js, and their slides animate in as they come into view (`components/post/scenes`).
 
 <p align="center">
   <img src="docs/assets/post.png" alt="Project post modal" width="100%">
@@ -60,7 +60,7 @@ Jobs and projects open as an Instagram post: a carousel on the left, caption and
 
 ### Comments on everything
 
-Reels and posts take comments (saved items too, when they show up in the reel feed as reposts): replies one level deep, likes (one per visitor, no account needed), my replies marked as the author, a pinned comment on top, and sorting by most relevant or newest. No sign-up: you can comment as anonymous or pick a name.
+Reels and posts take comments: replies one level deep, likes (one per visitor, no account needed), my replies marked as the author, a pinned comment on top, and sorting by most relevant or newest. No sign-up: you can comment as anonymous or pick a name.
 
 ### A Saved board
 
@@ -176,8 +176,8 @@ Everything on the site lives in [`content/`](content), typed and validated when 
 | --- | --- |
 | `profile.ts` | Name, handle, bio, stats and links |
 | `experiences.ts` | Jobs, shown as pinned posts |
-| `projects.ts` | Projects, shown as posts |
-| `education.ts` | The education reel |
+| `projects.ts` | Projects, shown as highlight stories |
+| `education.ts` | The Education highlight |
 | `saved.yaml` | Saved items (see below) |
 | `updates.ts` | What's new, shown in the Updates panel |
 | `now.ts` | Stories behind the profile photo, or the link it opens |
@@ -190,7 +190,7 @@ Everything on the site lives in [`content/`](content), typed and validated when 
 
 # 2. In content/saved.yaml, write `title` and `insight`, set `status: published`
 
-# 3. Check it locally (profile → Reposts, or /saved), then commit and push
+# 3. Check it locally (profile → Reels, or /saved), then commit and push
 ```
 
 The script fetches the author, original text and thumbnail (oEmbed for X and YouTube, Open Graph tags for everything else). It never writes `title` or `insight`, and running it twice never duplicates an item. Only `published` items with an insight show up, and a bad edit fails the build with a list of what's wrong.
@@ -204,7 +204,7 @@ The script fetches the author, original text and thumbnail (oEmbed for X and You
 | --- | --- | --- |
 | `id`, `slug`, `source`, `source_url`, `saved_at` | script, on add | `slug` can be renamed by hand (kebab-case, unique) |
 | `author`, `author_url`, `kind`, `poster_url`, `media_url`, `media_count`, `original_text` | script | filled when empty; `--refresh` overwrites |
-| `title`, `insight`, `category`, `show_in_feed`, `status` | you | `status: draft` → `published` |
+| `title`, `insight`, `category`, `status` | you | `status: draft` → `published`; every published item is a reel |
 
 </details>
 
@@ -243,7 +243,7 @@ It downloads the best `.mp4`, trims it with `ffmpeg -c copy` (no re-encode) and 
 <summary><b>Implementation notes</b></summary>
 
 - **Framework**: Next.js 16 App Router with React 19 and Tailwind CSS 4. The profile is static and revalidated hourly (so new Substack posts show up); reels, posts and saved items are rendered from `content/`.
-- **Routes**: `/` profile, `/reels` feed, `/r/<slug>` feed opened on one reel, `/p/<slug>` post, `/saved` and `/saved/<slug>`. Posts opened from the grid use a parallel route slot (`app/@modal`), so they're a modal over the profile and a full page when shared.
+- **Routes**: `/` profile, `/reels` feed, `/r/<slug>` feed opened on one reel, `/p/<slug>` post, `/stories/<highlight>/<slug>` highlight stories, `/saved` and `/saved/<slug>`. Posts opened from the grid use a parallel route slot (`app/@modal`), so they're a modal over the profile and a full page when shared.
 - **Data**: likes and comments live in Supabase Postgres. The site only talks to it from the server, with the service role key. Row level security is on in every table with no policies and the public roles have no grants, so the public `anon` key can't read or write anything. See [`supabase/README.md`](supabase/README.md).
 - **Comments**: threads, validation, a honeypot field and a per-IP rate limit live in `lib/comments.ts`. Comment likes are one per visitor, keyed by a salted hash of the IP (no raw IP is stored). Hidden comments are never returned or counted.
 - **Email**: `POST /api/send` validates the message and sends it with [Resend](https://resend.com), with `replyTo` set to the sender.
@@ -272,9 +272,9 @@ It downloads the best `.mp4`, trims it with `ffmpeg -c copy` (no re-encode) and 
 arthurfaria.com/
 ├── app/                  # routes, API, share image and icons
 │   ├── @modal/           # posts as a modal over the current page
-│   ├── r/  p/  saved/    # reel, post and saved item pages
+│   ├── r/  p/  stories/  saved/  # reel, post, story and saved item pages
 │   └── api/              # likes, comments, comment likes, send
-├── components/           # profile, reels, posts, comments, saved, search, messages
+├── components/           # profile, reels, posts, stories, comments, saved, search, messages
 ├── content/              # everything the site shows (see "Editing the content")
 ├── lib/                  # Supabase client, comment rules, search, site metadata
 ├── supabase/             # schema migration and rollback
