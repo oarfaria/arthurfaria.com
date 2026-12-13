@@ -50,7 +50,8 @@ function AuthorLine({ repost }: { repost: Repost }) {
 function Chips({ repost }: { repost: Repost }) {
   return (
     <div className="flex flex-wrap gap-1.5">
-      {[repost.category, repost.kindLabel].filter(Boolean).map((chip) => (
+      {/* The category alone; the kind only when there is no category. */}
+      {[repost.category ?? repost.kindLabel].map((chip) => (
         <span key={chip} className="rounded-full border border-white/25 px-2.5 py-0.5 text-xs font-semibold text-white/80">
           {chip}
         </span>
