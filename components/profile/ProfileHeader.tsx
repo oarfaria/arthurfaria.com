@@ -15,8 +15,8 @@ const HIGHLIGHTS = [
 
 function HighlightRing({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full border border-white/20 p-[3px]">
-      <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-[#121212] text-white transition group-hover:bg-[#1c1c1e] md:h-[77px] md:w-[77px]">
+    <span className="rounded-full border border-separator p-[3px]">
+      <span className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-surface text-foreground transition group-hover:bg-highlight md:h-[77px] md:w-[77px]">
         {children}
       </span>
     </span>
@@ -33,8 +33,8 @@ function Stats({ projectCount, className = "" }: { projectCount: number; classNa
     <ul className={className}>
       {stats.map(({ value, label }) => (
         <li key={label} className="flex flex-col items-center md:flex-row md:gap-1.5">
-          <span className="font-semibold text-white">{value}</span>
-          <span className="text-white/60 md:text-white">{label}</span>
+          <span className="font-semibold text-foreground">{value}</span>
+          <span className="text-muted md:text-foreground">{label}</span>
         </li>
       ))}
     </ul>
@@ -62,15 +62,15 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 md:gap-5">
           <div className="flex items-center gap-1.5">
-            <h1 className="truncate text-xl font-normal text-white">{profile.username}</h1>
+            <h1 className="truncate text-xl font-normal text-foreground">{profile.username}</h1>
             <VerifiedBadge />
           </div>
           <Stats projectCount={projectCount} className="flex justify-between text-sm md:justify-start md:gap-10 md:text-base" />
           <div className="hidden flex-col gap-1 text-sm md:flex">
-            <p className="font-semibold text-white">{profile.name}</p>
-            <p className="text-white/60">{profile.headline}</p>
+            <p className="font-semibold text-foreground">{profile.name}</p>
+            <p className="text-muted">{profile.headline}</p>
             {profile.bio.map((line) => (
-              <p key={line} className="text-white">{line}</p>
+              <p key={line} className="text-foreground">{line}</p>
             ))}
             <ProfileLinks links={profile.links} />
           </div>
@@ -78,23 +78,23 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
       </div>
 
       <div className="flex flex-col gap-1 text-sm md:hidden">
-        <p className="font-semibold text-white">{profile.name}</p>
-        <p className="text-white/60">{profile.headline}</p>
+        <p className="font-semibold text-foreground">{profile.name}</p>
+        <p className="text-muted">{profile.headline}</p>
         {profile.bio.map((line) => (
-          <p key={line} className="text-white">{line}</p>
+          <p key={line} className="text-foreground">{line}</p>
         ))}
         <ProfileLinks links={profile.links} />
       </div>
 
       <div className="grid grid-cols-[1fr_1fr_44px] gap-2 md:px-12">
-        <OpenMessagesButton className="flex h-11 items-center justify-center rounded-lg bg-[#0095f6] text-sm font-semibold text-white transition hover:bg-[#1877f2] md:h-9">
+        <OpenMessagesButton className="flex h-11 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-white transition hover:bg-accent-hover md:h-9">
           Message
         </OpenMessagesButton>
         <a
           href={secondary.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-11 items-center justify-center rounded-lg bg-[#262629] text-sm font-semibold text-white transition hover:bg-[#363639] md:h-9"
+          className="flex h-11 items-center justify-center rounded-lg bg-button text-sm font-semibold text-button-text transition hover:bg-button-hover md:h-9"
         >
           {secondary.label}
         </a>
@@ -107,7 +107,7 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
             <HighlightRing>
               <Icon />
             </HighlightRing>
-            <span className="text-xs font-semibold text-white">{label}</span>
+            <span className="text-xs font-semibold text-foreground">{label}</span>
           </HighlightLink>
         ))}
         {/* Contact opens the DM panel rather than a page. */}
@@ -115,7 +115,7 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
           <HighlightRing>
             <ContactIcon />
           </HighlightRing>
-          <span className="text-xs font-semibold text-white">Contact</span>
+          <span className="text-xs font-semibold text-foreground">Contact</span>
         </OpenMessagesButton>
       </nav>
     </header>
