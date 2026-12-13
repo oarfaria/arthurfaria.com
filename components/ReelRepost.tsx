@@ -174,8 +174,9 @@ export function ReelRepost({ repost }: { repost: Repost }) {
           </a>
         )
       ) : (
-        // Above the mobile caption and clear of the action column.
-        <div className="absolute inset-x-0 bottom-60 top-14 flex items-center pl-5 pr-16 md:pr-5 xl:bottom-6">
+        // Above the mobile caption, centred, with the action column's width
+        // kept clear on both sides.
+        <div className="absolute inset-x-0 bottom-60 top-14 flex items-center px-16 md:px-5 xl:bottom-6">
           <QuoteCard repost={repost} />
         </div>
       )}
