@@ -32,7 +32,9 @@ export function EducationIcon({ className = "h-7 w-7" }: IconProps) {
 export function ContactIcon({ className = "h-7 w-7" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M3.2 20.4 21 12 3.2 3.6l.02 6.4L15 12 3.22 14 3.2 20.4Z" />
+      {/* Nudged right: the plane's weight sits on its wide left edge, so a
+          box-centred plane looks off to the left inside a round highlight. */}
+      <path d="M3.2 20.4 21 12 3.2 3.6l.02 6.4L15 12 3.22 14 3.2 20.4Z" transform="translate(2.4 0)" />
     </svg>
   );
 }
