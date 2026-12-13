@@ -16,6 +16,7 @@ export const projects: Project[] = [
     language: "TypeScript",
     github: "https://github.com/oarfaria/arthurfaria.com",
     theme: { background: "#0C1014", foreground: "#ffffff" },
+    avatar: { src: media("arthurfaria-com", "mark.svg"), alt: "af" },
     cover: {
       layout: "logo",
       logo: { src: media("arthurfaria-com", "logo.svg"), alt: "arthurfaria.com" },
@@ -38,6 +39,7 @@ export const projects: Project[] = [
     language: "Ruby",
     github: "https://github.com/oarfaria/briques.pro",
     theme: { background: "#f4f4f5", foreground: "#171717" },
+    avatar: { src: media("briques-pro", "logo.png"), alt: "briques.pro" },
     cover: {
       layout: "logo",
       logo: { src: media("briques-pro", "logo.png"), alt: "briques.pro" },
@@ -118,6 +120,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/rently",
     // The app's own ink, with its lime car mark.
     theme: { background: "#12140f", foreground: "#f7faf3" },
+    avatar: { src: media("rently", "logo.svg"), alt: "rently" },
     cover: {
       layout: "logo",
       logo: { src: media("rently", "logo.svg"), alt: "rently" },
@@ -175,6 +178,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/ipfas",
     theme: { background: "#0b3d2e", foreground: "#b6f5d8" },
     // A lens over the domain's globe, with the IPs it found lit up.
+    avatar: { src: media("ipfas", "logo.svg"), alt: "ipfas" },
     cover: {
       layout: "logo",
       logo: { src: media("ipfas", "logo.svg"), alt: "ipfas" },
@@ -315,6 +319,7 @@ export const projects: Project[] = [
     github: "https://github.com/oarfaria/smoni",
     theme: { background: "#111111", foreground: "#fca5a5" },
     // A radar over the scope, with a new target lit up.
+    avatar: { src: media("smoni", "logo.svg"), alt: "smoni" },
     cover: {
       layout: "logo",
       logo: { src: media("smoni", "logo.svg"), alt: "smoni" },

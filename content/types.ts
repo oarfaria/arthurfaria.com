@@ -34,6 +34,9 @@ export interface Project {
   // The post's colours: the cover, and the slides drawn in HTML.
   theme: { background: string; foreground: string };
   cover: ProjectCover;
+  // A square mark for the round picture by its name in the stories; without
+  // one, the name's initial in the post's colours.
+  avatar?: ProjectImage;
   // An animated scene in the carousel's first place; the grid keeps `cover`.
   coverScene?: SceneId;
   // After the cover, in order. Media lives in public/projects/<slug>/.
@@ -137,7 +140,6 @@ export interface SavedCard {
   // Likes, comments and the browser-local save use the repost reel's id.
   reelId: string;
   mediaCount: number;
-  inFeed: boolean;
 }
 
 // One saved item opened from the board (/saved/[slug]), with its place in it.
@@ -159,9 +161,43 @@ export interface SavedBoard {
   updatedAt: string | null;
 }
 
-export type FeedEntry =
-  | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
-  | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
+// A reel: something I saved.
+export type FeedEntry = { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
+
+// The profile's highlights (/stories/<slug>), like Instagram's: each opens
+// a story viewer that plays its groups in turn, then the next highlight's.
+export type HighlightSlug = "projects" | "education";
+
+export interface Highlight {
+  slug: HighlightSlug;
+  label: string;
+  groups: StoryGroup[];
+}
+
+// One project (or my education) inside a highlight: a run of stories with
+// its own progress bar, like one account's stories on Instagram.
+export interface StoryGroup {
+  highlight: HighlightSlug;
+  // /stories/<highlight>/<slug> opens straight on it.
+  slug: string;
+  // Likes on the stories (the heart) are stored under it.
+  reelId: string;
+  name: string;
+  subtitle: string;
+  // The round picture by the name; null draws the name's initial.
+  avatar: ProjectImage | null;
+  theme: Project["theme"];
+  // The project the slides belong to (they draw in its colours).
+  project: Project | null;
+  items: StoryItem[];
+  // The button under the stories (the repo).
+  link: { label: string; href: string } | null;
+}
+
+export type StoryItem =
+  | { kind: "slide"; slide: PostSlide }
+  // A video with sound, shown for as long as it plays.
+  | { kind: "video"; src: string; poster: string; caption: string };
 
 export type PostSlide = { kind: "cover" } | ProjectSlide;
 
@@ -179,7 +215,7 @@ export interface SubstackPost {
   image: string | null;
 }
 
-export type GridTileKind = "reel" | "project" | "article" | "repost";
+export type GridTileKind = "reel" | "project" | "article";
 
 // One square (3:4) of the profile grid.
 export interface GridTile {
@@ -194,6 +230,6 @@ export interface GridTile {
   pinned?: boolean;
   // Projects: the tile is the post's cover (only what the cover draws).
   project?: Pick<Project, "name" | "theme" | "cover">;
-  // Reposts: whose content it is.
+  // Reels: whose content it is.
   author?: string | null;
 }
