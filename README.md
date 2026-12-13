@@ -203,7 +203,7 @@ The script fetches the author, original text and thumbnail (oEmbed for X and You
 | Field | Written by | Notes |
 | --- | --- | --- |
 | `id`, `slug`, `source`, `source_url`, `saved_at` | script, on add | `slug` can be renamed by hand (kebab-case, unique) |
-| `author`, `author_url`, `kind`, `poster_url`, `media_url`, `media_count`, `original_text` | script | filled when empty; `--refresh` overwrites |
+| `author`, `author_url`, `kind`, `poster_url`, `media_url`, `media_count`, `original_text`, `colors` | script | filled when empty; `--refresh` overwrites. `colors` is the thumbnail's palette, used for the reel's moving background |
 | `title`, `insight`, `category`, `status` | you | `status: draft` → `published`; every published item is a reel |
 
 </details>
