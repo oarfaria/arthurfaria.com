@@ -36,9 +36,9 @@ export function FeedPage({ initial }: { initial?: FeedEntry } = {}) {
       <>
         <Sidebar />
         <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 pb-24 text-center md:pl-[76px]">
-          <h1 className="text-2xl font-extrabold text-white">No reels yet</h1>
-          <p className="max-w-sm text-sm text-white/60">Videos and posts I saved, with what I took from them, will show up here.</p>
-          <Link href="/" className="mt-2 text-sm font-semibold text-[#0095f6]">Back to profile</Link>
+          <h1 className="text-2xl font-extrabold text-foreground">No reels yet</h1>
+          <p className="max-w-sm text-sm text-muted">Videos and posts I saved, with what I took from them, will show up here.</p>
+          <Link href="/" className="mt-2 text-sm font-semibold text-accent">Back to profile</Link>
         </main>
         <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
           <MobileNav />

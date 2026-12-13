@@ -13,7 +13,7 @@ import { PinnedAuthorNote } from "./comments/CommentList";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-function Avatar({ name, className = "h-9 w-9 bg-white/15 text-sm" }: { name: string; className?: string }) {
+function Avatar({ name, className = "h-9 w-9 bg-highlight text-sm" }: { name: string; className?: string }) {
   return (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-bold uppercase ${className}`}>
       {Array.from(name.trim())[0] ?? "?"}
@@ -23,10 +23,10 @@ function Avatar({ name, className = "h-9 w-9 bg-white/15 text-sm" }: { name: str
 
 function SavedBy({ repost, withTime = false }: { repost: Repost; withTime?: boolean }) {
   return (
-    <p className="flex items-center gap-1.5 text-xs font-bold text-white/70">
+    <p className="flex items-center gap-1.5 text-xs font-bold text-muted">
       <SavedIcon className="h-3.5 w-3.5" />
       <span>
-        {profile.username} saved{withTime && <span className="font-medium text-white/50"> · {repost.savedAgo}</span>}
+        {profile.username} saved{withTime && <span className="font-medium text-muted"> · {repost.savedAgo}</span>}
       </span>
     </p>
   );
@@ -38,7 +38,7 @@ function AuthorLine({ repost }: { repost: Repost }) {
       <Avatar name={repost.authorName} />
       <div className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-semibold">{repost.authorName}</span>
-        <span className="truncate text-xs text-white/60">
+        <span className="truncate text-xs text-muted">
           {repost.handle ? `${repost.handle} · ` : ""}
           {repost.kindLabel.toLowerCase()} on {repost.sourceLabel}
         </span>
@@ -52,7 +52,7 @@ function Chips({ repost }: { repost: Repost }) {
     <div className="flex flex-wrap gap-1.5">
       {/* The category alone; the kind only when there is no category. */}
       {[repost.category ?? repost.kindLabel].map((chip) => (
-        <span key={chip} className="rounded-full border border-white/25 px-2.5 py-0.5 text-xs font-semibold text-white/80">
+        <span key={chip} className="rounded-full border border-stroke px-2.5 py-0.5 text-xs font-semibold text-foreground">
           {chip}
         </span>
       ))}
@@ -68,7 +68,7 @@ function RepostDescription({ repost }: { repost: Repost }) {
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
       {repost.originalText && (
-        <blockquote className="whitespace-pre-line border-l-2 border-white/20 pl-3 text-sm leading-relaxed text-white/70">
+        <blockquote className="whitespace-pre-line border-l-2 border-separator pl-3 text-sm leading-relaxed text-muted">
           {repost.originalText}
         </blockquote>
       )}
@@ -80,15 +80,15 @@ function RepostDescription({ repost }: { repost: Repost }) {
       <a
         href={repost.sourceUrl}
         {...external}
-        className="flex items-center gap-3 rounded-xl border border-white/15 px-4 py-3 hover:bg-white/5"
+        className="flex items-center gap-3 rounded-xl border border-separator px-4 py-3 hover:bg-hover"
       >
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-sm font-semibold text-white">{repost.cta}</span>
-          <span className="truncate text-xs text-white/50">
+          <span className="text-sm font-semibold text-foreground">{repost.cta}</span>
+          <span className="truncate text-xs text-muted">
             {repost.handle ?? repost.authorName} · {repost.sourceLabel}
           </span>
         </span>
-        <span aria-hidden="true" className="text-lg text-white/70">↗</span>
+        <span aria-hidden="true" className="text-lg text-muted">↗</span>
       </a>
     </div>
   );
@@ -240,17 +240,17 @@ export function RepostCaption({ repost }: { repost: Repost }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-3 text-white">
+    <div className="flex flex-col gap-3 text-foreground">
       <SavedBy repost={repost} withTime />
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
-      <div className="rounded-xl bg-white/10 px-3.5 py-3">
-        <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">Why I saved it</p>
-        <p ref={insightRef} className="mt-1 line-clamp-4 text-sm leading-relaxed text-white/90">
+      <div className="rounded-xl bg-surface px-3.5 py-3">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-muted">Why I saved it</p>
+        <p ref={insightRef} className="mt-1 line-clamp-4 text-sm leading-relaxed text-foreground">
           {repost.insight}
         </p>
         {(clamped || repost.originalText) && (
-          <button type="button" onClick={openComments} className="mt-1 text-sm text-white/50 hover:text-white">
+          <button type="button" onClick={openComments} className="mt-1 text-sm text-muted hover:text-foreground">
             more
           </button>
         )}
@@ -259,7 +259,7 @@ export function RepostCaption({ repost }: { repost: Repost }) {
       <a
         href={repost.sourceUrl}
         {...external}
-        className="flex h-11 items-center justify-center rounded-xl bg-white text-sm font-bold text-black hover:bg-white/90"
+        className="flex h-11 items-center justify-center rounded-xl bg-foreground text-sm font-bold text-background hover:opacity-90"
       >
         {repost.cta} ↗
       </a>

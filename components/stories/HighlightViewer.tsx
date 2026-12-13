@@ -88,7 +88,7 @@ function LikeButton({ reelId }: { reelId: string }) {
       onClick={toggle}
       aria-label={liked ? "Unlike" : "Like"}
       aria-pressed={liked}
-      className={`flex h-10 w-10 shrink-0 items-center justify-center transition active:scale-90 ${liked ? "text-[#ff3040]" : "text-white"}`}
+      className={`flex h-10 w-10 shrink-0 items-center justify-center transition active:scale-90 ${liked ? "text-badge" : "text-white"}`}
     >
       <Icon d={HEART} fill={liked ? "currentColor" : "none"} className="h-7 w-7" />
     </button>
@@ -324,7 +324,7 @@ export function HighlightViewer({ highlights, start }: { highlights: Highlight[]
       aria-label={`${highlight.label}: ${group.name}`}
       data-stories
       data-hide-messages-pill
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black outline-none md:bg-[#1a1a1a]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black outline-none scheme-dark md:bg-[#1a1a1a]"
     >
       <Link href="/" className="absolute left-5 top-4 z-10 hidden text-xl font-semibold tracking-tight text-white md:block">
         {profile.username}

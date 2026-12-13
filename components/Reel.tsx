@@ -193,7 +193,7 @@ export const Reel = forwardRef<HTMLDivElement, ReelProps>(function Reel(
               style={{ opacity: isActive ? 0.3 : 0.1 }}
             />
           )}
-          <div className={`relative h-full w-full overflow-hidden md:border border-[#222427] md:rounded-2xl bg-black ${glow ? "" : "shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]"}`}>
+          <div className={`relative h-full w-full overflow-hidden md:border border-separator md:rounded-2xl bg-black scheme-dark ${glow ? "" : "shadow-[0_4px_50px_20px_rgba(0,0,80,0.1)]"}`}>
             <div className="h-full w-full" onClick={handleContentClick}>
               <ReelCommentsContext.Provider value={commentsContextValue}>
                 {children}

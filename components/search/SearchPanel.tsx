@@ -94,10 +94,10 @@ function Panel({ onClose }: { onClose: (options?: { restoreFocus?: boolean }) =>
         role="dialog"
         aria-modal="true"
         aria-label="Search"
-        className="relative flex h-full w-full flex-col bg-[#0C1014] text-white md:h-auto md:max-h-[70vh] md:max-w-xl md:rounded-2xl md:border md:border-white/10 md:shadow-[0_8px_40px_rgba(0,0,0,0.6)]"
+        className="relative flex h-full w-full flex-col bg-background text-foreground md:h-auto md:max-h-[70vh] md:max-w-xl md:rounded-2xl md:border md:border-separator md:shadow-[0_8px_40px_var(--shadow)]"
       >
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-white/50" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <div className="flex items-center gap-3 border-b border-separator px-4 py-3">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
@@ -115,22 +115,22 @@ function Panel({ onClose }: { onClose: (options?: { restoreFocus?: boolean }) =>
               setQuery(e.target.value);
               setActive(0);
             }}
-            className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-white/40"
+            className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
           />
-          <button ref={cancelRef} type="button" onClick={() => onClose()} className="text-sm font-semibold text-white/60 hover:text-white">
+          <button ref={cancelRef} type="button" onClick={() => onClose()} className="text-sm font-semibold text-muted hover:text-foreground">
             <span className="md:hidden">Cancel</span>
-            <kbd className="hidden rounded border border-white/20 px-1.5 py-0.5 text-[11px] md:inline">Esc</kbd>
+            <kbd className="hidden rounded border border-separator px-1.5 py-0.5 text-[11px] md:inline">Esc</kbd>
           </button>
         </div>
 
         <div ref={listRef} id={`${id}-list`} role="listbox" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto py-2">
-          {!query.trim() && <p className="px-4 py-6 text-center text-sm text-white/40">Type to search projects, experience and saved posts.</p>}
+          {!query.trim() && <p className="px-4 py-6 text-center text-sm text-muted">Type to search projects, experience and saved posts.</p>}
           {query.trim() && flat.length === 0 && (
-            <p className="px-4 py-6 text-center text-sm text-white/40">No results for “{query.trim()}”.</p>
+            <p className="px-4 py-6 text-center text-sm text-muted">No results for “{query.trim()}”.</p>
           )}
           {groups.map((group) => (
             <div key={group.kind} role="group" aria-labelledby={`${id}-${group.kind}`} className="py-1">
-              <p id={`${id}-${group.kind}`} className="px-4 pb-1 pt-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+              <p id={`${id}-${group.kind}`} className="px-4 pb-1 pt-2 text-[11px] font-bold uppercase tracking-widest text-muted">
                 {GROUP_LABELS[group.kind]}
               </p>
               {group.items.map((item) => {
@@ -145,14 +145,14 @@ function Panel({ onClose }: { onClose: (options?: { restoreFocus?: boolean }) =>
                     aria-selected={selected}
                     onMouseMove={() => setActive(i)}
                     onClick={() => go(item)}
-                    className={`mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 ${selected ? "bg-white/10" : ""}`}
+                    className={`mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 ${selected ? "bg-highlight" : ""}`}
                   >
-                    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white/10 text-sm">
+                    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-highlight text-sm">
                       {KIND_ICON[item.kind]}
                     </span>
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm font-semibold">{item.title}</span>
-                      <span className="truncate text-xs text-white/50">{item.subtitle}</span>
+                      <span className="truncate text-xs text-muted">{item.subtitle}</span>
                     </span>
                   </div>
                 );

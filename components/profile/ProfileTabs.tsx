@@ -55,11 +55,11 @@ function EmptyState({ tab }: { tab: ProfileTab }) {
   const { title, body } = EMPTY[tab];
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white text-white">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-foreground text-foreground">
         <Icon className="h-7 w-7" />
       </span>
-      <h2 className="text-2xl font-extrabold text-white md:text-3xl">{title}</h2>
-      <p className="max-w-sm text-sm text-white/60">{body}</p>
+      <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">{title}</h2>
+      <p className="max-w-sm text-sm text-muted">{body}</p>
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function ProfileTabsView({ tab, tiles, reels }: { tab: ProfileTab; tiles:
   const visible = tilesFor(tab, tiles, reels);
   return (
     <section aria-label={TABS.find((t) => t.key === tab)!.label} className="flex flex-col">
-      <nav aria-label="Profile tabs" className="flex justify-around border-t border-white/15 md:justify-center md:gap-14">
+      <nav aria-label="Profile tabs" className="flex justify-around border-t border-separator md:justify-center md:gap-14">
         {TABS.map(({ key, label, Icon }) => {
           const active = key === tab;
           return (
@@ -85,7 +85,7 @@ export function ProfileTabsView({ tab, tiles, reels }: { tab: ProfileTab; tiles:
               // "true", not "page": the sidebar already marks Home/Profile as the page.
               aria-current={active ? "true" : undefined}
               className={`-mt-px flex h-12 flex-1 items-center justify-center gap-2 border-t text-xs font-semibold uppercase tracking-widest transition md:h-[52px] md:flex-none ${
-                active ? "border-white text-white" : "border-transparent text-white/50 hover:text-white/80"
+                active ? "border-foreground text-foreground" : "border-transparent text-muted hover:text-foreground"
               }`}
             >
               <Icon className="h-6 w-6 md:h-3 md:w-3" />

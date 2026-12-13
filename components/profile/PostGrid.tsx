@@ -52,10 +52,10 @@ function TileBody({ tile }: { tile: GridTile }) {
   if (tile.kind === "reel") {
     // A saved post without a picture: the author and my title, quote-style.
     return (
-      <span className="absolute inset-0 flex flex-col justify-between bg-linear-to-br from-[#16181c] to-[#0b0c0e] p-3 text-left md:p-5">
-        <span className="truncate pr-6 text-[11px] font-semibold text-white/60 md:text-xs">{tile.author ?? "Saved"}</span>
-        <span className="line-clamp-4 text-sm font-bold leading-snug text-white md:text-lg">“{tile.title}”</span>
-        <span className="line-clamp-2 text-[11px] leading-snug text-white/50 md:text-xs">{tile.caption}</span>
+      <span className="absolute inset-0 flex flex-col justify-between bg-linear-to-br from-surface to-highlight p-3 text-left md:p-5">
+        <span className="truncate pr-6 text-[11px] font-semibold text-muted md:text-xs">{tile.author ?? "Saved"}</span>
+        <span className="line-clamp-4 text-sm font-bold leading-snug text-foreground md:text-lg">“{tile.title}”</span>
+        <span className="line-clamp-2 text-[11px] leading-snug text-muted md:text-xs">{tile.caption}</span>
       </span>
     );
   }
@@ -75,11 +75,12 @@ export function PostGrid({ tiles }: { tiles: GridTile[] }) {
     <ul className="grid grid-cols-3 gap-[2px] md:grid-cols-4 md:gap-1">
       {tiles.map((tile) => {
         const label = `${tile.title} — ${tile.kind === "reel" && tile.author ? `reel, saved from ${tile.author}` : tile.kind}`;
-        const className = "group relative block aspect-[3/4] overflow-hidden bg-[#1c1c1e]";
+        const className = "group relative block aspect-[3/4] overflow-hidden bg-surface";
         const inner = (
           <>
             <TileBody tile={tile} />
-            <span className="absolute right-2 top-2 text-white">
+            {/* White over pictures and covers; a text-only tile takes the theme's color. */}
+            <span className={`absolute right-2 top-2 ${tile.kind === "reel" && !tile.image ? "text-foreground" : "text-white"}`}>
               <TileBadge kind={tile.kind} pinned={Boolean(tile.pinned)} />
             </span>
             <span className="absolute inset-0 bg-black/0 transition group-hover:bg-black/25" />

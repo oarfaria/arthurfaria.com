@@ -59,7 +59,7 @@ function Card({ card }: { card: SavedCard }) {
       <Link
         href={`/saved/${card.slug}`}
         aria-label={`${repost.title} — ${repost.kindLabel.toLowerCase()} by ${repost.authorName} on ${repost.sourceLabel}`}
-        className="group block overflow-hidden rounded-xl border border-white/10 bg-white/[0.03] transition hover:border-white/25"
+        className="group block overflow-hidden rounded-xl border border-separator bg-surface/50 transition hover:border-focus"
       >
         <div className="relative">
           {repost.posterUrl ? (
@@ -67,17 +67,17 @@ function Card({ card }: { card: SavedCard }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={repost.posterUrl} alt="" loading="lazy" className="block h-auto w-full transition group-hover:opacity-90" />
           ) : (
-            <p className="line-clamp-6 whitespace-pre-line bg-white/[0.06] px-3 pb-3 pt-9 text-[13px] leading-snug text-white/80">
+            <p className="line-clamp-6 whitespace-pre-line bg-surface px-3 pb-3 pt-9 text-[13px] leading-snug text-foreground">
               {repost.originalText ?? repost.insight}
             </p>
           )}
-          <span className="absolute right-2 top-2 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-black">
+          <span className="absolute right-2 top-2 rounded-md bg-foreground px-1.5 py-0.5 text-[10px] font-bold text-background">
             {card.badge}
           </span>
         </div>
         <div className="flex flex-col gap-0.5 px-3 py-2.5">
-          <span className="text-[13px] font-bold leading-snug text-white">{repost.title}</span>
-          <span className="truncate text-[11px] text-white/50">{meta}</span>
+          <span className="text-[13px] font-bold leading-snug text-foreground">{repost.title}</span>
+          <span className="truncate text-[11px] text-muted">{meta}</span>
         </div>
       </Link>
     </li>
@@ -108,19 +108,19 @@ function SavedTable({
   sort: Sort;
   sortHref: (sort: Sort) => string;
 }) {
-  const TH = "px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-white/50";
-  const TD = "px-3.5 py-2.5 text-[13px] text-white/80";
+  const TH = "px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-muted";
+  const TD = "px-3.5 py-2.5 text-[13px] text-foreground";
   const dateSort = sort === "date" ? "descending" : sort === "date-asc" ? "ascending" : undefined;
   return (
     <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-      <table className="w-full min-w-[720px] border-separate border-spacing-0 overflow-hidden rounded-xl border border-white/10">
+      <table className="w-full min-w-[720px] border-separate border-spacing-0 overflow-hidden rounded-xl border border-separator">
         <caption className="sr-only">Saved items</caption>
-        <thead className="bg-white/[0.04]">
+        <thead className="bg-surface/50">
           <tr>
             <th scope="col" className={`${TH} w-[6%]`}>No.</th>
             <th scope="col" className={`${TH} w-[44%]`}>Reference</th>
             <th scope="col" className={`${TH} w-[16%]`} aria-sort={sort === "category" ? "ascending" : undefined}>
-              <Link href={sortHref("category")} replace scroll={false} className={`hover:text-white ${sort === "category" ? "text-white" : ""}`}>
+              <Link href={sortHref("category")} replace scroll={false} className={`hover:text-foreground ${sort === "category" ? "text-foreground" : ""}`}>
                 Category{sort === "category" ? " ↑" : ""}
               </Link>
             </th>
@@ -131,7 +131,7 @@ function SavedTable({
                 href={sortHref(sort === "date" ? "date-asc" : "date")}
                 replace
                 scroll={false}
-                className={`hover:text-white ${dateSort ? "text-white" : ""}`}
+                className={`hover:text-foreground ${dateSort ? "text-foreground" : ""}`}
               >
                 Saved on{sort === "date" ? " ↓" : sort === "date-asc" ? " ↑" : ""}
               </Link>
@@ -142,21 +142,21 @@ function SavedTable({
           {cards.map((card) => {
             const { repost } = card;
             return (
-              <tr key={card.id} className="group [&>*]:border-t [&>*]:border-white/[0.07] hover:bg-white/[0.03]">
-                <td className={`${TD} tabular-nums text-white/45`}>{String(numbers.get(card.id)).padStart(2, "0")}</td>
+              <tr key={card.id} className="group [&>*]:border-t [&>*]:border-separator hover:bg-hover">
+                <td className={`${TD} tabular-nums text-muted`}>{String(numbers.get(card.id)).padStart(2, "0")}</td>
                 <th scope="row" className={`${TD} text-left font-normal`}>
                   <Link href={`/saved/${card.slug}`} className="flex items-center gap-3">
                     {repost.posterUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={repost.posterUrl} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-[10px] font-bold text-white/70">
+                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-[10px] font-bold text-muted">
                         {card.badge}
                       </span>
                     )}
                     <span className="flex min-w-0 flex-col">
-                      <b className="truncate font-bold text-white group-hover:underline">{repost.title}</b>
-                      <span className="truncate text-xs text-white/50">{repost.handle ?? repost.authorName}</span>
+                      <b className="truncate font-bold text-foreground group-hover:underline">{repost.title}</b>
+                      <span className="truncate text-xs text-muted">{repost.handle ?? repost.authorName}</span>
                     </span>
                   </Link>
                 </th>
@@ -230,8 +230,8 @@ export function SavedBoard({ board }: { board: Board }) {
 
   return (
     <div className="flex flex-col gap-4 md:gap-5">
-      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-2 md:rounded-full md:bg-white/[0.06] md:p-2">
-        <nav aria-label="View" className="grid grid-cols-3 rounded-full bg-white/[0.08] p-[3px] md:flex md:bg-black/40">
+      <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-2 md:rounded-full md:bg-surface md:p-2">
+        <nav aria-label="View" className="grid grid-cols-3 rounded-full bg-surface p-[3px] md:flex md:bg-background">
           {views.map(({ key, label, href, current }) =>
             href ? (
               <Link
@@ -241,13 +241,13 @@ export function SavedBoard({ board }: { board: Board }) {
                 scroll={false}
                 aria-current={current ? "page" : undefined}
                 className={`flex h-9 items-center justify-center rounded-full px-4 text-[13px] transition ${
-                  current ? "bg-white font-bold text-black" : "font-semibold text-white/70 hover:text-white"
+                  current ? "bg-foreground font-bold text-background" : "font-semibold text-muted hover:text-foreground"
                 }`}
               >
                 {label}
               </Link>
             ) : (
-              <span key={key} aria-disabled="true" className="flex h-9 items-center justify-center rounded-full px-4 text-[13px] font-semibold text-white/35">
+              <span key={key} aria-disabled="true" className="flex h-9 items-center justify-center rounded-full px-4 text-[13px] font-semibold text-muted">
                 {label}
               </span>
             ),
@@ -255,7 +255,7 @@ export function SavedBoard({ board }: { board: Board }) {
         </nav>
 
         <nav aria-label="Categories" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-hide md:mx-0 md:px-0">
-          {[{ name: null, color: "#ffffff" }, ...board.categories].map(({ name, color }) => {
+          {[{ name: null, color: "var(--foreground)" }, ...board.categories].map(({ name, color }) => {
             const active = name === activeCategory;
             return (
               <Link
@@ -265,17 +265,17 @@ export function SavedBoard({ board }: { board: Board }) {
                 scroll={false}
                 aria-current={active ? "true" : undefined}
                 className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition md:h-9 ${
-                  active ? "border-white bg-white text-black" : "border-white/15 text-white/80 hover:border-white/40"
+                  active ? "border-foreground bg-foreground text-background" : "border-separator text-foreground hover:border-focus"
                 }`}
               >
-                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: active && !name ? "#000" : color }} />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: active && !name ? "var(--background)" : color }} />
                 {name ?? "All"}
               </Link>
             );
           })}
         </nav>
 
-        <label className="flex h-9 items-center gap-2 rounded-full bg-white/[0.08] px-3.5 text-white/60 focus-within:ring-1 focus-within:ring-white/40 md:ml-auto md:min-w-[220px] md:bg-black/40">
+        <label className="flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:ring-1 focus-within:ring-focus md:ml-auto md:min-w-[220px] md:bg-background">
           <SearchIcon />
           <input
             type="search"
@@ -283,7 +283,7 @@ export function SavedBoard({ board }: { board: Board }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search saved"
             aria-label="Search saved by title or author"
-            className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
           />
         </label>
       </div>
@@ -300,7 +300,7 @@ export function SavedBoard({ board }: { board: Board }) {
         )
       ) : (
         <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <p className="text-lg font-bold text-white">
+          <p className="text-lg font-bold text-foreground">
             {board.cards.length ? "Nothing matches" : "Nothing saved yet"}
           </p>
           {board.cards.length > 0 && (
@@ -309,7 +309,7 @@ export function SavedBoard({ board }: { board: Board }) {
               replace
               scroll={false}
               onClick={() => setQuery("")}
-              className="text-sm font-semibold text-sky-400 hover:text-sky-300"
+              className="text-sm font-semibold text-accent hover:text-accent-hover"
             >
               Clear filters
             </Link>

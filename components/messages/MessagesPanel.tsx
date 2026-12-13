@@ -19,7 +19,7 @@ function Bubble({ from, children }: { from: "me" | "them"; children: React.React
       {from === "them" && <Avatar size={24} />}
       <p
         className={`max-w-[75%] whitespace-pre-wrap break-words rounded-3xl px-4 py-2 text-sm ${
-          from === "me" ? "bg-[#3797f0] text-white" : "bg-[#262626] text-white"
+          from === "me" ? "bg-accent text-white" : "bg-highlight text-foreground"
         }`}
       >
         {children}
@@ -38,7 +38,7 @@ export function MessagesPill() {
       onClick={openMessages}
       data-messages-opener
       // Steps aside while a reel's comment panel (bottom right) is open.
-      className="fixed bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full bg-[#262629] py-2 pl-4 pr-2 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(0,0,0,0.5)] transition hover:bg-[#303033] md:flex [body:has([data-comments-open])_&]:hidden [body:has([data-hide-messages-pill])_&]:hidden"
+      className="fixed bottom-6 right-6 z-40 hidden items-center gap-3 rounded-full bg-elevated py-2 pl-4 pr-2 text-sm font-semibold text-foreground shadow-[0_4px_20px_var(--shadow)] transition hover:bg-highlight md:flex [body:has([data-comments-open])_&]:hidden [body:has([data-hide-messages-pill])_&]:hidden"
     >
       <MessagesIcon className="h-6 w-6" />
       Messages
@@ -158,7 +158,7 @@ export function MessagesPanel() {
   if (!open) return null;
 
   const field =
-    "w-full min-w-0 rounded-full border border-white/10 bg-transparent px-4 py-2 text-base text-white md:text-sm placeholder:text-white/40 outline-none transition focus:border-white/30";
+    "w-full min-w-0 rounded-full border border-separator bg-transparent px-4 py-2 text-base text-foreground md:text-sm placeholder:text-muted outline-none transition focus:border-focus";
 
   return (
     <div
@@ -168,22 +168,22 @@ export function MessagesPanel() {
       aria-label={`Message ${profile.name}`}
       tabIndex={-1}
       style={viewport ? { top: viewport.top, height: viewport.height, bottom: "auto" } : undefined}
-      className="fixed inset-0 z-[60] flex flex-col bg-[#0C1014] outline-none md:inset-auto md:bottom-6 md:right-6 md:h-[560px] md:max-h-[calc(100dvh-48px)] md:w-[380px] md:overflow-hidden md:rounded-2xl md:border md:border-white/10 md:shadow-[0_8px_40px_rgba(0,0,0,0.6)]"
+      className="fixed inset-0 z-[60] flex flex-col bg-background outline-none md:inset-auto md:bottom-6 md:right-6 md:h-[560px] md:max-h-[calc(100dvh-48px)] md:w-[380px] md:overflow-hidden md:rounded-2xl md:border md:border-separator md:shadow-[0_8px_40px_var(--shadow)]"
     >
-      <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+      <header className="flex items-center gap-3 border-b border-separator px-4 py-3">
         <Avatar size={40} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="flex items-center gap-1 text-sm font-semibold text-white">
+          <span className="flex items-center gap-1 text-sm font-semibold text-foreground">
             {profile.name}
             <VerifiedBadge className="h-3.5 w-3.5" />
           </span>
-          <span className="truncate text-xs text-white/50">{profile.username} · usually replies within a day</span>
+          <span className="truncate text-xs text-muted">{profile.username} · usually replies within a day</span>
         </div>
         <button
           type="button"
           onClick={() => closeMessages()}
           aria-label="Close messages"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-foreground transition hover:bg-hover"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />
@@ -194,8 +194,8 @@ export function MessagesPanel() {
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 py-5">
         <div className="mb-3 flex flex-col items-center gap-2 text-center">
           <Avatar size={72} />
-          <p className="text-base font-semibold text-white">{profile.name}</p>
-          <p className="text-xs text-white/50">{profile.headline}</p>
+          <p className="text-base font-semibold text-foreground">{profile.name}</p>
+          <p className="text-xs text-muted">{profile.headline}</p>
         </div>
         <Bubble from="them">Hey! 👋 Send me a reel, a job, or just say hi.</Bubble>
         <Bubble from="them">It lands straight in my inbox, so leave your email if you want a reply.</Bubble>
@@ -204,12 +204,12 @@ export function MessagesPanel() {
             {text}
           </Bubble>
         ))}
-        <p role="status" aria-live="polite" className="text-right text-xs text-white/50">
+        <p role="status" aria-live="polite" className="text-right text-xs text-muted">
           {status === "sending" && "Sending…"}
           {status === "sent" && "Sent · I'll get back to you soon"}
         </p>
         {status === "error" && (
-          <p role="alert" className="text-right text-xs text-red-400">
+          <p role="alert" className="text-right text-xs text-danger">
             Couldn&apos;t send. Try again, or reach me on{" "}
             <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="underline">
               LinkedIn
@@ -219,7 +219,7 @@ export function MessagesPanel() {
         )}
       </div>
 
-      <form onSubmit={send} className="flex flex-col gap-2 border-t border-white/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <form onSubmit={send} className="flex flex-col gap-2 border-t border-separator p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex gap-2">
           <input
             ref={firstFieldRef}
@@ -246,7 +246,7 @@ export function MessagesPanel() {
             className={field}
           />
         </div>
-        <div className="flex items-end gap-2 rounded-3xl border border-white/10 px-4 py-2 focus-within:border-white/30">
+        <div className="flex items-end gap-2 rounded-3xl border border-separator px-4 py-2 focus-within:border-focus">
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -264,12 +264,12 @@ export function MessagesPanel() {
             placeholder="Message…"
             aria-label="Message"
             required
-            className="max-h-32 min-h-6 min-w-0 flex-1 resize-none bg-transparent text-base text-white md:text-sm placeholder:text-white/40 outline-none field-sizing-content"
+            className="max-h-32 min-h-6 min-w-0 flex-1 resize-none bg-transparent text-base text-foreground md:text-sm placeholder:text-muted outline-none field-sizing-content"
           />
           <button
             type="submit"
             disabled={!message.trim() || status === "sending"}
-            className="py-1 text-sm font-semibold text-[#0095f6] transition hover:text-white disabled:opacity-40 disabled:hover:text-[#0095f6]"
+            className="py-1 text-sm font-semibold text-accent transition hover:text-foreground disabled:opacity-40 disabled:hover:text-accent"
           >
             Send
           </button>

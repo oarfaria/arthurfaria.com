@@ -19,7 +19,7 @@ function Avatar({ size = 32 }: { size?: number }) {
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill={filled ? "#ff3040" : "none"} stroke={filled ? "#ff3040" : "currentColor"} strokeWidth={1.9}>
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true" fill={filled ? "var(--badge)" : "none"} stroke={filled ? "var(--badge)" : "currentColor"} strokeWidth={1.9}>
       <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z" />
     </svg>
   );
@@ -90,8 +90,8 @@ export function PostDetails({ project }: { project: Project }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#0C1014] text-sm text-white">
-      <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
+    <div className="flex h-full min-h-0 flex-col bg-background text-sm text-foreground">
+      <header className="flex items-center gap-3 border-b border-separator px-4 py-3">
         <Avatar />
         <span className="flex items-center gap-1">
           <span className="font-semibold">{profile.username}</span>
@@ -99,8 +99,8 @@ export function PostDetails({ project }: { project: Project }) {
         </span>
         {project.github && (
           <>
-            <span className="text-white/50">•</span>
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0095f6] hover:text-white">
+            <span className="text-muted">•</span>
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent hover:text-foreground">
               {project.linkLabel ?? "GitHub"}
             </a>
           </>
@@ -117,25 +117,25 @@ export function PostDetails({ project }: { project: Project }) {
             </p>
             {project.github && (
               <p>
-                <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-[#e0f1ff] hover:underline">
+                <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
                   {project.github.replace(/^https?:\/\//, "")}
                 </a>
               </p>
             )}
-            <p className="text-[#e0f1ff]">#{project.language.replace(/\s+/g, "")}</p>
+            <p className="text-link">#{project.language.replace(/\s+/g, "")}</p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/10 pb-4 pt-3">
+        <div className="flex items-center justify-between border-t border-separator pb-4 pt-3">
           <h2 className="text-sm font-semibold">
-            Comments{total > 0 && <span className="ml-1.5 font-normal text-white/45">{total}</span>}
+            Comments{total > 0 && <span className="ml-1.5 font-normal text-muted">{total}</span>}
           </h2>
           <SortSelect sort={sort} onChange={setSort} />
         </div>
         <CommentList threads={threads} status={status} liked={likedComments} onLike={toggleLike} onReply={startReply} />
       </div>
 
-      <div className="border-t border-white/10 px-4 pb-2 pt-3">
+      <div className="border-t border-separator px-4 pb-2 pt-3">
         <div className="flex items-center gap-4">
           <button type="button" onClick={toggle} aria-pressed={liked} aria-label={liked ? "Unlike" : "Like"} className="transition hover:opacity-60 active:scale-90">
             <HeartIcon filled={liked} />
@@ -146,7 +146,7 @@ export function PostDetails({ project }: { project: Project }) {
           <button type="button" onClick={share} aria-label="Copy link to post" className="transition hover:opacity-60">
             <ShareIcon />
           </button>
-          <span role="status" aria-live="polite" className="text-xs text-white/60">
+          <span role="status" aria-live="polite" className="text-xs text-muted">
             {copied ? "Link copied" : ""}
           </span>
         </div>

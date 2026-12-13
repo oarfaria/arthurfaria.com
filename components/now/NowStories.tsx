@@ -6,7 +6,7 @@ import type { NowStory } from "@/content/now";
 
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 const STORY_MS = 6000;
-const SEEN_RING = "#3A3F45";
+const SEEN_RING = "var(--stroke)";
 const HOLD_MS = 200;
 const SEEN_KEY = "now_seen";
 const SEEN_EVENT = "now-seen-change";
@@ -74,7 +74,7 @@ export function NowAvatar({ stories, link, children }: { stories: NowStory[]; li
 
   const frame = (
     <span className="block shrink-0 rounded-full p-[3px]" style={{ background: stories.length === 0 ? "transparent" : seen === null || unseen ? IG_GRADIENT : SEEN_RING }}>
-      <span className="block rounded-full bg-[#0C1014] p-[3px]">{children}</span>
+      <span className="block rounded-full bg-background p-[3px]">{children}</span>
     </span>
   );
   if (link) {
@@ -82,7 +82,7 @@ export function NowAvatar({ stories, link, children }: { stories: NowStory[]; li
     return (
       <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => markSeen(link)} className="shrink-0 rounded-full">
         <span className="block shrink-0 rounded-full p-[3px]" style={{ background: fresh ? IG_GRADIENT : SEEN_RING }}>
-          <span className="block rounded-full bg-[#0C1014] p-[3px]">{children}</span>
+          <span className="block rounded-full bg-background p-[3px]">{children}</span>
         </span>
       </a>
     );
@@ -238,7 +238,7 @@ export function StoriesViewer({ stories, start, onClose }: { stories: NowStory[]
       role="dialog"
       aria-modal="true"
       aria-label="What I'm doing now"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 outline-none"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/95 outline-none scheme-dark"
     >
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#111] md:h-[min(92vh,820px)] md:w-auto md:aspect-[9/16] md:rounded-xl">
         <div className="absolute inset-x-0 top-0 z-20 flex flex-col gap-3 bg-gradient-to-b from-black/60 to-transparent px-3 pb-6 pt-3">

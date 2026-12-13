@@ -27,7 +27,7 @@ export function ProfileLinks({ links }: { links: { label: string; href: string }
   if (!first) return null;
 
   return (
-    <div ref={ref} className="relative flex items-center gap-1 text-sm font-semibold text-[#e0f1ff]">
+    <div ref={ref} className="relative flex items-center gap-1 text-sm font-semibold text-link">
       <LinkIcon />
       <a href={first.href} target="_blank" rel="noopener noreferrer" className="hover:underline">
         {first.label}
@@ -43,14 +43,14 @@ export function ProfileLinks({ links }: { links: { label: string; href: string }
             and {rest.length} more
           </button>
           {open && (
-            <div className="absolute left-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[#262626] py-1 shadow-2xl">
+            <div className="absolute left-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-xl bg-elevated py-1 shadow-[0_4px_12px_var(--shadow)]">
               {links.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block px-4 py-3 text-sm font-normal text-white hover:bg-white/10"
+                  className="block px-4 py-3 text-sm font-normal text-foreground hover:bg-highlight"
                 >
                   {link.label}
                 </a>
@@ -87,7 +87,7 @@ export function CopyLinkButton({ className = "" }: { className?: string }) {
         type="button"
         onClick={copy}
         aria-label="Copy profile link"
-        className={`flex items-center justify-center rounded-lg bg-[#262629] text-white transition hover:bg-[#363639] ${className}`}
+        className={`flex items-center justify-center rounded-lg bg-button text-button-text transition hover:bg-button-hover ${className}`}
       >
         <LinkIcon className="h-4 w-4" />
       </button>

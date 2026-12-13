@@ -10,6 +10,8 @@ import { SearchProvider } from "@/components/search/SearchContext";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { getSearchIndex, getUpdates } from "@/content";
 import { UpdatesProvider } from "@/components/updates/UpdatesContext";
+import { ThemeProvider, ThemeScript } from "@/components/theme/ThemeContext";
+import { BAR_COLOR } from "@/lib/theme";
 // import { UpdatesPanel } from "@/components/updates/UpdatesPanel";
 
 const roboto = Roboto({
@@ -33,21 +35,33 @@ export const metadata: Metadata = {
 // `modal` is the post modal over the current page (see app/@modal).
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    // `data-theme` is set by the inline script before React hydrates.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* The browser bar follows the theme. Rendered here rather than with
+            `viewport.themeColor`: Next remounts those on every navigation,
+            which would undo a theme picked in the More menu
+            (components/theme/ThemeContext.tsx re-points them). */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={BAR_COLOR.light} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BAR_COLOR.dark} />
+        <ThemeScript />
+      </head>
       <body className={`${roboto.variable} antialiased`}>
-        <MessagesProvider>
-          <SearchProvider items={getSearchIndex()}>
-            <UpdatesProvider items={getUpdates()}>
-              {children}
-              {modal}
-              <MessagesPill />
-              <MessagesPanel />
-              {/* Off for now, with its nav entry in components/Sidebar.tsx. */}
-              {/* <UpdatesPanel /> */}
-              <SearchPanel />
-            </UpdatesProvider>
-          </SearchProvider>
-        </MessagesProvider>
+        <ThemeProvider>
+          <MessagesProvider>
+            <SearchProvider items={getSearchIndex()}>
+              <UpdatesProvider items={getUpdates()}>
+                {children}
+                {modal}
+                <MessagesPill />
+                <MessagesPanel />
+                {/* Off for now, with its nav entry in components/Sidebar.tsx. */}
+                {/* <UpdatesPanel /> */}
+                <SearchPanel />
+              </UpdatesProvider>
+            </SearchProvider>
+          </MessagesProvider>
+        </ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

@@ -65,7 +65,7 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
         submit(content);
       }}
       onTouchMove={(e) => e.stopPropagation()}
-      className="flex flex-col gap-2 border-t border-white/10 px-4 pt-2.5"
+      className="flex flex-col gap-2 border-t border-separator px-4 pt-2.5"
       style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
     >
       {/* Off-screen field bots fill in; people never see or reach it. A name
@@ -95,7 +95,7 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
               inputRef.current?.focus();
             }}
             aria-label={`Add ${emoji}`}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-xl transition hover:bg-white/10 md:h-9 md:w-9 md:text-lg"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-xl transition hover:bg-hover md:h-9 md:w-9 md:text-lg"
           >
             {emoji}
           </button>
@@ -103,11 +103,11 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
       </div>
 
       {replyTo && (
-        <p className="flex items-center justify-between rounded-lg bg-white/[0.06] px-3 py-1.5 text-xs text-white/60">
+        <p className="flex items-center justify-between rounded-lg bg-surface px-3 py-1.5 text-xs text-muted">
           <span>
-            Replying to <b className="text-white/80">{replyTo.name}</b>
+            Replying to <b className="text-foreground">{replyTo.name}</b>
           </span>
-          <button type="button" onClick={onCancelReply} className="font-semibold text-white/70 hover:text-white">
+          <button type="button" onClick={onCancelReply} className="font-semibold text-muted hover:text-foreground">
             Cancel
           </button>
         </p>
@@ -123,24 +123,24 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
           onChange={(e) => setContent(e.target.value)}
           placeholder={replyTo ? `Reply to ${replyTo.name}…` : "Add a comment…"}
           aria-label={replyTo ? `Reply to ${replyTo.name}` : "Add a comment"}
-          className="h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-transparent px-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/35"
+          className="h-11 min-w-0 flex-1 rounded-full border border-separator bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted focus:border-focus"
         />
         <button
           type="submit"
           disabled={submitting || !content.trim()}
-          className="shrink-0 px-1 text-sm font-semibold text-sky-400 transition-opacity disabled:opacity-30"
+          className="shrink-0 px-1 text-sm font-semibold text-accent transition-opacity disabled:opacity-30"
         >
           Post
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="pl-[42px] text-xs text-red-400">
+        <p role="alert" className="pl-[42px] text-xs text-danger">
           {error}
         </p>
       )}
 
-      <div className="pl-[42px] text-[11px] text-white/45">
+      <div className="pl-[42px] text-[11px] text-muted">
         {editingName ? (
           <span className="flex items-center gap-2">
             <label htmlFor="comment-name" className="sr-only">
@@ -169,14 +169,14 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
                 cancelNameRef.current = false;
                 setEditingName(false);
               }}
-              className="h-7 w-40 rounded-md border border-white/20 bg-transparent px-2 text-xs text-white outline-none focus:border-white/40"
+              className="h-7 w-40 rounded-md border border-separator bg-transparent px-2 text-xs text-foreground outline-none focus:border-focus"
             />
             <span>Enter to save</span>
           </span>
         ) : (
           <>
-            Commenting as <b className="text-white/70">{shownName}</b> ·{" "}
-            <button type="button" onClick={() => setEditingName(true)} className="font-semibold text-sky-400 hover:text-sky-300">
+            Commenting as <b className="text-foreground">{shownName}</b> ·{" "}
+            <button type="button" onClick={() => setEditingName(true)} className="font-semibold text-accent hover:text-accent-hover">
               change name
             </button>
           </>

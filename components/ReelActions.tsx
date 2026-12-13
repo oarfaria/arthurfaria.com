@@ -56,7 +56,7 @@ export function Toast({ message }: { message: string | null }) {
 // A shadow on each icon (not on the whole column: Safari draws boxes around
 // images under a parent's drop-shadow) keeps them readable over light content.
 const ICON = "h-7 w-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none";
-const BUTTON = "flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 text-white transition hover:scale-105";
+const BUTTON = "flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 text-foreground transition hover:scale-105";
 
 function RepostIcon() {
   return (
@@ -129,7 +129,7 @@ function MoreMenu({ slug, onToast }: { slug: string; onToast: (m: string) => voi
     };
   }, [open]);
 
-  const item = "block w-full px-4 py-3 text-left text-sm text-white hover:bg-white/10";
+  const item = "block w-full px-4 py-3 text-left text-sm text-foreground hover:bg-highlight";
   return (
     <div ref={ref} className="relative">
       <button ref={buttonRef} type="button" aria-label="More options" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={BUTTON}>
@@ -137,7 +137,7 @@ function MoreMenu({ slug, onToast }: { slug: string; onToast: (m: string) => voi
       </button>
       {open && (
         // Opens up and to the left: the column is the row's right edge.
-        <div className="absolute bottom-full right-0 z-30 mb-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#262626] py-1 shadow-2xl">
+        <div className="absolute bottom-full right-0 z-30 mb-2 w-48 overflow-hidden rounded-xl bg-elevated py-1 shadow-[0_4px_12px_var(--shadow)]">
           <button
             type="button"
             className={item}
@@ -231,7 +231,7 @@ export function ReelActions({
       </button>
       <MoreMenu slug={slug} onToast={onToast} />
       {hasAudio && (
-        <span className="mt-1 block h-7 w-7 overflow-hidden rounded-md border-2 border-white" title="Original audio">
+        <span className="mt-1 block h-7 w-7 overflow-hidden rounded-md border-2 border-foreground" title="Original audio">
           <Image src="/Profile.jpg" alt="Original audio" width={28} height={28} className="h-full w-full object-cover" />
         </span>
       )}

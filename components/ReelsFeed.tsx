@@ -195,14 +195,16 @@ export function ReelsFeed({ reels, initialReelId, sidebar, mobileNav }: ReelsFee
   }, []);
 
   const arrowButton =
-    "flex h-11 w-11 items-center justify-center rounded-full bg-[#262629] text-white transition hover:bg-[#363639] aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-[#262629]";
+    "flex h-11 w-11 items-center justify-center rounded-full bg-button text-button-text transition hover:bg-button-hover aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-button";
 
   return (
     <ReelsContext.Provider
       value={{ activeReelId, scrollToReel, muted, setMuted, likeCounts, commentCounts, bumpLikeCount, bumpCommentCount }}
     >
       {sidebar}
-      <div className="h-dvh flex flex-col md:block">
+      {/* Phones: full-screen reels stay dark in both themes, tab bar included,
+          like Instagram's. md+: the page follows the theme around the reel. */}
+      <div className="h-dvh flex flex-col md:block max-md:bg-black max-md:scheme-dark">
         <div
           ref={scrollerRef}
           className="flex-1 min-h-0 md:h-dvh overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
