@@ -23,7 +23,6 @@ export interface SavedItem {
   insight: string;
   original_text: string | null;
   category: string | null;
-  show_in_feed: boolean;
   status: "draft" | "published";
   saved_at: string;
 }
@@ -44,7 +43,6 @@ function load(): SavedItem[] {
     insight: "",
     original_text: null,
     category: null,
-    show_in_feed: false,
     ...item,
     kind: item.kind ?? DEFAULT_KIND[item.source as SavedSource],
   })) as SavedItem[];
