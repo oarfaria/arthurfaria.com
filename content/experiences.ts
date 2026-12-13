@@ -1,5 +1,9 @@
 import type { Experience } from "./types";
 
+// Logos live next to the projects' media, in public/projects/<slug>/. The
+// slides are animated scenes, in components/post/scenes.
+const media = (slug: string, file: string) => `/projects/${slug}/${file}`;
+
 export const experiences: Experience[] = [
   {
     reelId: "experience-fit",
@@ -7,7 +11,7 @@ export const experiences: Experience[] = [
     label: "FIT Energia",
     role: "Product Engineer",
     company: "FIT Energia (Santander Group)",
-    period: "Mar 2025 – Present",
+    period: "Mar 2025 – Aug 2026",
     highlights: [
       "Promoted 2x in a single year",
       "Patched a critical IDOR vulnerability, preventing unauthorized modification of user financial data",
@@ -18,6 +22,23 @@ export const experiences: Experience[] = [
       "Led technical talks on OOD, Sidekiq Enterprise, and Clean Code",
     ],
     stack: ["Ruby on Rails", "Hotwire", "Erb", "Sidekiq"],
+    website: "https://fitenergia.com.br",
+    // FIT's site: white, navy type, and the yellow-to-navy gradient of its leaf.
+    theme: { background: "#ffffff", foreground: "#03487C" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("fit-energia", "logo.svg"), alt: "FIT Economia de Energia, a Santander company" },
+      tagline: "Product Engineer · Mar 2025 – Aug 2026",
+    },
+    coverScene: "fit-cover",
+    slides: [
+      { kind: "scene", scene: "fit-promoted" },
+      { kind: "scene", scene: "fit-referrals" },
+      { kind: "scene", scene: "fit-memory" },
+      { kind: "scene", scene: "fit-idor" },
+      { kind: "scene", scene: "fit-invoices" },
+      { kind: "scene", scene: "fit-also" },
+    ],
   },
   {
     reelId: "experience-freelance",
@@ -32,6 +53,19 @@ export const experiences: Experience[] = [
       "Implemented automated property sync via third-party APIs, reducing manual overhead",
     ],
     stack: ["MongoDB", "Next.js", "JavaScript", "TypeScript"],
+    // No company of its own: my own mark and the site's colours.
+    theme: { background: "#0C1014", foreground: "#ffffff" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("freelancing", "logo.svg"), alt: "Arthur Faria" },
+      title: "Freelancing",
+      tagline: "Fullstack Software Engineer · Jul 2024 – Mar 2025",
+    },
+    coverScene: "freelance-cover",
+    slides: [
+      { kind: "scene", scene: "freelance-landing" },
+      { kind: "scene", scene: "freelance-real-estate" },
+    ],
   },
   {
     reelId: "experience-pingback",
@@ -45,5 +79,17 @@ export const experiences: Experience[] = [
       "Developed a lead-generation page with gated content delivery to drive newsletter subscription growth",
     ],
     stack: ["Node.js", "AWS"],
+    // Pingback's identity was black and white.
+    theme: { background: "#0a0a0a", foreground: "#ffffff" },
+    cover: {
+      layout: "logo",
+      logo: { src: media("pingback", "logo.svg"), alt: "Pingback" },
+      tagline: "Software Engineer · Oct 2023 – Jul 2024",
+    },
+    coverScene: "pingback-cover",
+    slides: [
+      { kind: "scene", scene: "pingback-analytics" },
+      { kind: "scene", scene: "pingback-leads" },
+    ],
   },
 ];

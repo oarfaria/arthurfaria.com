@@ -15,38 +15,6 @@ function TileBadge({ kind, pinned }: { kind: GridTile["kind"]; pinned: boolean }
 }
 
 function TileBody({ tile }: { tile: GridTile }) {
-  if (tile.pinned) {
-    const { eyebrow, title, subtitle, period } = tile.pinned;
-    // Sizes in cqw of the tile, so the text scales from phone to desktop.
-    return (
-      <div className="absolute inset-0 [container-type:inline-size]">
-        {/* The video's still, blurred: it follows whatever video the reel has. */}
-        {tile.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={tile.image}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 h-full w-full scale-110 object-cover blur-[5cqw] saturate-[1.2] transition duration-300 md:group-hover:scale-100 md:group-hover:blur-[0px]"
-          />
-        )}
-        <div className="absolute inset-0 bg-linear-to-b from-black/25 to-black/55 transition duration-300 md:group-hover:opacity-0" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-[3cqw] p-[7cqw] text-center text-white transition duration-300 md:group-hover:opacity-0">
-          <span className="text-[5cqw] font-bold uppercase tracking-[0.2em] opacity-80">{eyebrow}</span>
-          <span className="text-[10.5cqw] font-extrabold leading-[1.1]">{title}</span>
-          <span className="text-[5.2cqw] leading-snug opacity-85">
-            {subtitle}
-            <br />
-            {period}
-          </span>
-        </div>
-        {/* On hover the still turns sharp; the name moves to the bottom, as on the other tiles. */}
-        <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent p-3 pt-10 text-left opacity-0 transition duration-300 md:group-hover:opacity-100">
-          <span className="line-clamp-2 text-sm font-bold leading-tight text-white">{title}</span>
-        </span>
-      </div>
-    );
-  }
   if (tile.image) {
     return (
       <>

@@ -1,47 +1,14 @@
 import { Sidebar, MobileNav } from "@/components/Sidebar";
 import { ReelsFeed, ReelData } from "@/components/ReelsFeed";
 import { ReelCaption } from "@/components/ReelCaption";
-import { ReelExperience, StackHashtags } from "@/components/ReelExperience";
 import { ReelRepost, RepostCaption } from "@/components/ReelRepost";
 import { ReelVideo } from "@/components/ReelVideo";
 import { getFeed, type FeedEntry } from "@/content";
-import { experienceVideo, optimizeVideo, videoGlow, videoTitle } from "@/content/media";
+import { optimizeVideo, videoGlow, videoTitle } from "@/content/media";
 
-function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }): ReelData {
+function toReel(entry: FeedEntry): ReelData {
   const base = { id: entry.reelId, slug: entry.slug, label: entry.label };
   switch (entry.kind) {
-    case "experience": {
-      const src = ctx.nextVideo();
-      const { role, company, period, highlights, stack } = entry.experience;
-      const audio = src ? videoTitle(src) : undefined;
-      return {
-        ...base,
-        hasVideo: Boolean(src),
-        glow: src ? videoGlow(src) : undefined,
-        caption: (
-          <ReelCaption
-            eyebrow="Experience"
-            title={company}
-            subtitle={`${role} · ${period}`}
-            text={highlights[0] ?? role}
-            hasMore={highlights.length > 1}
-            tags={<StackHashtags stack={stack} />}
-            audio={audio}
-          />
-        ),
-        content: (
-          <ReelExperience
-            role={role}
-            company={company}
-            period={period}
-            highlights={highlights}
-            stack={stack}
-            video={src ? <ReelVideo src={src} eagerPreload /> : undefined}
-            audio={audio}
-          />
-        ),
-      };
-    }
     case "education":
       return {
         ...base,
@@ -80,11 +47,7 @@ function toReel(entry: FeedEntry, ctx: { nextVideo: () => string | undefined }):
 export function FeedPage({ initial }: { initial?: FeedEntry } = {}) {
   const feed = getFeed();
   if (initial && !feed.some((entry) => entry.reelId === initial.reelId)) feed.unshift(initial);
-  let videoIndex = 0;
-  // One brainrot clip per experience reel, in feed order (see experienceVideo).
-  const nextVideo = () => experienceVideo(videoIndex++);
-
-  const reels = feed.map((entry) => toReel(entry, { nextVideo }));
+  const reels = feed.map(toReel);
 
   return (
     <ReelsFeed

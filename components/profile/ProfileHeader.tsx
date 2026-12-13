@@ -10,7 +10,7 @@ import { ContactIcon, EducationIcon, ExperienceIcon, ProjectsIcon, VerifiedBadge
 
 const slugs = getHighlightSlugs();
 const HIGHLIGHTS = [
-  { href: `/r/${slugs.experience}`, label: "Experience", Icon: ExperienceIcon },
+  { href: `/p/${slugs.experience}`, label: "Experience", Icon: ExperienceIcon },
   { href: `/p/${slugs.projects}`, label: "Projects", Icon: ProjectsIcon },
   { href: `/r/${slugs.education}`, label: "Education", Icon: EducationIcon },
 ];

@@ -1,9 +1,9 @@
 import { education } from "./education";
 import { experiences } from "./experiences";
 import { projects } from "./projects";
-import { experienceVideo, videoThumbnail } from "./media";
+import { videoThumbnail } from "./media";
 import { getPublishedSaved, type SavedItem } from "./saved";
-import type { FeedEntry, GridTile, ProjectPost, Repost, SavedBoard, SavedDetail, SubstackPost } from "./types";
+import type { Experience, FeedEntry, GridTile, Project, ProjectPost, Repost, SavedBoard, SavedDetail, SubstackPost } from "./types";
 
 export type * from "./types";
 import type { SearchItem } from "@/lib/search";
@@ -22,7 +22,7 @@ function validateContent() {
   if (duplicateReel) throw new Error(`Duplicate reel slug "${duplicateReel}"`);
   // Reels and project posts share the likes/comments tables, so their ids
   // must not collide.
-  const reelIds = [...reels.map((entry) => entry.reelId), ...projects.map((p) => p.reelId)];
+  const reelIds = [...reels.map((entry) => entry.reelId), ...getPosts().map((p) => p.reelId)];
   const duplicateId = reelIds.find((id, i) => reelIds.indexOf(id) !== i);
   if (duplicateId) throw new Error(`Duplicate reelId "${duplicateId}"`);
 }
@@ -147,13 +147,6 @@ const REPOST_EVERY = 2;
 // The reels feed, in display order.
 export function getFeed(): FeedEntry[] {
   const own: FeedEntry[] = [
-    ...experiences.map((experience) => ({
-      kind: "experience" as const,
-      reelId: experience.reelId,
-      slug: experience.slug,
-      label: experience.label,
-      experience,
-    })),
     {
       kind: "education",
       reelId: education.reelId,
@@ -171,37 +164,50 @@ export function getFeed(): FeedEntry[] {
   return [...feed, ...reposts];
 }
 
-// A project as a carousel post: its cover, then its own slides.
+// An experience drawn as a post: the same carousel as a project's.
+function experiencePost(e: Experience): Project {
+  return {
+    reelId: e.reelId,
+    slug: e.slug,
+    name: e.label,
+    description: `${e.role} · ${e.period}. ${e.highlights[0]}.`,
+    language: e.stack[0],
+    github: e.website,
+    linkLabel: "Website",
+    theme: e.theme,
+    cover: e.cover,
+    coverScene: e.coverScene,
+    slides: e.slides,
+  };
+}
+
+// Every carousel post, in grid order: experiences, then projects.
+function getPosts(): Project[] {
+  return [...experiences.map(experiencePost), ...projects];
+}
+
+// A post: its cover, then its own slides.
 export function getProjectPost(slug: string): ProjectPost | undefined {
-  const index = projects.findIndex((p) => p.slug === slug);
+  const posts = getPosts();
+  const index = posts.findIndex((p) => p.slug === slug);
   if (index === -1) return undefined;
-  const project = projects[index];
+  const project = posts[index];
   return {
     project,
-    slides: [{ kind: "cover" }, ...project.slides],
-    prevSlug: projects[index - 1]?.slug ?? null,
-    nextSlug: projects[index + 1]?.slug ?? null,
+    slides: [project.coverScene ? { kind: "scene", scene: project.coverScene } : { kind: "cover" }, ...project.slides],
+    prevSlug: posts[index - 1]?.slug ?? null,
+    nextSlug: posts[index + 1]?.slug ?? null,
   };
 }
 
 export function getProjectSlugs(): string[] {
-  return projects.map((p) => p.slug);
+  return getPosts().map((p) => p.slug);
 }
 
-// The profile grid: experiences, projects, education, then Substack articles.
+// The profile grid: experiences (pinned), projects, education, then Substack articles.
 export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   const tiles: GridTile[] = [
-    ...experiences.map((e, i): GridTile => ({
-      key: `reel-${e.slug}`,
-      href: `/r/${e.slug}`,
-      external: false,
-      kind: "reel",
-      title: e.company,
-      caption: e.role,
-      image: videoThumbnail(experienceVideo(i)),
-      pinned: { eyebrow: "Experience", title: e.label, subtitle: e.role, period: e.period },
-    })),
-    ...projects.map((p): GridTile => ({
+    ...getPosts().map((p, i): GridTile => ({
       key: `project-${p.slug}`,
       href: `/p/${p.slug}`,
       external: false,
@@ -210,6 +216,7 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       caption: p.description,
       image: null,
       project: { name: p.name, theme: p.theme, cover: p.cover },
+      pinned: i < experiences.length || undefined,
     })),
     {
       key: `reel-${education.slug}`,
@@ -274,21 +281,23 @@ validateContent();
 
 // Everything the search panel can find: posts, my reels and saved items.
 export function getSearchIndex(): SearchItem[] {
-  const posts: SearchItem[] = projects.map((p) => ({
-    kind: "post",
-    title: p.name,
-    subtitle: p.description,
-    href: `/p/${p.slug}`,
-    keywords: `${p.language} project github`,
-  }));
-  const reels: SearchItem[] = [
+  const posts: SearchItem[] = [
     ...experiences.map((e) => ({
-      kind: "reel" as const,
+      kind: "post" as const,
       title: `${e.company} · ${e.role}`,
       subtitle: e.period,
-      href: `/r/${e.slug}`,
-      keywords: `${e.label} ${e.stack.join(" ")} ${e.highlights.join(" ")}`,
+      href: `/p/${e.slug}`,
+      keywords: `experience ${e.label} ${e.stack.join(" ")} ${e.highlights.join(" ")}`,
     })),
+    ...projects.map((p) => ({
+      kind: "post" as const,
+      title: p.name,
+      subtitle: p.description,
+      href: `/p/${p.slug}`,
+      keywords: `${p.language} project github`,
+    })),
+  ];
+  const reels: SearchItem[] = [
     {
       kind: "reel" as const,
       title: education.label,

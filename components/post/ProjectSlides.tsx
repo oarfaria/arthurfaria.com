@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import type { Project, ProjectSlide } from "@/content/types";
+import { at } from "./scenes/hooks";
+import { Replay, Scene } from "./scenes/Scene";
 
 // Text panels keep px >= 3.5rem so the carousel's arrows never cover them.
 // Sizes are in container units (cqmin: the smaller of the slide's width and
@@ -20,11 +22,16 @@ function Panel({ project, className, children }: { project: Project; className: 
   );
 }
 
-function TerminalLines({ lines, color }: { lines: string[]; color: string }) {
+// typed: each line appears in turn, as if printed.
+function TerminalLines({ lines, color, typed = false }: { lines: string[]; color: string; typed?: boolean }) {
   return (
     <div className="font-mono leading-[1.6]">
       {lines.map((line, i) => (
-        <div key={i} className="whitespace-pre-wrap break-all" style={{ color: line.startsWith("$") ? "#9ece6a" : color }}>
+        <div
+          key={i}
+          className={`whitespace-pre-wrap break-all ${typed ? "sc-fade" : ""}`}
+          style={{ ...(typed ? at(0.4 + i * 0.22) : {}), color: line.startsWith("$") ? "#9ece6a" : color }}
+        >
           {line}
         </div>
       ))}
@@ -137,7 +144,14 @@ function SlideVideo({ src, poster, alt, active, className = "h-full w-full objec
   );
 }
 
+// Every slide but videos and scenes (which handle it themselves) plays its
+// entrance each time it comes into view.
 export function ProjectSlideBody({ project, slide, active }: { project: Project; slide: ProjectSlide; active: boolean }) {
+  const body = <SlideBody project={project} slide={slide} active={active} />;
+  return slide.kind === "video" || slide.kind === "scene" ? body : <Replay active={active}>{body}</Replay>;
+}
+
+function SlideBody({ project, slide, active }: { project: Project; slide: ProjectSlide; active: boolean }) {
   const { background, foreground } = project.theme;
   switch (slide.kind) {
     case "video":
@@ -146,13 +160,13 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
       return (
         <div className="flex h-full w-full items-center justify-center" style={{ background: slide.background ?? "#000" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={slide.src} alt={slide.alt} loading="lazy" className="max-h-full max-w-full object-contain" />
+          <img src={slide.src} alt={slide.alt} loading="lazy" className="sc-zoom max-h-full max-w-full object-contain" />
         </div>
       );
     case "phone":
       return (
         <div className="flex h-full w-full items-center justify-center p-[6%]" style={{ background }}>
-          <div className="h-full max-h-full max-w-full overflow-hidden rounded-[2rem] border-[6px] border-[#1c1c1e] bg-black shadow-2xl">
+          <div className="sc-rise h-full max-h-full max-w-full overflow-hidden rounded-[2rem] border-[6px] border-[#1c1c1e] bg-black shadow-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={slide.src} alt={slide.alt} loading="lazy" className="h-full w-auto object-cover object-top" />
           </div>
@@ -162,10 +176,13 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
       return (
         <Panel project={project} className="items-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] pb-[7cqmin] pt-[9cqmin] text-center">
           <div className="flex flex-col gap-[1.5cqmin]">
-            <h3 className="text-[6cqmin] font-black leading-tight">{slide.title}</h3>
-            <p className="mx-auto max-w-[70cqmin] text-[3.6cqmin] leading-snug opacity-70">{slide.caption}</p>
+            <h3 className="sc-rise text-[6cqmin] font-black leading-tight">{slide.title}</h3>
+            <p className="sc-rise mx-auto max-w-[70cqmin] text-[3.6cqmin] leading-snug opacity-70" style={at(0.12)}>
+              {slide.caption}
+            </p>
           </div>
-          <div className="flex min-h-0 w-full flex-1 items-center justify-center">
+          {/* The screen rises into place, and a glint crosses it. */}
+          <div className="sc-screen relative flex min-h-0 w-full flex-1 items-center justify-center" style={at(0.25)}>
             {slide.poster ? (
               <SlideVideo src={slide.src} poster={slide.poster} alt={slide.alt} active={active} className={`max-h-full max-w-full object-contain ${SCREEN_FRAME}`} />
             ) : (
@@ -178,22 +195,22 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
     case "terminal":
       return (
         <Panel project={project} className="justify-center gap-[4cqmin] px-[max(7cqmin,3.5rem)] py-[7cqmin]">
-          <p className="text-[3.4cqmin] font-bold uppercase tracking-[0.2em] opacity-60">{slide.title}</p>
-          <div className="rounded-[2cqmin] bg-black/40 p-[5cqmin] text-[3.4cqmin]">
-            <TerminalLines lines={slide.lines} color={foreground} />
+          <p className="sc-rise text-[3.4cqmin] font-bold uppercase tracking-[0.2em] opacity-60">{slide.title}</p>
+          <div className="sc-rise rounded-[2cqmin] bg-black/40 p-[5cqmin] text-[3.4cqmin]" style={at(0.15)}>
+            <TerminalLines lines={slide.lines} color={foreground} typed />
           </div>
         </Panel>
       );
     case "flow":
       return (
         <Panel project={project} className="justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin]">
-          <h3 className="text-[7cqmin] font-black leading-tight">{slide.title}</h3>
+          <h3 className="sc-rise text-[7cqmin] font-black leading-tight">{slide.title}</h3>
           <ol className="flex flex-col gap-[3.5cqmin]">
             {slide.steps.map((step, i) => (
-              <li key={i} className="flex items-start gap-[3.5cqmin] text-[4.2cqmin] leading-snug">
+              <li key={i} className="sc-rise flex items-start gap-[3.5cqmin] text-[4.2cqmin] leading-snug" style={at(0.3 + i * 0.35)}>
                 <span
-                  className="flex h-[7cqmin] w-[7cqmin] shrink-0 items-center justify-center rounded-full text-[3.6cqmin] font-bold"
-                  style={{ background: foreground, color: background }}
+                  className="sc-pop flex h-[7cqmin] w-[7cqmin] shrink-0 items-center justify-center rounded-full text-[3.6cqmin] font-bold"
+                  style={{ ...at(0.35 + i * 0.35), background: foreground, color: background }}
                 >
                   {i + 1}
                 </span>
@@ -206,10 +223,10 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
     case "list":
       return (
         <Panel project={project} className="justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin]">
-          <h3 className="text-[7cqmin] font-black leading-tight">{slide.title}</h3>
+          <h3 className="sc-rise text-[7cqmin] font-black leading-tight">{slide.title}</h3>
           <ul className="flex flex-col gap-[3cqmin]">
             {slide.items.map((item, i) => (
-              <li key={i} className="flex items-start gap-[3cqmin] text-[4.6cqmin] leading-snug">
+              <li key={i} className="sc-rise flex items-start gap-[3cqmin] text-[4.6cqmin] leading-snug" style={at(0.25 + i * 0.18)}>
                 {/* On the first line of the item, however many lines it wraps to. */}
                 <span className="mt-[2.2cqmin] h-[1.8cqmin] w-[1.8cqmin] shrink-0 rounded-full" style={{ background: foreground }} />
                 {item}
@@ -218,21 +235,25 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
           </ul>
         </Panel>
       );
+    case "scene":
+      return <Scene id={slide.scene} active={active} project={project} />;
     case "link":
       return (
         <Panel project={project} className="items-center justify-center gap-[5cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin] text-center">
-          <p className="font-mono text-[8cqmin] font-black">{project.name}</p>
+          <p className="sc-rise font-mono text-[8cqmin] font-black">{project.name}</p>
           <a
             href={slide.href}
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={active ? 0 : -1}
-            className="rounded-full px-[6cqmin] py-[3cqmin] text-[4.2cqmin] font-bold transition hover:opacity-85"
-            style={{ background: foreground, color: background }}
+            className="sc-pop rounded-full px-[6cqmin] py-[3cqmin] text-[4.2cqmin] font-bold transition hover:opacity-85"
+            style={{ ...at(0.3), background: foreground, color: background }}
           >
             {slide.label}
           </a>
-          <p className="text-[3.4cqmin] opacity-60">{slide.href.replace(/^https?:\/\//, "")}</p>
+          <p className="sc-fade text-[3.4cqmin] opacity-60" style={at(0.5)}>
+            {slide.href.replace(/^https?:\/\//, "")}
+          </p>
         </Panel>
       );
   }

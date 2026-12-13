@@ -26,20 +26,16 @@ export function AudioLine({ audio, className = "" }: { audio: string; className?
 interface ReelCaptionProps {
   eyebrow: string;
   title: string;
-  subtitle?: string;
   text: string;
-  tags?: React.ReactNode;
   audio?: string;
   // Full description for the comments sheet ("more"), for reels whose
-  // content doesn't register one itself (ReelExperience does).
+  // content doesn't register one itself.
   description?: React.ReactNode;
-  // The full description holds more than `text` (e.g. other highlights).
-  hasMore?: boolean;
 }
 
 // Desktop (lg+) caption beside the reel, like Instagram web: author, title,
 // clamped text whose "more" opens the full description, tags and audio.
-export function ReelCaption({ eyebrow, title, subtitle, text, tags, audio, description, hasMore = false }: ReelCaptionProps) {
+export function ReelCaption({ eyebrow, title, text, audio, description }: ReelCaptionProps) {
   const { openComments, setDescription } = useReelComments();
   const textRef = useRef<HTMLSpanElement>(null);
   const [clamped, setClamped] = useState(false);
@@ -48,7 +44,7 @@ export function ReelCaption({ eyebrow, title, subtitle, text, tags, audio, descr
     if (description) setDescription(description);
   }, [description, setDescription]);
 
-  // "more" only when there is more to read: other content, or clamped text.
+  // "more" only when the text is clamped.
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
@@ -69,17 +65,15 @@ export function ReelCaption({ eyebrow, title, subtitle, text, tags, audio, descr
       <div className="flex flex-col gap-1">
         <p className="text-[11px] font-bold uppercase tracking-widest text-white/40">{eyebrow}</p>
         <h2 className="text-lg font-black leading-tight tracking-tight">{title}</h2>
-        {subtitle && <p className="text-sm font-semibold text-white/70">{subtitle}</p>}
       </div>
       <p className="text-sm leading-relaxed text-white/90">
         <span ref={textRef} className="line-clamp-3">{text}</span>
-        {(hasMore || clamped) && (
+        {clamped && (
           <button type="button" onClick={openComments} className="mt-1 text-white/50 hover:text-white">
             more
           </button>
         )}
       </p>
-      {tags}
       {audio && <AudioLine audio={audio} />}
     </div>
   );

@@ -19,7 +19,7 @@ const TABS: { key: ProfileTab; label: string; Icon: (p: { className?: string }) 
 
 const EMPTY: Record<ProfileTab, { title: string; body: string }> = {
   posts: { title: "No posts yet", body: "Projects and articles will show up here." },
-  reels: { title: "No reels yet", body: "Experience reels will show up here." },
+  reels: { title: "No reels yet", body: "Reels will show up here." },
   reposts: {
     title: "No reposts yet",
     body: "Posts by other people that I saved on X and around the web will show up here.",

@@ -12,6 +12,13 @@ export interface Experience {
   period: string;
   highlights: string[];
   stack: string[];
+  // A post like a project's (`/p/[slug]`), pinned to the top of the grid:
+  // animated slides in the company's own colours. `cover` is the grid tile.
+  website?: string;
+  theme: Project["theme"];
+  cover: ProjectCover;
+  coverScene: SceneId;
+  slides: ProjectSlide[];
 }
 
 export interface Project {
@@ -21,13 +28,41 @@ export interface Project {
   name: string;
   description: string;
   language: string;
-  github: string;
+  // Where the post links out: the repo (projects) or the company's site.
+  github?: string;
+  linkLabel?: string;
   // The post's colours: the cover, and the slides drawn in HTML.
   theme: { background: string; foreground: string };
   cover: ProjectCover;
+  // An animated scene in the carousel's first place; the grid keeps `cover`.
+  coverScene?: SceneId;
   // After the cover, in order. Media lives in public/projects/<slug>/.
   slides: ProjectSlide[];
 }
+
+// The animated slides that exist (components/post/scenes/Scene.tsx).
+export type SceneId =
+  | "fit-cover"
+  | "fit-promoted"
+  | "fit-referrals"
+  | "fit-memory"
+  | "fit-idor"
+  | "fit-invoices"
+  | "fit-also"
+  | "pingback-cover"
+  | "pingback-analytics"
+  | "pingback-leads"
+  | "freelance-cover"
+  | "freelance-landing"
+  | "freelance-real-estate"
+  | "arthurfaria-cover"
+  | "briques-cover"
+  | "lazycanvas-cover"
+  | "rently-cover"
+  | "ipfas-cover"
+  | "iceibank-cover"
+  | "photon-cover"
+  | "smoni-cover";
 
 export interface ProjectImage {
   src: string;
@@ -53,6 +88,8 @@ export type ProjectSlide =
   // With a poster, src is a video (muted, looping, played while on screen).
   | { kind: "screen"; src: string; alt: string; title: string; caption: string; poster?: string }
   | { kind: "terminal"; title: string; lines: string[] }
+  // An animated slide, drawn in code (components/post/scenes).
+  | { kind: "scene"; scene: SceneId }
   | { kind: "flow"; title: string; steps: string[] }
   | { kind: "list"; title: string; items: string[] }
   | { kind: "link"; label: string; href: string };
@@ -123,7 +160,6 @@ export interface SavedBoard {
 }
 
 export type FeedEntry =
-  | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
   | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
 
@@ -154,10 +190,8 @@ export interface GridTile {
   title: string;
   caption: string;
   image: string | null;
-  // Experiences: pinned to the top of the grid (getGridTiles puts them
-  // first), with the video's still
-  // blurred under this text, so the cover follows whatever video is set.
-  pinned?: { eyebrow: string; title: string; subtitle: string; period: string };
+  // Experiences: pinned to the top of the grid (getGridTiles puts them first).
+  pinned?: boolean;
   // Projects: the tile is the post's cover (only what the cover draws).
   project?: Pick<Project, "name" | "theme" | "cover">;
   // Reposts: whose content it is.

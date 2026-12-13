@@ -97,10 +97,14 @@ export function PostDetails({ project }: { project: Project }) {
           <span className="font-semibold">{profile.username}</span>
           <VerifiedBadge className="h-3.5 w-3.5" />
         </span>
-        <span className="text-white/50">•</span>
-        <a href={project.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0095f6] hover:text-white">
-          GitHub
-        </a>
+        {project.github && (
+          <>
+            <span className="text-white/50">•</span>
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0095f6] hover:text-white">
+              {project.linkLabel ?? "GitHub"}
+            </a>
+          </>
+        )}
       </header>
 
       <div ref={listRef} className="relative min-h-0 flex-1 overflow-y-auto px-4 py-4">
@@ -111,11 +115,13 @@ export function PostDetails({ project }: { project: Project }) {
               <span className="mr-1.5 font-semibold">{profile.username}</span>
               <span className="font-semibold">{project.name}</span> — {project.description}
             </p>
-            <p>
-              <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-[#e0f1ff] hover:underline">
-                {project.github.replace(/^https?:\/\//, "")}
-              </a>
-            </p>
+            {project.github && (
+              <p>
+                <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-[#e0f1ff] hover:underline">
+                  {project.github.replace(/^https?:\/\//, "")}
+                </a>
+              </p>
+            )}
             <p className="text-[#e0f1ff]">#{project.language.replace(/\s+/g, "")}</p>
           </div>
         </div>
