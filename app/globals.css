@@ -1,13 +1,64 @@
 @import "tailwindcss";
 
+/* Instagram's own palette, read from instagram.com's `--ig-*` variables
+   (Dec 2026). Each token holds its light and dark value; `light-dark()` picks
+   one from the element's `color-scheme`. The page follows the system unless
+   the visitor picked a theme in the More menu (`data-theme` on <html>, set
+   before paint by the script in app/layout.tsx), and media that stays dark in
+   both themes (reels, stories) just sets `scheme-dark`. */
 :root {
-  --background: #0C1014;
-  --foreground: #f5f5f5;
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #0c1014);
+  --foreground: light-dark(#0c1014, #f8f9f9);
+  --surface: light-dark(#f3f5f7, #25292e);
+  --elevated: light-dark(#ffffff, #212328);
+  --banner: light-dark(#ffffff, #262626);
+  --highlight: light-dark(#efefef, #363636);
+  --hover: light-dark(rgb(12 16 20 / 0.05), rgb(255 255 255 / 0.1));
+  --separator: light-dark(#dbdfe4, #2b3036);
+  --stroke: light-dark(#dbdbdb, #363636);
+  --muted: light-dark(#6a717a, #a2aab4);
+  --subtle: light-dark(#c7c7c7, #737373);
+  --icon-muted: #8e8e8e;
+  --link: light-dark(#00376b, #e0f1ff);
+  --accent: #4a5df9;
+  --accent-hover: #4150f7;
+  --button: light-dark(#efefef, rgb(85 85 85 / 0.7));
+  --button-hover: light-dark(#dbdbdb, #363636);
+  --button-text: light-dark(#262626, #f5f5f5);
+  --badge: #ff3040;
+  --danger: #ed4956;
+  --success: #58c322;
+  --focus: light-dark(#a8a8a8, #555555);
+  --backdrop: rgb(0 0 0 / 0.65);
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-banner: var(--banner);
+  --color-highlight: var(--highlight);
+  --color-hover: var(--hover);
+  --color-separator: var(--separator);
+  --color-stroke: var(--stroke);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-icon-muted: var(--icon-muted);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-button-text: var(--button-text);
+  --color-badge: var(--badge);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-focus: var(--focus);
+  --color-backdrop: var(--backdrop);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-roboto), sans-serif;
 }
 
