@@ -89,7 +89,11 @@ export function ProfileTabsView({ tab, tiles, reels }: { tab: ProfileTab; tiles:
   );
 }
 
+// Links to the old Reposts tab land on Reels, where those items went.
+const OLD_TABS: Record<string, ProfileTab> = { reposts: "reels" };
+
 export function ProfileTabs({ tiles, reels }: { tiles: GridTile[]; reels: GridTile[] }) {
-  const param = useSearchParams().get("tab");
+  const raw = useSearchParams().get("tab");
+  const param = (raw && OLD_TABS[raw]) || raw;
   return <ProfileTabsView tab={isTab(param) ? param : "posts"} tiles={tiles} reels={reels} />;
 }

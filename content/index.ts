@@ -16,6 +16,9 @@ function validateContent() {
   const postSlugs = [...experiences.map((e) => e.slug), ...projects.map((p) => p.slug), education.slug];
   const duplicate = postSlugs.find((slug, i) => postSlugs.indexOf(slug) !== i);
   if (duplicate) throw new Error(`Duplicate post slug "${duplicate}"`);
+  // Slugs go into URLs and next.config.ts's redirect pattern as they are.
+  const badSlug = postSlugs.find((slug) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug));
+  if (badSlug) throw new Error(`Post slug "${badSlug}" must be kebab-case`);
   const reels = getFeed();
   const reelSlugs = reels.map((entry) => entry.slug);
   const duplicateReel = reelSlugs.find((slug, i) => reelSlugs.indexOf(slug) !== i);
