@@ -53,12 +53,11 @@ export const experiences: Experience[] = [
       "Implemented automated property sync via third-party APIs, reducing manual overhead",
     ],
     stack: ["MongoDB", "Next.js", "JavaScript", "TypeScript"],
-    // No company of its own: the site's colours. The two clients, solar
-    // energy and real estate, are the icon: a house with a solar panel.
+    // No company of its own: my own mark and the site's colours.
     theme: { background: "#0C1014", foreground: "#ffffff" },
     cover: {
       layout: "logo",
-      logo: { src: media("freelancing", "logo.svg"), alt: "A house with a solar panel" },
+      logo: { src: media("freelancing", "logo.svg"), alt: "Arthur Faria" },
       title: "Freelancing",
       tagline: "Fullstack Software Engineer · Jul 2024 – Mar 2025",
     },
