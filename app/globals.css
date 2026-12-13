@@ -31,6 +31,8 @@
   --success: #58c322;
   --focus: light-dark(#a8a8a8, #555555);
   --backdrop: rgb(0 0 0 / 0.65);
+  /* Menus and panels float on a soft shadow in light, on their own color in dark. */
+  --shadow: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.4));
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -59,6 +61,7 @@
   --color-success: var(--success);
   --color-focus: var(--focus);
   --color-backdrop: var(--backdrop);
+  --color-shadow: var(--shadow);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-roboto), sans-serif;
 }
 

@@ -82,3 +82,38 @@ export function MoreIcon(props: IconProps) {
     </Svg>
   );
 }
+
+// Instagram's "Switch appearance" mark: a sun with half its disc filled.
+export function AppearanceIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 7.5a4.5 4.5 0 0 1 0 9V7.5Z" fill="currentColor" />
+      <path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
+    </Svg>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z" />
+    </Svg>
+  );
+}
+
+export function ChevronLeftIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m15 4.5-7.5 7.5 7.5 7.5" />
+    </Svg>
+  );
+}
+
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M7 17 17 7M8.5 7H17v8.5" />
+    </Svg>
+  );
+}

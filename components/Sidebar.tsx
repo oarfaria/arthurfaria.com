@@ -8,9 +8,15 @@ import { profile } from "@/content/profile";
 import { useMessages } from "./messages/MessagesContext";
 import { useSearch } from "./search/SearchContext";
 import { useUpdates } from "./updates/UpdatesContext";
+import { useTheme } from "./theme/ThemeContext";
+import type { ThemePref } from "@/lib/theme";
 import {
+  AppearanceIcon,
+  ArrowUpRightIcon,
+  ChevronLeftIcon,
   HomeIcon,
   MessagesIcon,
+  MoonIcon,
   MoreIcon,
   ReelsIcon,
   SavedIcon,
@@ -73,7 +79,7 @@ function ProfileAvatar({ active, className = "h-6 w-6" }: { active?: boolean; cl
       alt=""
       width={48}
       height={48}
-      className={`${className} rounded-full object-cover ${active ? "ring-2 ring-white" : ""}`}
+      className={`${className} rounded-full object-cover ${active ? "ring-2 ring-foreground" : ""}`}
     />
   );
 }
@@ -115,7 +121,7 @@ function NavEntry({
         className={`${className} relative`}
       >
         {children}
-        {unread && <span aria-hidden="true" className="absolute left-[30px] top-2.5 h-2 w-2 rounded-full bg-[#ff3040]" />}
+        {unread && <span aria-hidden="true" className="absolute left-[30px] top-2.5 h-2 w-2 rounded-full bg-badge" />}
       </button>
     );
   }
@@ -174,19 +180,50 @@ function NavEntry({
   );
 }
 
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: "auto", label: "Automatic" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+const MENU_ROW = "flex w-full items-center gap-3 rounded-lg px-4 py-3.5 text-left text-sm text-foreground hover:bg-highlight";
+
+// The More menu, like Instagram's: links out, plus "Switch appearance", which
+// swaps the panel for the theme picker (native radios, so arrow keys work).
+// Esc steps back from the picker, then closes.
 function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"main" | "appearance">("main");
+  const { pref, setPref } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const appearanceRef = useRef<HTMLButtonElement>(null);
+  const pickerRef = useRef<HTMLFieldSetElement>(null);
+
+  function close() {
+    setOpen(false);
+    setView("main");
+  }
+
+  // Moves focus into whichever view just opened.
+  useEffect(() => {
+    if (!open) return;
+    if (view === "appearance") pickerRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+  }, [open, view]);
 
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      if (!ref.current?.contains(e.target as Node)) close();
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setOpen(false);
+      if (e.key !== "Escape") return;
+      if (view === "appearance") {
+        setView("main");
+        // After the main view renders back.
+        requestAnimationFrame(() => appearanceRef.current?.focus());
+      } else {
+        close();
         buttonRef.current?.focus();
       }
     }
@@ -196,7 +233,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, view]);
 
   return (
     <div
@@ -205,7 +242,10 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
       // reels' comment sheet (each reel is its own stacking context).
       className={compact ? undefined : "relative w-full"}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+        // `relatedTarget` is null when focus leaves for the page itself (a
+        // click on a non-focusable row of the panel); the pointerdown
+        // handler covers real outside clicks.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close();
       }}
     >
       <button
@@ -213,29 +253,85 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
         type="button"
         aria-label="More"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
         className={compact
-          ? "flex h-11 w-11 items-center justify-center text-white"
-          : "flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white hover:bg-[#282a2c]"}
+          ? "flex h-11 w-11 items-center justify-center text-foreground"
+          : "flex w-full items-center gap-4 rounded-lg px-3 py-3 text-foreground hover:bg-hover"}
       >
         <MoreIcon active={open} className={compact ? "h-[26px] w-[26px]" : undefined} />
         {expanded && <span className={open ? "font-bold" : ""}>More</span>}
       </button>
       {open && (
         <div
-          className={`w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#262626] py-2 shadow-2xl ${compact ? "fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50" : "absolute bottom-full left-0 mb-2"}`}
+          className={`w-64 overflow-hidden rounded-2xl bg-elevated p-2 shadow-[0_4px_12px_var(--shadow)] ${compact ? "fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50" : "absolute bottom-full left-0 mb-2"}`}
         >
-          {MORE_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-4 py-3 text-sm text-white hover:bg-white/10"
-            >
-              {link.label}
-            </a>
-          ))}
+          {view === "main" ? (
+            <>
+              <button
+                ref={appearanceRef}
+                type="button"
+                onClick={() => setView("appearance")}
+                className={MENU_ROW}
+              >
+                <AppearanceIcon className="h-5 w-5" />
+                Switch appearance
+              </button>
+              <div aria-hidden="true" className="-mx-2 my-2 h-1.5 bg-surface" />
+              {MORE_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={MENU_ROW}
+                >
+                  <span className="flex-1">{link.label}</span>
+                  <ArrowUpRightIcon className="h-4 w-4 text-muted" />
+                </a>
+              ))}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-2 border-b border-separator px-2 pb-2">
+                <button
+                  type="button"
+                  aria-label="Back"
+                  onClick={() => {
+                    setView("main");
+                    requestAnimationFrame(() => appearanceRef.current?.focus());
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-foreground hover:bg-hover"
+                >
+                  <ChevronLeftIcon className="h-5 w-5" />
+                </button>
+                <span className="flex-1 text-sm font-bold text-foreground">Switch appearance</span>
+                <MoonIcon className="mr-2 h-5 w-5 text-foreground" />
+              </div>
+              <fieldset ref={pickerRef} className="pt-2">
+                <legend className="sr-only">Theme</legend>
+                {THEME_OPTIONS.map((option) => (
+                  <label key={option.value} className={`${MENU_ROW} cursor-pointer has-[:focus-visible]:bg-highlight`}>
+                    <span className="flex-1">{option.label}</span>
+                    <input
+                      type="radio"
+                      name={compact ? "theme-compact" : "theme"}
+                      value={option.value}
+                      checked={pref === option.value}
+                      onChange={() => setPref(option.value)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-subtle peer-checked:border-[6px] peer-checked:border-foreground"
+                    />
+                  </label>
+                ))}
+                {pref === "auto" && (
+                  <p className="px-4 pb-2 pt-1 text-xs text-muted">Matches your device&apos;s setting.</p>
+                )}
+              </fieldset>
+            </>
+          )}
         </div>
       )}
     </div>
@@ -249,7 +345,7 @@ export function Sidebar() {
   return (
     <aside
       aria-label="Main navigation"
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col justify-between bg-[#0C1014] px-3 py-6 md:flex ${expanded ? "w-56 border-r border-white/10" : "w-[76px]"} transition-[width] duration-300`}
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col justify-between bg-background px-3 py-6 md:flex ${expanded ? "w-56 border-r border-separator" : "w-[76px]"} transition-[width] duration-300`}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
@@ -257,7 +353,7 @@ export function Sidebar() {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setExpanded(false);
       }}
     >
-      <Link href="/" className="flex h-10 items-center px-3 text-lg font-black tracking-tight text-white">
+      <Link href="/" className="flex h-10 items-center px-3 text-lg font-black tracking-tight text-foreground">
         {expanded ? profile.username : "af"}
       </Link>
 
@@ -270,7 +366,7 @@ export function Sidebar() {
               key={item.key}
               item={item}
               active={active}
-              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-white transition ${item.href || item.action ? "hover:bg-[#282a2c]" : ""}`}
+              className={`flex w-full items-center gap-4 rounded-lg px-3 py-3 text-foreground transition ${item.href || item.action ? "hover:bg-hover" : ""}`}
             >
               <span className="shrink-0">
                 <Icon active={active} />
@@ -278,7 +374,7 @@ export function Sidebar() {
               {expanded && (
                 <span className={`whitespace-nowrap ${active ? "font-bold" : ""}`}>
                   {item.label}
-                  {!item.href && !item.action && <span className="ml-2 text-xs text-white/50">soon</span>}
+                  {!item.href && !item.action && <span className="ml-2 text-xs text-muted">soon</span>}
                 </span>
               )}
             </NavEntry>
@@ -305,7 +401,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main navigation"
-      className="flex h-16 shrink-0 items-center justify-around border-t border-white/10 bg-[#0C1014] pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="flex h-16 shrink-0 items-center justify-around border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {items.map((item) => {
         const active = isActive(item.key);
@@ -315,7 +411,7 @@ export function MobileNav() {
             key={item.key}
             item={item}
             active={active}
-            className="flex h-11 w-11 items-center justify-center text-white"
+            className="flex h-11 w-11 items-center justify-center text-foreground"
           >
             <Icon active={active} className="h-[26px] w-[26px]" />
           </NavEntry>
