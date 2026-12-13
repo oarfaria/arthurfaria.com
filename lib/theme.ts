@@ -10,5 +10,7 @@ export const THEME_STORAGE_KEY = "theme";
 export const BAR_COLOR = { light: "#ffffff", dark: "#0c1014" } as const;
 
 // Runs inline in <head>, before the first paint, so a forced theme never
-// flashes the system one. Mirrors readPref/applyPref in ThemeContext.
+// flashes the system one. Mirrors readPref/applyPref in ThemeContext. It
+// leaves the browser-bar metas alone: React adopts them on hydration only if
+// they still match the server's, and ThemeProvider points them right after.
 export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})()`;

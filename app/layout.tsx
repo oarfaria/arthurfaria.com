@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -32,21 +32,18 @@ export const metadata: Metadata = {
   twitter: TWITTER,
 };
 
-// The browser bar follows the theme. A theme picked in the More menu points
-// both entries at its own color (components/theme/ThemeContext.tsx).
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: BAR_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: BAR_COLOR.dark },
-  ],
-};
-
 // `modal` is the post modal over the current page (see app/@modal).
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     // `data-theme` is set by the inline script before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* The browser bar follows the theme. Rendered here rather than with
+            `viewport.themeColor`: Next remounts those on every navigation,
+            which would undo a theme picked in the More menu
+            (components/theme/ThemeContext.tsx re-points them). */}
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={BAR_COLOR.light} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BAR_COLOR.dark} />
         <ThemeScript />
       </head>
       <body className={`${roboto.variable} antialiased`}>
