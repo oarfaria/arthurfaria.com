@@ -115,15 +115,15 @@ function Aurora({ colors }: { colors: string[] | null }) {
 // picture shows it on top, like a link card on X, linking to the original.
 function QuoteCard({ repost }: { repost: Repost }) {
   return (
-    <figure className="w-full overflow-hidden rounded-2xl bg-white text-black shadow-xl">
+    <figure className="flex max-h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-black shadow-xl">
       {repost.posterUrl && (
-        <a href={repost.sourceUrl} {...external} aria-label={`${repost.cta}: ${repost.title}`} className="block">
+        <a href={repost.sourceUrl} {...external} aria-label={`${repost.cta}: ${repost.title}`} className="block min-h-0 shrink overflow-hidden">
           {/* Remote thumbnail only — third-party media is never downloaded. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={repost.posterUrl} alt="" className="aspect-[1200/630] w-full object-cover" />
         </a>
       )}
-      <div className="p-4 md:p-5">
+      <div className="shrink-0 p-4 md:p-5">
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={repost.authorName} className="h-8 w-8 bg-black/10 text-xs" />
         <div className="flex min-w-0 flex-col">
@@ -174,9 +174,9 @@ export function ReelRepost({ repost }: { repost: Repost }) {
           </a>
         )
       ) : (
-        // Above the mobile caption, centred, with the action column's width
-        // kept clear on both sides.
-        <div className="absolute inset-x-0 bottom-60 top-14 flex items-center px-16 md:px-5 xl:bottom-6">
+        // Centred, ending above the action column on phones (22rem from the
+        // bottom); on short screens the card's picture gives up height.
+        <div className="absolute inset-x-0 bottom-[22rem] top-14 flex items-center px-10 md:bottom-60 md:px-5 xl:bottom-6">
           <QuoteCard repost={repost} />
         </div>
       )}
