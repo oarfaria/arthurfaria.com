@@ -39,7 +39,7 @@ interface NavItem {
 // Search, Messages and Updates open panels. The profile is the site's home, so Home and
 // Profile share `/`; Messages opens the DM panel.
 const NAV_ITEMS: NavItem[] = [
-  { key: "home", label: "Home", Icon: HomeIcon, href: "/" },
+  { key: "home", label: "Home", Icon: HomeIcon, href: "/mural" },
   { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
   { key: "search", label: "Search", Icon: SearchIcon, href: null, action: "search" },
   { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
@@ -62,7 +62,8 @@ const MORE_LINKS = [
 function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean, updatesOpen: boolean): NavKey[] {
   const keys: NavKey[] = [];
   // `/p/*` is a post, usually a modal over the profile.
-  if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
+  if (pathname === "/mural") keys.push("home");
+  else if (pathname === "/" || pathname.startsWith("/p/")) keys.push("profile");
   else if (pathname === "/reels" || pathname.startsWith("/r/")) keys.push("reels");
   else if (pathname === "/saved" || pathname.startsWith("/saved/")) keys.push("saved");
   // The DM panel opens over the page, which stays current.
