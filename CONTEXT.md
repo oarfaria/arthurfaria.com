@@ -10,5 +10,5 @@ _Avoid_: Section, slide, page
 
 **Project Post**:
 Each project is a post on the profile grid, not a Reel. Opening it from the grid shows a modal (media carousel on the left, caption, comments and actions on the right, like Instagram web); its own URL `/p/[slug]` renders the same post as a page. The carousel starts with a cover card (name, description, language) followed by screenshots, or the repo's GitHub preview card when there are none.
-Jobs are Project Posts too, pinned to the top of the grid: the tile is the company's logo, and the slides are animated scenes in the company's colours, opening on a 3D cover.
+Every Project Post opens on a 3D cover, and its slides animate in. Jobs are Project Posts too, pinned to the top of the grid: the tile is the company's logo, and the slides are animated scenes in the company's colours, opening on a 3D cover.
 _Avoid_: Projects Pagination, projects reel, project cards

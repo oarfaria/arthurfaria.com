@@ -52,7 +52,7 @@ Bio, stats, links, highlights and a tabbed grid: posts, reels, reposts, saved an
 
 ### Jobs and projects as posts
 
-Jobs and projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page. Jobs are pinned to the top of the grid: the tile is the company's logo, and the post is a set of animated slides in the company's colours, opening on a 3D cover drawn with three.js (`components/post/scenes`).
+Jobs and projects open as an Instagram post: a carousel on the left, caption and comments on the right. From the grid they open as a modal over the profile; shared as a link (`/p/<slug>`) they're a full page. Every post opens on a 3D cover drawn with three.js, and its slides animate in as they come into view (`components/post/scenes`). Jobs are pinned to the top of the grid: the tile is the company's logo, and the slides are animated scenes in the company's colours.
 
 <p align="center">
   <img src="docs/assets/post.png" alt="Project post modal" width="100%">
