@@ -85,6 +85,14 @@ body {
   100% { opacity: 0; }
 }
 
+/* Back to the page's theme inside a `scheme-dark` area, e.g. the comments
+   sheet over a reel on phones. */
+@utility scheme-page {
+  color-scheme: light dark;
+  :root[data-theme="light"] & { color-scheme: light; }
+  :root[data-theme="dark"] & { color-scheme: dark; }
+}
+
 /* Scroll containers that should scroll without a visible scrollbar (reels
    feed, post carousel). */
 @utility scrollbar-hide {

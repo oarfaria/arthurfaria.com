@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+import { CommentIcon } from "./ActionIcons";
 import type { CommentRow, CommentThread } from "@/lib/comments";
 import { CommentList, displayName, SortSelect } from "./comments/CommentList";
 import { CommentComposer, type CommentComposerHandle, type ReplyTarget } from "./comments/CommentComposer";
@@ -127,7 +127,7 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
       {/* panel */}
       <div
         ref={panelRef}
-        className={`relative flex flex-col bg-elevated rounded-t-3xl max-h-[75%] md:h-full md:w-90 md:max-h-none md:rounded-2xl md:border md:border-separator transition-transform duration-200 ${!open ? "md:hidden" : ""}`}
+        className={`relative flex flex-col scheme-page bg-elevated rounded-t-3xl max-h-[75%] md:h-full md:w-90 md:max-h-none md:rounded-2xl md:border md:border-separator transition-transform duration-200 ${!open ? "md:hidden" : ""}`}
       >
         {/* drag handle — mobile sheet only */}
         <div
@@ -196,12 +196,12 @@ export function CommentButton({ reelId, count, onClick }: CommentButtonProps) {
     <button
       onClick={onClick}
       data-comment-toggle={reelId}
-      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 hover:scale-105"
+      className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 text-foreground hover:scale-105"
       aria-label="Comments"
     >
-      <Image src="/Comment.svg" alt="Comments" width={28} height={28} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none" />
+      <CommentIcon className="h-7 w-7 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none" />
       {count !== null && (
-        <span className="text-white md:text-foreground text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
+        <span className="text-foreground text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
       )}
     </button>
   );
