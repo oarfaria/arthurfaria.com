@@ -12,11 +12,12 @@ export interface Experience {
   period: string;
   highlights: string[];
   stack: string[];
-  // A post like a project's (`/p/[slug]`), pinned to the top of the grid, in
-  // the company's own colours. The cover is the company's logo.
+  // A post like a project's (`/p/[slug]`), pinned to the top of the grid:
+  // animated slides in the company's own colours. `cover` is the grid tile.
   website?: string;
   theme: Project["theme"];
   cover: ProjectCover;
+  coverScene: SceneId;
   slides: ProjectSlide[];
 }
 
@@ -30,13 +31,30 @@ export interface Project {
   // Where the post links out: the repo (projects) or the company's site.
   github?: string;
   linkLabel?: string;
-  // The post's colours: the cover, and the slides drawn in HTML. accent is a
-  // CSS colour or gradient, for the big numbers of stat slides.
-  theme: { background: string; foreground: string; accent?: string };
+  // The post's colours: the cover, and the slides drawn in HTML.
+  theme: { background: string; foreground: string };
   cover: ProjectCover;
+  // An animated scene in the carousel's first place; the grid keeps `cover`.
+  coverScene?: SceneId;
   // After the cover, in order. Media lives in public/projects/<slug>/.
   slides: ProjectSlide[];
 }
+
+// The animated slides that exist (components/post/scenes/Scene.tsx).
+export type SceneId =
+  | "fit-cover"
+  | "fit-promoted"
+  | "fit-referrals"
+  | "fit-memory"
+  | "fit-idor"
+  | "fit-invoices"
+  | "fit-also"
+  | "pingback-cover"
+  | "pingback-analytics"
+  | "pingback-leads"
+  | "freelance-cover"
+  | "freelance-landing"
+  | "freelance-real-estate";
 
 export interface ProjectImage {
   src: string;
@@ -62,8 +80,8 @@ export type ProjectSlide =
   // With a poster, src is a video (muted, looping, played while on screen).
   | { kind: "screen"; src: string; alt: string; title: string; caption: string; poster?: string }
   | { kind: "terminal"; title: string; lines: string[] }
-  // One number that tells the story, with what it measures.
-  | { kind: "stat"; value: string; label: string; detail: string }
+  // An animated slide, drawn in code (components/post/scenes).
+  | { kind: "scene"; scene: SceneId }
   | { kind: "flow"; title: string; steps: string[] }
   | { kind: "list"; title: string; items: string[] }
   | { kind: "link"; label: string; href: string };

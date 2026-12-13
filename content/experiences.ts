@@ -1,6 +1,7 @@
 import type { Experience } from "./types";
 
-// Logos live next to the projects' media, in public/projects/<slug>/.
+// Logos live next to the projects' media, in public/projects/<slug>/. The
+// slides are animated scenes, in components/post/scenes.
 const media = (slug: string, file: string) => `/projects/${slug}/${file}`;
 
 export const experiences: Experience[] = [
@@ -23,32 +24,20 @@ export const experiences: Experience[] = [
     stack: ["Ruby on Rails", "Hotwire", "Erb", "Sidekiq"],
     website: "https://fitenergia.com.br",
     // FIT's site: white, navy type, and the yellow-to-navy gradient of its leaf.
-    theme: { background: "#ffffff", foreground: "#03487C", accent: "linear-gradient(160deg, #FFDE0C, #62B67A 50%, #09467F)" },
+    theme: { background: "#ffffff", foreground: "#03487C" },
     cover: {
       layout: "logo",
       logo: { src: media("fit-energia", "logo.svg"), alt: "FIT Economia de Energia, a Santander company" },
       tagline: "Product Engineer · Mar 2025 – Aug 2026",
     },
+    coverScene: "fit-cover",
     slides: [
-      { kind: "stat", value: "2x", label: "Promoted twice in one year", detail: "Product Engineer at FIT, the energy-savings company of the Santander Group." },
-      { kind: "stat", value: "+30%", label: "New users, from referrals", detail: "A reward-referral system, built on the backend." },
-      { kind: "stat", value: "−70%", label: "RAM in background jobs", detail: "Rate limiting and concurrency in the Sidekiq jobs." },
-      { kind: "stat", value: "IDOR", label: "A critical hole, closed", detail: "Users could change other users' financial data. I patched it." },
-      {
-        kind: "flow",
-        title: "Reading invoices",
-        steps: ["Map where each field sits on the invoice, on screen (Hotwire and Stimulus)", "OCR reads those fields", "Structured billing data, nobody typing it"],
-      },
-      {
-        kind: "list",
-        title: "Also",
-        items: [
-          "Legacy code refactored into plain Ruby objects, easier to test",
-          "Talks on object-oriented design, Sidekiq Enterprise and Clean Code",
-          "Ruby on Rails, Hotwire, ERB and Sidekiq",
-        ],
-      },
-      { kind: "link", label: "fitenergia.com.br", href: "https://fitenergia.com.br" },
+      { kind: "scene", scene: "fit-promoted" },
+      { kind: "scene", scene: "fit-referrals" },
+      { kind: "scene", scene: "fit-memory" },
+      { kind: "scene", scene: "fit-idor" },
+      { kind: "scene", scene: "fit-invoices" },
+      { kind: "scene", scene: "fit-also" },
     ],
   },
   {
@@ -64,22 +53,19 @@ export const experiences: Experience[] = [
       "Implemented automated property sync via third-party APIs, reducing manual overhead",
     ],
     stack: ["MongoDB", "Next.js", "JavaScript", "TypeScript"],
-    // No company of its own: my own mark and the ring of my avatar.
-    theme: { background: "#0C1014", foreground: "#ffffff", accent: "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)" },
+    // No company of its own: the site's colours. The two clients, solar
+    // energy and real estate, are the icon: a house with a solar panel.
+    theme: { background: "#0C1014", foreground: "#ffffff" },
     cover: {
       layout: "logo",
-      logo: { src: media("freelancing", "logo.svg"), alt: "Arthur Faria" },
+      logo: { src: media("freelancing", "logo.svg"), alt: "A house with a solar panel" },
       title: "Freelancing",
       tagline: "Fullstack Software Engineer · Jul 2024 – Mar 2025",
     },
+    coverScene: "freelance-cover",
     slides: [
-      { kind: "stat", value: "+60%", label: "Click-through on a landing page", detail: "For a solar energy company." },
-      {
-        kind: "flow",
-        title: "A real estate platform",
-        steps: ["Every property in one catalog, built with Next.js", "Third-party APIs sync the listings on their own", "Prices update automatically"],
-      },
-      { kind: "list", title: "Stack", items: ["Next.js", "TypeScript and JavaScript", "MongoDB"] },
+      { kind: "scene", scene: "freelance-landing" },
+      { kind: "scene", scene: "freelance-real-estate" },
     ],
   },
   {
@@ -101,18 +87,10 @@ export const experiences: Experience[] = [
       logo: { src: media("pingback", "logo.svg"), alt: "Pingback" },
       tagline: "Software Engineer · Oct 2023 – Jul 2024",
     },
+    coverScene: "pingback-cover",
     slides: [
-      {
-        kind: "flow",
-        title: "Analytics for newsletters",
-        steps: ["Raw newsletter metrics", "An analytics engine, in Node.js on AWS", "Insights creators can act on, without building reports by hand"],
-      },
-      {
-        kind: "flow",
-        title: "Growing the list",
-        steps: ["A lead-generation page", "Content unlocked by subscribing", "More newsletter subscribers"],
-      },
-      { kind: "list", title: "Stack", items: ["Node.js", "AWS"] },
+      { kind: "scene", scene: "pingback-analytics" },
+      { kind: "scene", scene: "pingback-leads" },
     ],
   },
 ];

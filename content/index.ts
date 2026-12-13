@@ -176,6 +176,7 @@ function experiencePost(e: Experience): Project {
     linkLabel: "Website",
     theme: e.theme,
     cover: e.cover,
+    coverScene: e.coverScene,
     slides: e.slides,
   };
 }
@@ -193,7 +194,7 @@ export function getProjectPost(slug: string): ProjectPost | undefined {
   const project = posts[index];
   return {
     project,
-    slides: [{ kind: "cover" }, ...project.slides],
+    slides: [project.coverScene ? { kind: "scene", scene: project.coverScene } : { kind: "cover" }, ...project.slides],
     prevSlug: posts[index - 1]?.slug ?? null,
     nextSlug: posts[index + 1]?.slug ?? null,
   };
