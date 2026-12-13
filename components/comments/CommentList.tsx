@@ -26,7 +26,7 @@ export function Initial({ name, author = false, className = "h-8 w-8 text-[13px]
     <span
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center rounded-full font-bold uppercase ${
-        author ? "bg-white text-black" : "bg-white/15 text-white"
+        author ? "bg-foreground text-background" : "bg-highlight text-foreground"
       } ${className}`}
     >
       {name === "Anonymous" ? "?" : Array.from(name)[0]}
@@ -42,12 +42,12 @@ export function PinnedAuthorNote({ label, children }: { label?: string; children
       <Initial name={profile.username} author />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
-          <span className="font-semibold text-white">{profile.username}</span>
-          <span className="rounded bg-white px-1.5 py-px text-[9px] font-bold tracking-wide text-black">AUTHOR</span>
-          <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">· Pinned</span>
+          <span className="font-semibold text-foreground">{profile.username}</span>
+          <span className="rounded bg-foreground px-1.5 py-px text-[9px] font-bold tracking-wide text-background">AUTHOR</span>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-muted">· Pinned</span>
         </p>
-        {label && <p className="text-[11px] font-bold uppercase tracking-widest text-white/50">{label}</p>}
-        <div className="whitespace-pre-line break-words text-[13px] leading-snug text-white/90">{children}</div>
+        {label && <p className="text-[11px] font-bold uppercase tracking-widest text-muted">{label}</p>}
+        <div className="whitespace-pre-line break-words text-[13px] leading-snug text-foreground">{children}</div>
       </div>
     </div>
   );
@@ -55,7 +55,7 @@ export function PinnedAuthorNote({ label, children }: { label?: string; children
 
 function Heart({ filled }: { filled: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 ${filled ? "fill-[#ff3040] text-[#ff3040]" : "fill-none text-white/60"}`} stroke="currentColor" strokeWidth={2} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`h-3.5 w-3.5 ${filled ? "fill-badge text-badge" : "fill-none text-muted"}`} stroke="currentColor" strokeWidth={2} aria-hidden="true">
       <path d="M12 20.5s-7.5-4.6-9.3-9.1C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.9-1.8 4.5-9.3 9.1-9.3 9.1Z" />
     </svg>
   );
@@ -79,19 +79,19 @@ function Comment({
       <Initial name={name} author={row.is_author} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
-          <span className="font-semibold text-white">{name}</span>
+          <span className="font-semibold text-foreground">{name}</span>
           {row.is_author && (
-            <span className="rounded bg-white px-1.5 py-px text-[9px] font-bold tracking-wide text-black">AUTHOR</span>
+            <span className="rounded bg-foreground px-1.5 py-px text-[9px] font-bold tracking-wide text-background">AUTHOR</span>
           )}
-          {row.pinned && <span className="text-[10px] font-bold uppercase tracking-wide text-white/50">· Pinned</span>}
-          <time dateTime={row.created_at} className="text-xs text-white/40">
+          {row.pinned && <span className="text-[10px] font-bold uppercase tracking-wide text-muted">· Pinned</span>}
+          <time dateTime={row.created_at} className="text-xs text-muted">
             {timeAgo(row.created_at)}
           </time>
         </p>
-        <p className="whitespace-pre-line break-words text-[13px] leading-snug text-white/90">{row.content}</p>
-        <div className="mt-0.5 flex gap-4 text-xs font-semibold text-white/45">
+        <p className="whitespace-pre-line break-words text-[13px] leading-snug text-foreground">{row.content}</p>
+        <div className="mt-0.5 flex gap-4 text-xs font-semibold text-muted">
           {row.like_count > 0 && <span>{likes}</span>}
-          <button type="button" onClick={onReply} className="hover:text-white/80">
+          <button type="button" onClick={onReply} className="hover:text-foreground">
             Reply
           </button>
         </div>
@@ -104,7 +104,7 @@ function Comment({
         className="-mr-2 flex h-11 w-9 shrink-0 flex-col items-center justify-start gap-0.5 pt-1"
       >
         <Heart filled={liked} />
-        {row.like_count > 0 && <span className="text-[10px] text-white/45">{row.like_count}</span>}
+        {row.like_count > 0 && <span className="text-[10px] text-muted">{row.like_count}</span>}
       </button>
     </div>
   );
@@ -145,9 +145,9 @@ function Thread({
               type="button"
               onClick={() => setExpanded((e) => !e)}
               aria-expanded={expanded}
-              className="flex items-center gap-3 self-start text-xs font-semibold text-white/45 hover:text-white/70"
+              className="flex items-center gap-3 self-start text-xs font-semibold text-muted hover:text-foreground"
             >
-              <span aria-hidden="true" className="h-px w-6 bg-white/30" />
+              <span aria-hidden="true" className="h-px w-6 bg-subtle" />
               {expanded ? "Hide replies" : `View ${count - visible.length} ${count - visible.length === 1 ? "reply" : "replies"}`}
             </button>
           ) : null}
@@ -172,9 +172,9 @@ export function CommentList({
   onReply: (thread: CommentThread, to: CommentRow) => void;
 }) {
   // Comments posted after a failed load still show.
-  if (status === "error" && threads.length === 0) return <p className="mt-4 text-center text-xs text-white/40">Couldn&apos;t load comments.</p>;
-  if (status === "loading" && threads.length === 0) return <p className="mt-4 text-center text-xs text-white/30">Loading comments…</p>;
-  if (threads.length === 0) return <p className="mt-4 text-center text-xs text-white/30">No comments yet. Be the first!</p>;
+  if (status === "error" && threads.length === 0) return <p className="mt-4 text-center text-xs text-muted">Couldn&apos;t load comments.</p>;
+  if (status === "loading" && threads.length === 0) return <p className="mt-4 text-center text-xs text-muted">Loading comments…</p>;
+  if (threads.length === 0) return <p className="mt-4 text-center text-xs text-muted">No comments yet. Be the first!</p>;
   return (
     <ul className="flex flex-col gap-5">
       {threads.map((thread) => (
@@ -241,7 +241,7 @@ export function SortSelect({ sort, onChange }: { sort: CommentSort; onChange: (s
         aria-expanded={open}
         aria-label={`Sort comments: ${current.label}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 py-1 text-xs font-semibold text-white/60 hover:text-white"
+        className="flex items-center gap-1 py-1 text-xs font-semibold text-muted hover:text-foreground"
       >
         {current.label}
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={open ? "rotate-180" : undefined}>
@@ -253,7 +253,7 @@ export function SortSelect({ sort, onChange }: { sort: CommentSort; onChange: (s
           role="menu"
           aria-label="Sort comments"
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl border border-white/10 bg-[#262626] py-1 shadow-2xl"
+          className="absolute right-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-xl bg-elevated py-1 shadow-[0_4px_12px_var(--shadow)]"
         >
           {SORT_OPTIONS.map((option) => (
             <button
@@ -262,7 +262,7 @@ export function SortSelect({ sort, onChange }: { sort: CommentSort; onChange: (s
               role="menuitemradio"
               aria-checked={option.value === sort}
               onClick={() => choose(option.value)}
-              className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-white outline-none hover:bg-white/10 focus-visible:bg-white/10"
+              className="flex w-full items-center justify-between px-4 py-3 text-left text-sm text-foreground outline-none hover:bg-highlight focus-visible:bg-highlight"
             >
               {option.label}
               {option.value === sort && (

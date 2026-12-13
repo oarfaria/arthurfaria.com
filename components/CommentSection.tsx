@@ -127,7 +127,7 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
       {/* panel */}
       <div
         ref={panelRef}
-        className={`relative flex flex-col bg-[#18181b] rounded-t-3xl max-h-[75%] md:h-full md:w-90 md:max-h-none md:rounded-2xl md:border md:border-[#222427] transition-transform duration-200 ${!open ? "md:hidden" : ""}`}
+        className={`relative flex flex-col bg-elevated rounded-t-3xl max-h-[75%] md:h-full md:w-90 md:max-h-none md:rounded-2xl md:border md:border-separator transition-transform duration-200 ${!open ? "md:hidden" : ""}`}
       >
         {/* drag handle — mobile sheet only */}
         <div
@@ -137,21 +137,21 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
           onPointerCancel={handleDragEnd}
           className="flex justify-center pt-3 pb-1 md:hidden touch-none cursor-grab active:cursor-grabbing"
         >
-          <div className="w-9 h-1 rounded-full bg-white/20" />
+          <div className="w-9 h-1 rounded-full bg-stroke" />
         </div>
 
-        <div className="relative flex items-center justify-center gap-2 border-b border-white/10 px-4 py-3.5 md:justify-start">
+        <div className="relative flex items-center justify-center gap-2 border-b border-separator px-4 py-3.5 md:justify-start">
           <button
             onClick={onClose}
             aria-label="Close comments"
-            className="absolute left-3 flex h-9 w-9 items-center justify-center text-white/70 hover:text-white md:static md:-ml-2"
+            className="absolute left-3 flex h-9 w-9 items-center justify-center text-muted hover:text-foreground md:static md:-ml-2"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
-          <span className="text-base font-bold text-white">Comments</span>
-          {total > 0 && <span className="text-sm text-white/45">{total}</span>}
+          <span className="text-base font-bold text-foreground">Comments</span>
+          {total > 0 && <span className="text-sm text-muted">{total}</span>}
           <span className="absolute right-4 md:static md:ml-auto">
             <SortSelect sort={sort} onChange={setSort} />
           </span>
@@ -163,7 +163,7 @@ export function CommentSection({ reelId, open, onClose, onPosted, description, s
           className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4"
         >
           {description && (
-            <div ref={descriptionRef} className="border-b border-white/10 pb-5">
+            <div ref={descriptionRef} className="border-b border-separator pb-5">
               {description}
             </div>
           )}
@@ -201,7 +201,7 @@ export function CommentButton({ reelId, count, onClick }: CommentButtonProps) {
     >
       <Image src="/Comment.svg" alt="Comments" width={28} height={28} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none" />
       {count !== null && (
-        <span className="text-white text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
+        <span className="text-white md:text-foreground text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
       )}
     </button>
   );
