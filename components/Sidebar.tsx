@@ -44,7 +44,8 @@ const NAV_ITEMS: NavItem[] = [
   { key: "profile", label: "Profile", href: "/" },
 ];
 
-const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", /* "updates", */ "messages", "profile"];
+// Instagram's order on phones: Home, Messages, Reels, Search, Profile.
+const MOBILE_KEYS: NavKey[] = ["home", "messages", "reels", "search", /* "updates", */ "profile"];
 
 const MORE_LINKS = [
   { label: "X", href: profile.xUrl },
