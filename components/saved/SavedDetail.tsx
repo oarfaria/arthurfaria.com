@@ -23,7 +23,7 @@ function formatDate(date: string): string {
   );
 }
 
-const ROUND = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20";
+const ROUND = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-button text-button-text transition hover:bg-button-hover";
 const DISABLED = "pointer-events-none opacity-30";
 
 function Arrow({ dir }: { dir: "up" | "down" }) {
@@ -37,7 +37,7 @@ function Arrow({ dir }: { dir: "up" | "down" }) {
 function Scrubber({ detail }: { detail: Detail }) {
   return (
     <nav aria-label="Saved items" className="relative hidden w-3 shrink-0 md:block">
-      <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rounded-full bg-white/15" />
+      <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 rounded-full bg-highlight" />
       <ol className="relative flex h-full flex-col justify-between py-1">
         {detail.items.map((item, i) => {
           const current = i === detail.index;
@@ -52,7 +52,7 @@ function Scrubber({ detail }: { detail: Detail }) {
                 title={item.title}
                 className="flex h-3 w-3 items-center justify-center"
               >
-                <span className={`rounded-full transition ${current ? "h-3 w-3 bg-white" : "h-1.5 w-1.5 bg-white/40 hover:bg-white/80"}`} />
+                <span className={`rounded-full transition ${current ? "h-3 w-3 bg-foreground" : "h-1.5 w-1.5 bg-subtle hover:bg-muted"}`} />
               </Link>
             </li>
           );
@@ -158,18 +158,18 @@ export function SavedDetail({ detail }: { detail: Detail }) {
         <Scrubber detail={detail} />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex items-center gap-3">
-            <Link href="/saved" className="flex h-9 items-center rounded-full bg-white/10 px-3.5 text-[13px] font-semibold text-white hover:bg-white/20">
+            <Link href="/saved" className="flex h-9 items-center rounded-full bg-button px-3.5 text-[13px] font-semibold text-button-text hover:bg-button-hover">
               ← Board
             </Link>
-            <span className="truncate text-[13px] text-white/50">Saved{repost.category ? ` · ${repost.category}` : ""}</span>
+            <span className="truncate text-[13px] text-muted">Saved{repost.category ? ` · ${repost.category}` : ""}</span>
           </div>
           <Media detail={detail} />
         </div>
       </div>
 
-      <aside className="flex flex-col gap-4 border-white/10 bg-[#111214] px-5 pb-28 pt-5 md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l md:px-7 md:py-6">
+      <aside className="flex flex-col gap-4 border-separator bg-background px-5 pb-28 pt-5 md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l md:px-7 md:py-6">
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold text-white" aria-label={`Item ${index + 1} of ${total}`}>
+          <span className="rounded-full bg-highlight px-2.5 py-1 text-xs font-bold text-foreground" aria-label={`Item ${index + 1} of ${total}`}>
             {index + 1} / {total}
           </span>
           <span className="flex-1" />
@@ -202,15 +202,15 @@ export function SavedDetail({ detail }: { detail: Detail }) {
           </Link>
         </div>
 
-        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white md:text-[28px]">{repost.title}</h1>
+        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground md:text-[28px]">{repost.title}</h1>
 
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-xs font-bold uppercase text-white">
+          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-highlight text-xs font-bold uppercase text-foreground">
             {repost.authorName.charAt(0)}
           </span>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-[13px] font-bold text-white">{repost.handle ?? repost.authorName}</span>
-            <span className="truncate text-[11px] text-white/50">
+            <span className="truncate text-[13px] font-bold text-foreground">{repost.handle ?? repost.authorName}</span>
+            <span className="truncate text-[11px] text-muted">
               {repost.handle ? `${repost.authorName} · ` : ""}
               {repost.sourceLabel}
             </span>
@@ -218,25 +218,25 @@ export function SavedDetail({ detail }: { detail: Detail }) {
         </div>
 
         <section className="flex flex-col gap-1.5">
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-white/50">Insight</h2>
-          <p className="whitespace-pre-line text-base leading-relaxed text-white">{repost.insight}</p>
+          <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted">Insight</h2>
+          <p className="whitespace-pre-line text-base leading-relaxed text-foreground">{repost.insight}</p>
         </section>
 
         {repost.originalText && (
-          <details className="group rounded-xl border border-white/15 px-3.5 py-2.5 text-white">
-            <summary className="cursor-pointer list-none text-xs font-bold uppercase tracking-widest text-white/70 marker:hidden">
+          <details className="group rounded-xl border border-separator px-3.5 py-2.5 text-foreground">
+            <summary className="cursor-pointer list-none text-xs font-bold uppercase tracking-widest text-muted marker:hidden">
               <span className="mr-1.5 inline-block transition group-open:rotate-90">›</span>
               Original {repost.kindLabel.toLowerCase()}
             </summary>
-            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-white/80">{repost.originalText}</p>
+            <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-foreground">{repost.originalText}</p>
           </details>
         )}
 
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-4">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-separator pt-4">
           {meta.map(([k, v]) => (
             <div key={k} className="flex flex-col gap-0.5">
-              <dt className="text-[10px] font-bold uppercase tracking-widest text-white/45">{k}</dt>
-              <dd className="text-[13px] font-semibold text-white">{v}</dd>
+              <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">{k}</dt>
+              <dd className="text-[13px] font-semibold text-foreground">{v}</dd>
             </div>
           ))}
         </dl>
@@ -249,15 +249,15 @@ export function SavedDetail({ detail }: { detail: Detail }) {
             onClick={toggle}
             aria-pressed={saved}
             aria-label={saved ? "Remove from saved" : "Save"}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-white hover:border-white/60"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stroke text-foreground hover:border-focus"
           >
-            <SavedIcon active={saved} className={`h-5 w-5 ${saved ? "fill-white" : ""}`} />
+            <SavedIcon active={saved} className={`h-5 w-5 ${saved ? "fill-current" : ""}`} />
           </button>
           <a
             href={repost.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-11 flex-1 items-center justify-center rounded-full bg-white text-sm font-bold text-black hover:bg-white/90"
+            className="flex h-11 flex-1 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background hover:opacity-90"
           >
             {repost.cta} ↗
           </a>
@@ -265,7 +265,7 @@ export function SavedDetail({ detail }: { detail: Detail }) {
             type="button"
             onClick={copyLink}
             aria-label="Copy link"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 text-white hover:border-white/60"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-stroke text-foreground hover:border-focus"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
               <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
