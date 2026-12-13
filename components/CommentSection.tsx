@@ -199,9 +199,9 @@ export function CommentButton({ reelId, count, onClick }: CommentButtonProps) {
       className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 hover:scale-105"
       aria-label="Comments"
     >
-      <Image src="/Comment.svg" alt="Comments" width={28} height={28} />
+      <Image src="/Comment.svg" alt="Comments" width={28} height={28} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none" />
       {count !== null && (
-        <span className="text-white text-xs">{count}</span>
+        <span className="text-white text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
       )}
     </button>
   );

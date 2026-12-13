@@ -20,9 +20,10 @@ export function LikeButton({ liked, count, onToggle }: LikeButtonProps) {
         alt={liked ? "Unlike" : "Like"}
         width={28}
         height={28}
+        className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] md:drop-shadow-none"
       />
       {count !== null && (
-        <span className="text-white text-xs">{count}</span>
+        <span className="text-white text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] md:[text-shadow:none]">{count}</span>
       )}
     </button>
   );
