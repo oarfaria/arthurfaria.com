@@ -209,7 +209,7 @@ export function MessagesPanel() {
           {status === "sent" && "Sent · I'll get back to you soon"}
         </p>
         {status === "error" && (
-          <p role="alert" className="text-right text-xs text-red-400">
+          <p role="alert" className="text-right text-xs text-danger">
             Couldn&apos;t send. Try again, or reach me on{" "}
             <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="underline">
               LinkedIn

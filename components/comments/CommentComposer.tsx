@@ -128,14 +128,14 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
         <button
           type="submit"
           disabled={submitting || !content.trim()}
-          className="shrink-0 px-1 text-sm font-semibold text-sky-400 transition-opacity disabled:opacity-30"
+          className="shrink-0 px-1 text-sm font-semibold text-accent transition-opacity disabled:opacity-30"
         >
           Post
         </button>
       </div>
 
       {error && (
-        <p role="alert" className="pl-[42px] text-xs text-red-400">
+        <p role="alert" className="pl-[42px] text-xs text-danger">
           {error}
         </p>
       )}
@@ -176,7 +176,7 @@ export const CommentComposer = forwardRef<CommentComposerHandle, Props>(function
         ) : (
           <>
             Commenting as <b className="text-foreground">{shownName}</b> ·{" "}
-            <button type="button" onClick={() => setEditingName(true)} className="font-semibold text-sky-400 hover:text-sky-300">
+            <button type="button" onClick={() => setEditingName(true)} className="font-semibold text-accent hover:text-accent-hover">
               change name
             </button>
           </>

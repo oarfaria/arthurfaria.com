@@ -309,7 +309,7 @@ export function SavedBoard({ board }: { board: Board }) {
               replace
               scroll={false}
               onClick={() => setQuery("")}
-              className="text-sm font-semibold text-sky-400 hover:text-sky-300"
+              className="text-sm font-semibold text-accent hover:text-accent-hover"
             >
               Clear filters
             </Link>
