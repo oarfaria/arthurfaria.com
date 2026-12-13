@@ -21,6 +21,7 @@ export const projects: Project[] = [
       logo: { src: media("arthurfaria-com", "logo.svg"), alt: "arthurfaria.com" },
       tagline: "You are here. A portfolio you scroll.",
     },
+    coverScene: "arthurfaria-cover",
     slides: [
       { kind: "video", src: media("arthurfaria-com", "demo.mp4"), poster: media("arthurfaria-com", "demo.jpg"), alt: "Tour: profile, a reel, its comments" },
       { kind: "image", src: media("arthurfaria-com", "reel-comments.webp"), alt: "An experience as a reel, with comments open" },
@@ -44,6 +45,7 @@ export const projects: Project[] = [
       tagline: "Finds Facebook Marketplace deals before anyone else, for people who buy to resell.",
     },
     // Screens from the app running locally with sample listings, scored by the app itself.
+    coverScene: "briques-cover",
     slides: [
       {
         kind: "screen",
@@ -97,6 +99,7 @@ export const projects: Project[] = [
       tagline: "Everything due, across every course, at a glance.",
       framed: { src: media("lazycanvas", "splash.webp"), alt: "lazycanvas splash screen" },
     },
+    coverScene: "lazycanvas-cover",
     slides: [
       { kind: "video", src: media("lazycanvas", "demo.mp4"), poster: media("lazycanvas", "demo.jpg"), alt: "Moving through courses, assignments and to-dos" },
       { kind: "video", src: media("lazycanvas", "filter.mp4"), poster: media("lazycanvas", "filter.jpg"), alt: "One filter for every panel" },
@@ -122,6 +125,7 @@ export const projects: Project[] = [
       tagline: "Car rentals: customer, agent and bank in one flow.",
     },
     // Screens from the app running locally with its own seed data.
+    coverScene: "rently-cover",
     slides: [
       {
         kind: "screen",
@@ -178,6 +182,7 @@ export const projects: Project[] = [
       tagline: "IP Finder as well as Server Names.",
     },
     // Real output, run against live DNS.
+    coverScene: "ipfas-cover",
     slides: [
       {
         kind: "screen",
@@ -217,6 +222,7 @@ export const projects: Project[] = [
       tagline: "A toy bank split into three agencies that never lose money, not even when one crashes mid-transfer.",
     },
     // The web app's own recording, and excerpts of the real output in the repo's recordings.
+    coverScene: "iceibank-cover",
     slides: [
       {
         kind: "screen",
@@ -274,6 +280,7 @@ export const projects: Project[] = [
       whiteLogo: true,
       tagline: "Institutional site for a solar energy company.",
     },
+    coverScene: "photon-cover",
     slides: [
       {
         kind: "screen",
@@ -314,6 +321,7 @@ export const projects: Project[] = [
       title: "smoni",
       tagline: "Know when the scope you hunt changes.",
     },
+    coverScene: "smoni-cover",
     slides: [
       {
         kind: "screen",

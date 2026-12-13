@@ -1,4 +1,4 @@
-import { createStage } from "./stage";
+import { createStage, radialGlow, solarCells } from "./stage";
 
 // The two freelance clients in one object: a house (real estate) with solar
 // panels on its roof (solar energy), turning slowly while a sun circles it
@@ -37,19 +37,8 @@ export function buildFreelanceHouse(el: HTMLDivElement) {
   roof.castShadow = true;
   world.add(roof);
 
-  // Solar panels on the slope facing the camera: a cell grid drawn on a canvas.
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 160;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#1c2b6b";
-  ctx.fillRect(0, 0, 256, 160);
-  ctx.strokeStyle = "#8fb3ff";
-  ctx.lineWidth = 3;
-  for (let x = 0; x <= 256; x += 32) ctx.strokeRect(x, 0, 0.1, 160);
-  for (let y = 0; y <= 160; y += 32) ctx.strokeRect(0, y, 256, 0.1);
-  const cells = new THREE.CanvasTexture(canvas);
-  cells.colorSpace = THREE.SRGBColorSpace;
+  // Solar panels on the slope facing the camera.
+  const cells = solarCells();
   const slope = Math.atan2(1.15, 1.55);
   const panel = new THREE.Mesh(
     new THREE.BoxGeometry(1.25, 0.05, 1.9),
@@ -73,7 +62,7 @@ export function buildFreelanceHouse(el: HTMLDivElement) {
   const sun = new THREE.Mesh(new THREE.SphereGeometry(0.42, 48, 48), new THREE.MeshBasicMaterial({ color: "#f9ce34" }));
   scene.add(sun);
   const glow = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: radialGlow(THREE), color: "#f9ce34", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.SpriteMaterial({ map: radialGlow(), color: "#f9ce34", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   glow.scale.setScalar(3.2);
   sun.add(glow);
@@ -99,17 +88,4 @@ export function buildFreelanceHouse(el: HTMLDivElement) {
     },
     dispose: stage.dispose,
   };
-}
-
-function radialGlow(THREE: typeof import("three")) {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext("2d")!;
-  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, "rgba(255,255,255,0.9)");
-  g.addColorStop(0.3, "rgba(255,255,255,0.35)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(canvas);
 }

@@ -54,7 +54,15 @@ export type SceneId =
   | "pingback-leads"
   | "freelance-cover"
   | "freelance-landing"
-  | "freelance-real-estate";
+  | "freelance-real-estate"
+  | "arthurfaria-cover"
+  | "briques-cover"
+  | "lazycanvas-cover"
+  | "rently-cover"
+  | "ipfas-cover"
+  | "iceibank-cover"
+  | "photon-cover"
+  | "smoni-cover";
 
 export interface ProjectImage {
   src: string;
