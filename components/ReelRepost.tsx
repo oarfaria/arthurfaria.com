@@ -106,7 +106,13 @@ function Aurora({ colors }: { colors: string[] | null }) {
   return (
     <div aria-hidden="true" data-paused={active ? undefined : ""} className="aurora absolute inset-0 overflow-hidden bg-[#0b0c0e]">
       {BLOBS.map((name, i) => (
-        <span key={name} className={`${name} absolute h-[60%] w-[90%] rounded-full`} style={{ background: palette[i % palette.length] }} />
+        // Soft-edged by the gradient itself: Safari may skip a CSS blur on a
+        // moving element and draw a hard circle.
+        <span
+          key={name}
+          className={`${name} absolute h-[75%] w-[110%]`}
+          style={{ background: `radial-gradient(closest-side, ${palette[i % palette.length]}, transparent)` }}
+        />
       ))}
     </div>
   );
@@ -177,7 +183,8 @@ export function ReelRepost({ repost }: { repost: Repost }) {
       ) : (
         // Centred between the top and the caption, picture and text together;
         // on phones the action buttons may sit over its edge.
-        <div className="absolute inset-x-0 bottom-48 top-14 flex items-center px-5 md:bottom-60 xl:bottom-6">
+        // z-10: above the caption's gradient, under the action buttons (z-20).
+        <div className="absolute inset-x-0 bottom-48 top-14 z-10 flex items-center px-5 md:bottom-60 xl:bottom-6">
           <QuoteCard repost={repost} />
         </div>
       )}

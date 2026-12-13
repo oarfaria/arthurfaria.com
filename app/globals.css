@@ -53,11 +53,10 @@ body {
 .story-enter-prev { animation: story-enter-prev 0.38s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: right center; }
 /* A held or paused story freezes its animations where they are. */
 .story[data-paused] * { animation-play-state: paused !important; }
-/* Saved items' background (ReelRepost's Aurora): three blurred blobs in the
-   original picture's colours, drifting slowly, each on its own path. */
+/* Saved items' background (ReelRepost's Aurora): three soft radial blobs in
+   the original picture's colours, drifting slowly, each on its own path. */
 .aurora > span {
-  filter: blur(64px);
-  opacity: 0.55;
+  opacity: 0.9;
   will-change: transform;
   animation: 10s ease-in-out infinite alternate;
 }
