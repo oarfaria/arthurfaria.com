@@ -10,7 +10,7 @@ import { SearchProvider } from "@/components/search/SearchContext";
 import { SearchPanel } from "@/components/search/SearchPanel";
 import { getSearchIndex, getUpdates } from "@/content";
 import { UpdatesProvider } from "@/components/updates/UpdatesContext";
-import { UpdatesPanel } from "@/components/updates/UpdatesPanel";
+// import { UpdatesPanel } from "@/components/updates/UpdatesPanel";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -42,7 +42,8 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
               {modal}
               <MessagesPill />
               <MessagesPanel />
-              <UpdatesPanel />
+              {/* Off for now, with its nav entry in components/Sidebar.tsx. */}
+              {/* <UpdatesPanel /> */}
               <SearchPanel />
             </UpdatesProvider>
           </SearchProvider>
