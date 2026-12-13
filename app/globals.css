@@ -40,6 +40,94 @@
   /* Menus and panels float on a soft shadow in light, on their own color in dark. */
   --shadow: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.4));
 }
+/* Browsers without light-dark() (iOS before 17.5): the same palette, picked
+   with selectors instead. Keep in step with the block above. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root,
+  [class*="scheme-"] {
+    --background: #ffffff;
+    --foreground: #0c1014;
+    --surface: #f3f5f7;
+    --elevated: #ffffff;
+    --banner: #ffffff;
+    --highlight: #efefef;
+    --hover: rgb(12 16 20 / 0.05);
+    --separator: #dbdfe4;
+    --stroke: #dbdbdb;
+    --muted: #6a717a;
+    --subtle: #c7c7c7;
+    --link: #00376b;
+    --button: #efefef;
+    --button-hover: #dbdbdb;
+    --button-text: #262626;
+    --focus: #a8a8a8;
+    --shadow: rgb(0 0 0 / 0.15);
+  }
+  :root[data-theme="dark"],
+  :root[data-theme="dark"] .scheme-page,
+  .scheme-dark {
+    --background: #0c1014;
+    --foreground: #f8f9f9;
+    --surface: #25292e;
+    --elevated: #212328;
+    --banner: #262626;
+    --highlight: #363636;
+    --hover: rgb(255 255 255 / 0.1);
+    --separator: #2b3036;
+    --stroke: #363636;
+    --muted: #a2aab4;
+    --subtle: #737373;
+    --link: #e0f1ff;
+    --button: rgb(85 85 85 / 0.7);
+    --button-hover: #363636;
+    --button-text: #f5f5f5;
+    --focus: #555555;
+    --shadow: rgb(0 0 0 / 0.4);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]),
+    :root:not([data-theme="light"]) .scheme-page {
+      --background: #0c1014;
+      --foreground: #f8f9f9;
+      --surface: #25292e;
+      --elevated: #212328;
+      --banner: #262626;
+      --highlight: #363636;
+      --hover: rgb(255 255 255 / 0.1);
+      --separator: #2b3036;
+      --stroke: #363636;
+      --muted: #a2aab4;
+      --subtle: #737373;
+      --link: #e0f1ff;
+      --button: rgb(85 85 85 / 0.7);
+      --button-hover: #363636;
+      --button-text: #f5f5f5;
+      --focus: #555555;
+      --shadow: rgb(0 0 0 / 0.4);
+    }
+  }
+  @media (width < 48rem) {
+    .max-md\:scheme-dark {
+      --background: #0c1014;
+      --foreground: #f8f9f9;
+      --surface: #25292e;
+      --elevated: #212328;
+      --banner: #262626;
+      --highlight: #363636;
+      --hover: rgb(255 255 255 / 0.1);
+      --separator: #2b3036;
+      --stroke: #363636;
+      --muted: #a2aab4;
+      --subtle: #737373;
+      --link: #e0f1ff;
+      --button: rgb(85 85 85 / 0.7);
+      --button-hover: #363636;
+      --button-text: #f5f5f5;
+      --focus: #555555;
+      --shadow: rgb(0 0 0 / 0.4);
+    }
+  }
+}
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 

@@ -6,7 +6,7 @@ import type { NowStory } from "@/content/now";
 
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 const STORY_MS = 6000;
-const SEEN_RING = "light-dark(#dbdbdb, #3a3f45)";
+const SEEN_RING = "var(--stroke)";
 const HOLD_MS = 200;
 const SEEN_KEY = "now_seen";
 const SEEN_EVENT = "now-seen-change";
