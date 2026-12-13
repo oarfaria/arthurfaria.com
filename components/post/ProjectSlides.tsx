@@ -20,6 +20,11 @@ function Panel({ project, className, children }: { project: Project; className: 
   );
 }
 
+// A colour or a gradient as a background-image, so either can paint text.
+function asImage(paint: string): string {
+  return paint.includes("gradient(") ? paint : `linear-gradient(${paint}, ${paint})`;
+}
+
 function TerminalLines({ lines, color }: { lines: string[]; color: string }) {
   return (
     <div className="font-mono leading-[1.6]">
@@ -216,6 +221,21 @@ export function ProjectSlideBody({ project, slide, active }: { project: Project;
               </li>
             ))}
           </ul>
+        </Panel>
+      );
+    case "stat":
+      return (
+        <Panel project={project} className="items-center justify-center gap-[3cqmin] px-[max(8cqmin,3.5rem)] py-[8cqmin] text-center">
+          {/* The accent, colour or gradient, painted through the text. (Not the
+              background shorthand: it would reset bg-clip-text.) */}
+          <p
+            className="bg-clip-text pb-[1cqmin] text-[24cqmin] font-black leading-none tracking-tight text-transparent"
+            style={{ backgroundImage: asImage(project.theme.accent ?? foreground) }}
+          >
+            {slide.value}
+          </p>
+          <h3 className="text-[6.4cqmin] font-black leading-tight">{slide.label}</h3>
+          <p className="max-w-[72cqmin] text-[4cqmin] leading-snug opacity-75">{slide.detail}</p>
         </Panel>
       );
     case "link":

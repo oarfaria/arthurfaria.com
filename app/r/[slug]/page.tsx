@@ -10,12 +10,6 @@ type Props = { params: Promise<{ slug: string }> };
 
 function describe(entry: FeedEntry): { title: string; description: string } {
   switch (entry.kind) {
-    case "experience":
-      return {
-        title: `${entry.experience.company} · ${entry.experience.role}`,
-        description:
-          entry.experience.highlights[0] ?? `${entry.experience.role} at ${entry.experience.company}`,
-      };
     case "education":
       return { title: entry.label, description: entry.education.description };
     case "repost":

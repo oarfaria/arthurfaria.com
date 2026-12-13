@@ -12,6 +12,12 @@ export interface Experience {
   period: string;
   highlights: string[];
   stack: string[];
+  // A post like a project's (`/p/[slug]`), pinned to the top of the grid, in
+  // the company's own colours. The cover is the company's logo.
+  website?: string;
+  theme: Project["theme"];
+  cover: ProjectCover;
+  slides: ProjectSlide[];
 }
 
 export interface Project {
@@ -21,9 +27,12 @@ export interface Project {
   name: string;
   description: string;
   language: string;
-  github: string;
-  // The post's colours: the cover, and the slides drawn in HTML.
-  theme: { background: string; foreground: string };
+  // Where the post links out: the repo (projects) or the company's site.
+  github?: string;
+  linkLabel?: string;
+  // The post's colours: the cover, and the slides drawn in HTML. accent is a
+  // CSS colour or gradient, for the big numbers of stat slides.
+  theme: { background: string; foreground: string; accent?: string };
   cover: ProjectCover;
   // After the cover, in order. Media lives in public/projects/<slug>/.
   slides: ProjectSlide[];
@@ -53,6 +62,8 @@ export type ProjectSlide =
   // With a poster, src is a video (muted, looping, played while on screen).
   | { kind: "screen"; src: string; alt: string; title: string; caption: string; poster?: string }
   | { kind: "terminal"; title: string; lines: string[] }
+  // One number that tells the story, with what it measures.
+  | { kind: "stat"; value: string; label: string; detail: string }
   | { kind: "flow"; title: string; steps: string[] }
   | { kind: "list"; title: string; items: string[] }
   | { kind: "link"; label: string; href: string };
@@ -123,7 +134,6 @@ export interface SavedBoard {
 }
 
 export type FeedEntry =
-  | { kind: "experience"; reelId: string; slug: string; label: string; experience: Experience }
   | { kind: "education"; reelId: string; slug: string; label: string; education: Education }
   | { kind: "repost"; reelId: string; slug: string; label: string; repost: Repost };
 
@@ -154,10 +164,8 @@ export interface GridTile {
   title: string;
   caption: string;
   image: string | null;
-  // Experiences: pinned to the top of the grid (getGridTiles puts them
-  // first), with the video's still
-  // blurred under this text, so the cover follows whatever video is set.
-  pinned?: { eyebrow: string; title: string; subtitle: string; period: string };
+  // Experiences: pinned to the top of the grid (getGridTiles puts them first).
+  pinned?: boolean;
   // Projects: the tile is the post's cover (only what the cover draws).
   project?: Pick<Project, "name" | "theme" | "cover">;
   // Reposts: whose content it is.
