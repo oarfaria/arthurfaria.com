@@ -12,16 +12,26 @@ export type ProfileTab = "posts" | "reels" | "saved";
 const TABS: { key: ProfileTab; label: string; Icon: (p: { className?: string }) => React.ReactNode }[] = [
   { key: "posts", label: "Posts", Icon: GridIcon },
   { key: "reels", label: "Reels", Icon: ({ className }) => <ReelsIcon active className={className} /> },
+  // Off for now: what Reposts showed is in Reels, and Tagged has nothing yet.
+  // To bring them back, add "reposts" | "tagged" to ProfileTab, uncomment
+  // these, their EMPTY texts and TaggedIcon, and import RepostIcon, TaggedIcon.
+  // { key: "reposts", label: "Reposts", Icon: RepostIcon },
   { key: "saved", label: "Saved", Icon: ({ className }) => <SavedIcon active className={className} /> },
+  // { key: "tagged", label: "Tagged", Icon: TaggedIcon },
 ];
 
 const EMPTY: Record<ProfileTab, { title: string; body: string }> = {
   posts: { title: "No posts yet", body: "Jobs and articles will show up here." },
   reels: { title: "No reels yet", body: "Videos and posts I saved, with what I took from them, will show up here." },
+  // reposts: {
+  //   title: "No reposts yet",
+  //   body: "Posts by other people that I saved on X and around the web will show up here.",
+  // },
   saved: {
     title: "Saved",
     body: "Everything I saved — threads, articles and videos worth keeping — is on the board at /saved.",
   },
+  // tagged: { title: "No tagged posts", body: "When someone tags me in a post, it will show up here." },
 };
 
 function isTab(value: string | null): value is ProfileTab {
