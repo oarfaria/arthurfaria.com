@@ -13,9 +13,9 @@ import { PinnedAuthorNote } from "./comments/CommentList";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-function Avatar({ name, className = "h-9 w-9 text-sm" }: { name: string; className?: string }) {
+function Avatar({ name, className = "h-9 w-9 bg-white/15 text-sm" }: { name: string; className?: string }) {
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-white/15 font-bold uppercase ${className}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full font-bold uppercase ${className}`}>
       {Array.from(name.trim())[0] ?? "?"}
     </span>
   );
@@ -102,10 +102,19 @@ function RepostBadge({ repost }: { repost: Repost }) {
   );
 }
 
-// A text post as a quote card, like the original's embed.
+// A text post as a quote card, like the original's embed. An article with a
+// picture shows it on top, like a link card on X, linking to the original.
 function QuoteCard({ repost }: { repost: Repost }) {
   return (
-    <figure className="w-full rounded-2xl bg-white p-4 text-black shadow-xl md:p-5">
+    <figure className="w-full overflow-hidden rounded-2xl bg-white text-black shadow-xl">
+      {repost.posterUrl && (
+        <a href={repost.sourceUrl} {...external} aria-label={`${repost.cta}: ${repost.title}`} className="block">
+          {/* Remote thumbnail only — third-party media is never downloaded. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={repost.posterUrl} alt="" className="aspect-[1200/630] w-full object-cover" />
+        </a>
+      )}
+      <div className="p-4 md:p-5">
       <figcaption className="flex items-center gap-2.5">
         <Avatar name={repost.authorName} className="h-8 w-8 bg-black/10 text-xs" />
         <div className="flex min-w-0 flex-col">
@@ -114,12 +123,13 @@ function QuoteCard({ repost }: { repost: Repost }) {
         </div>
         <span className="ml-auto shrink-0 text-xs font-black">{repost.sourceLabel}</span>
       </figcaption>
-      <blockquote className="mt-3 line-clamp-6 whitespace-pre-line text-[15px] leading-snug md:line-clamp-[10]">
+      <blockquote className={`mt-3 whitespace-pre-line text-[15px] leading-snug ${repost.posterUrl ? "line-clamp-4" : "line-clamp-6 md:line-clamp-[10]"}`}>
         {repost.originalText ?? repost.title}
       </blockquote>
       <a href={repost.sourceUrl} {...external} className="mt-3 inline-block text-xs font-semibold text-black/60 hover:text-black">
         Read the full {repost.kindLabel.toLowerCase()} ↗
       </a>
+      </div>
     </figure>
   );
 }
