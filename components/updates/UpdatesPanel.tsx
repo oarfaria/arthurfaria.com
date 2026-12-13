@@ -52,33 +52,33 @@ export function UpdatesPanel() {
       tabIndex={-1}
       role="dialog"
       aria-label="Updates"
-      className="fixed inset-0 z-[55] flex flex-col bg-[#0C1014] text-white outline-none md:inset-auto md:left-[76px] md:top-0 md:h-screen md:w-[400px] md:rounded-r-2xl md:border-r md:border-white/10 md:shadow-[8px_0_40px_rgba(0,0,0,0.5)]"
+      className="fixed inset-0 z-[55] flex flex-col bg-background text-foreground outline-none md:inset-auto md:left-[76px] md:top-0 md:h-screen md:w-[400px] md:rounded-r-2xl md:border-r md:border-separator md:shadow-[8px_0_40px_var(--shadow)]"
     >
       <div className="flex items-center justify-between px-6 pb-4 pt-6">
         <h2 className="text-2xl font-bold">Updates</h2>
-        <button type="button" onClick={() => closeUpdates()} aria-label="Close updates" className="flex h-9 w-9 items-center justify-center text-white/70 hover:text-white">
+        <button type="button" onClick={() => closeUpdates()} aria-label="Close updates" className="flex h-9 w-9 items-center justify-center text-muted hover:text-foreground">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
       </div>
       {items.length === 0 ? (
-        <p className="px-6 text-sm text-white/50">Nothing new yet.</p>
+        <p className="px-6 text-sm text-muted">Nothing new yet.</p>
       ) : (
         <ul className="min-h-0 flex-1 overflow-y-auto px-3 pb-6">
           {items.map((item) => {
             const content = (
               <>
-                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg">
+                <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-highlight text-lg">
                   {item.kind === "site" ? "✦" : "🔖"}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm">
                     <b>{item.title}</b>
-                    {isNew(item) && <span className="ml-2 rounded bg-[#0095f6] px-1.5 py-px text-[10px] font-bold uppercase">New</span>}
+                    {isNew(item) && <span className="ml-2 rounded bg-accent px-1.5 py-px text-[10px] font-bold uppercase text-white">New</span>}
                   </span>
-                  {item.body && <span className="text-[13px] leading-snug text-white/70">{item.body}</span>}
-                  <time dateTime={item.date} className="text-xs text-white/40">
+                  {item.body && <span className="text-[13px] leading-snug text-muted">{item.body}</span>}
+                  <time dateTime={item.date} className="text-xs text-muted">
                     {item.kind === "site" ? "Site update" : "Saved"} · {formatDate(item.date)}
                   </time>
                 </span>
@@ -93,7 +93,7 @@ export function UpdatesPanel() {
                     replace={pathname.startsWith("/p/")}
                     // Also closes when the link is the current page.
                     onClick={() => closeUpdates({ restoreFocus: false })}
-                    className="flex gap-3 rounded-xl px-3 py-3 hover:bg-white/5"
+                    className="flex gap-3 rounded-xl px-3 py-3 hover:bg-hover"
                   >
                     {content}
                   </Link>
