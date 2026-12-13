@@ -5,47 +5,47 @@ import { useSearchParams } from "next/navigation";
 import type { GridTile } from "@/content/types";
 import { ReelsIcon, SavedIcon } from "../NavIcons";
 import { PostGrid } from "./PostGrid";
-import { GridIcon, RepostIcon, TaggedIcon } from "./ProfileIcons";
+import { GridIcon } from "./ProfileIcons";
 
-export type ProfileTab = "posts" | "reels" | "reposts" | "saved" | "tagged";
+export type ProfileTab = "posts" | "reels" | "saved";
 
 const TABS: { key: ProfileTab; label: string; Icon: (p: { className?: string }) => React.ReactNode }[] = [
   { key: "posts", label: "Posts", Icon: GridIcon },
   { key: "reels", label: "Reels", Icon: ({ className }) => <ReelsIcon active className={className} /> },
-  { key: "reposts", label: "Reposts", Icon: RepostIcon },
+  // Off for now: what Reposts showed is in Reels, and Tagged has nothing yet.
+  // To bring them back, add "reposts" | "tagged" to ProfileTab, uncomment
+  // these, their EMPTY texts and TaggedIcon, and import RepostIcon, TaggedIcon.
+  // { key: "reposts", label: "Reposts", Icon: RepostIcon },
   { key: "saved", label: "Saved", Icon: ({ className }) => <SavedIcon active className={className} /> },
-  { key: "tagged", label: "Tagged", Icon: TaggedIcon },
+  // { key: "tagged", label: "Tagged", Icon: TaggedIcon },
 ];
 
 const EMPTY: Record<ProfileTab, { title: string; body: string }> = {
-  posts: { title: "No posts yet", body: "Projects and articles will show up here." },
-  reels: { title: "No reels yet", body: "Reels will show up here." },
-  reposts: {
-    title: "No reposts yet",
-    body: "Posts by other people that I saved on X and around the web will show up here.",
-  },
+  posts: { title: "No posts yet", body: "Jobs and articles will show up here." },
+  reels: { title: "No reels yet", body: "Videos and posts I saved, with what I took from them, will show up here." },
+  // reposts: {
+  //   title: "No reposts yet",
+  //   body: "Posts by other people that I saved on X and around the web will show up here.",
+  // },
   saved: {
     title: "Saved",
     body: "Everything I saved — threads, articles and videos worth keeping — is on the board at /saved.",
   },
-  tagged: { title: "No tagged posts", body: "When someone tags me in a post, it will show up here." },
+  // tagged: { title: "No tagged posts", body: "When someone tags me in a post, it will show up here." },
 };
 
 function isTab(value: string | null): value is ProfileTab {
   return TABS.some((tab) => tab.key === value);
 }
 
-function tilesFor(tab: ProfileTab, tiles: GridTile[], reposts: GridTile[]): GridTile[] {
+function tilesFor(tab: ProfileTab, tiles: GridTile[], reels: GridTile[]): GridTile[] {
   switch (tab) {
     case "posts":
       return tiles;
     case "reels":
-      return tiles.filter((tile) => tile.kind === "reel");
-    case "reposts":
-      return reposts;
-    // Saved lives on /saved (the tab links there); tagged has no content yet.
+      return reels;
+    // Saved lives on /saved (the tab links there).
     case "saved":
-    case "tagged":
       return [];
   }
 }
@@ -68,8 +68,8 @@ function EmptyState({ tab }: { tab: ProfileTab }) {
 // the Suspense fallback while the client reads `?tab=`. Posts is what `/`
 // shows anyway and keeps the grid in the static HTML; a shared `?tab=` link
 // briefly shows Posts before hydrating to its tab.
-export function ProfileTabsView({ tab, tiles, reposts }: { tab: ProfileTab; tiles: GridTile[]; reposts: GridTile[] }) {
-  const visible = tilesFor(tab, tiles, reposts);
+export function ProfileTabsView({ tab, tiles, reels }: { tab: ProfileTab; tiles: GridTile[]; reels: GridTile[] }) {
+  const visible = tilesFor(tab, tiles, reels);
   return (
     <section aria-label={TABS.find((t) => t.key === tab)!.label} className="flex flex-col">
       <nav aria-label="Profile tabs" className="flex justify-around border-t border-white/15 md:justify-center md:gap-14">
@@ -99,7 +99,11 @@ export function ProfileTabsView({ tab, tiles, reposts }: { tab: ProfileTab; tile
   );
 }
 
-export function ProfileTabs({ tiles, reposts }: { tiles: GridTile[]; reposts: GridTile[] }) {
-  const param = useSearchParams().get("tab");
-  return <ProfileTabsView tab={isTab(param) ? param : "posts"} tiles={tiles} reposts={reposts} />;
+// Links to the old Reposts tab land on Reels, where those items went.
+const OLD_TABS: Record<string, ProfileTab> = { reposts: "reels" };
+
+export function ProfileTabs({ tiles, reels }: { tiles: GridTile[]; reels: GridTile[] }) {
+  const raw = useSearchParams().get("tab");
+  const param = (raw && OLD_TABS[raw]) || raw;
+  return <ProfileTabsView tab={isTab(param) ? param : "posts"} tiles={tiles} reels={reels} />;
 }

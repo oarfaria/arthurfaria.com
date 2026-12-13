@@ -1,18 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
-import { getHighlightSlugs } from "@/content";
 import { profile } from "@/content/profile";
 import { OpenMessagesButton } from "../messages/MessagesContext";
 import { NowAvatar } from "../now/NowStories";
 import { avatarLink, nowStories } from "@/content/now";
 import { CopyLinkButton, ProfileLinks } from "./ProfileActions";
-import { ContactIcon, EducationIcon, ExperienceIcon, ProjectsIcon, VerifiedBadge } from "./ProfileIcons";
+import { HighlightLink } from "../stories/HighlightLink";
+import { ContactIcon, EducationIcon, ProjectsIcon, VerifiedBadge } from "./ProfileIcons";
 
-const slugs = getHighlightSlugs();
+// Each opens its stories; they play on into the next highlight's.
 const HIGHLIGHTS = [
-  { href: `/p/${slugs.experience}`, label: "Experience", Icon: ExperienceIcon },
-  { href: `/p/${slugs.projects}`, label: "Projects", Icon: ProjectsIcon },
-  { href: `/r/${slugs.education}`, label: "Education", Icon: EducationIcon },
+  { href: "/stories/projects", label: "Projects", Icon: ProjectsIcon },
+  { href: "/stories/education", label: "Education", Icon: EducationIcon },
 ];
 
 function HighlightRing({ children }: { children: React.ReactNode }) {
@@ -105,12 +103,12 @@ export function ProfileHeader({ projectCount }: { projectCount: number }) {
 
       <nav aria-label="Highlights" className="flex gap-4 overflow-x-auto pb-1 md:gap-12 md:px-12">
         {HIGHLIGHTS.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} className="group flex shrink-0 flex-col items-center gap-2">
+          <HighlightLink key={href} href={href} className="group flex shrink-0 flex-col items-center gap-2">
             <HighlightRing>
               <Icon />
             </HighlightRing>
             <span className="text-xs font-semibold text-white">{label}</span>
-          </Link>
+          </HighlightLink>
         ))}
         {/* Contact opens the DM panel rather than a page. */}
         <OpenMessagesButton className="group flex shrink-0 flex-col items-center gap-2">

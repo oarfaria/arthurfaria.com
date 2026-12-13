@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { projects } from "./content/projects";
+
 const nextConfig: NextConfig = {
   // content/saved.yaml is read with fs at render time (content/saved.ts) by
   // every route that loads content (the profile's ISR, the dynamic feed);
@@ -17,6 +19,13 @@ const nextConfig: NextConfig = {
       { source: "/p/linkai", destination: "https://github.com/oarfaria/linkai", permanent: true },
       // Experiences were reels; now they're posts.
       { source: "/r/:slug(fit-energia|freelancing|pingback)", destination: "/p/:slug", permanent: true },
+      // Projects were posts and education a reel; now they're highlights.
+      {
+        source: `/p/:slug(${projects.map((p) => p.slug).join("|")})`,
+        destination: "/stories/projects/:slug",
+        permanent: true,
+      },
+      { source: "/r/puc-minas", destination: "/stories/education", permanent: true },
     ];
   },
 };

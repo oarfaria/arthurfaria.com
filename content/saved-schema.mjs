@@ -63,7 +63,6 @@ export function validateSavedItems(data) {
     if (item.media_count != null && !(Number.isInteger(item.media_count) && item.media_count >= 0)) {
       errors.push(`${at}: media_count must be a whole number`);
     }
-    if (item.show_in_feed != null && typeof item.show_in_feed !== "boolean") errors.push(`${at}: show_in_feed must be true or false`);
     if (!isDate(item.saved_at)) errors.push(`${at}: saved_at must be YYYY-MM-DD`);
     for (const key of ["title", "insight", "original_text", "author", "category"]) {
       if (item[key] != null && typeof item[key] !== "string") errors.push(`${at}: ${key} must be text (quote it)`);

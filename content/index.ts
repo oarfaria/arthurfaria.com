@@ -3,7 +3,7 @@ import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { videoThumbnail } from "./media";
 import { getPublishedSaved, type SavedItem } from "./saved";
-import type { Experience, FeedEntry, GridTile, Project, ProjectPost, Repost, SavedBoard, SavedDetail, SubstackPost } from "./types";
+import type { Experience, FeedEntry, GridTile, Highlight, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
 
 export type * from "./types";
 import type { SearchItem } from "@/lib/search";
@@ -16,13 +16,20 @@ function validateContent() {
   const postSlugs = [...experiences.map((e) => e.slug), ...projects.map((p) => p.slug), education.slug];
   const duplicate = postSlugs.find((slug, i) => postSlugs.indexOf(slug) !== i);
   if (duplicate) throw new Error(`Duplicate post slug "${duplicate}"`);
-  const reels = [...getFeed(), ...getRepostEntries().filter((r) => !r.inFeed)];
+  // Slugs go into URLs and next.config.ts's redirect pattern as they are.
+  const badSlug = postSlugs.find((slug) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug));
+  if (badSlug) throw new Error(`Post slug "${badSlug}" must be kebab-case`);
+  const reels = getFeed();
   const reelSlugs = reels.map((entry) => entry.slug);
   const duplicateReel = reelSlugs.find((slug, i) => reelSlugs.indexOf(slug) !== i);
   if (duplicateReel) throw new Error(`Duplicate reel slug "${duplicateReel}"`);
-  // Reels and project posts share the likes/comments tables, so their ids
+  // Reels, posts and stories share the likes/comments tables, so their ids
   // must not collide.
-  const reelIds = [...reels.map((entry) => entry.reelId), ...getPosts().map((p) => p.reelId)];
+  const reelIds = [
+    ...reels.map((entry) => entry.reelId),
+    ...getPosts().map((p) => p.reelId),
+    ...getHighlights().flatMap((h) => h.groups.map((g) => g.reelId)),
+  ];
   const duplicateId = reelIds.find((id, i) => reelIds.indexOf(id) !== i);
   if (duplicateId) throw new Error(`Duplicate reelId "${duplicateId}"`);
 }
@@ -75,16 +82,14 @@ function toRepost(item: SavedItem): Repost {
   };
 }
 
-// Every published saved item as a reel (`/r/<slug>` works for all of them;
-// only those with `show_in_feed` are interleaved in the feed).
-function getRepostEntries(): (FeedEntry & { kind: "repost"; inFeed: boolean })[] {
+// The reels: everything I saved, newest first (the feed shuffles them).
+export function getFeed(): FeedEntry[] {
   return getPublishedSaved().map((item) => ({
     kind: "repost" as const,
     reelId: `saved-${item.id}`,
     slug: item.slug,
     label: item.title,
     repost: toRepost(item),
-    inFeed: item.show_in_feed,
   }));
 }
 
@@ -116,7 +121,6 @@ export function getSavedBoard(): SavedBoard {
       savedAt: item.saved_at,
       reelId: `saved-${item.id}`,
       mediaCount: item.media_count,
-      inFeed: item.show_in_feed,
     })),
     categories,
     updatedAt: items[0]?.saved_at ?? null,
@@ -141,29 +145,6 @@ export function getSavedSlugs(): string[] {
   return getPublishedSaved().map((item) => item.slug);
 }
 
-// One repost after every REPOST_EVERY of my own reels.
-const REPOST_EVERY = 2;
-
-// The reels feed, in display order.
-export function getFeed(): FeedEntry[] {
-  const own: FeedEntry[] = [
-    {
-      kind: "education",
-      reelId: education.reelId,
-      slug: education.slug,
-      label: education.label,
-      education,
-    },
-  ];
-  const reposts = getRepostEntries().filter((entry) => entry.inFeed);
-  const feed: FeedEntry[] = [];
-  own.forEach((entry, i) => {
-    feed.push(entry);
-    if ((i + 1) % REPOST_EVERY === 0 && reposts.length) feed.push(reposts.shift()!);
-  });
-  return [...feed, ...reposts];
-}
-
 // An experience drawn as a post: the same carousel as a project's.
 function experiencePost(e: Experience): Project {
   return {
@@ -181,9 +162,48 @@ function experiencePost(e: Experience): Project {
   };
 }
 
-// Every carousel post, in grid order: experiences, then projects.
+// Every carousel post: the experiences, pinned to the grid. Projects are
+// stories now (getHighlights).
 function getPosts(): Project[] {
-  return [...experiences.map(experiencePost), ...projects];
+  return experiences.map(experiencePost);
+}
+
+// The profile's highlights, played in this order, one after the other: each
+// project is a group of stories (its slides), then my education.
+export function getHighlights(): Highlight[] {
+  const projectGroups = projects.map(
+    (project): StoryGroup => ({
+      highlight: "projects",
+      slug: project.slug,
+      reelId: project.reelId,
+      name: project.name,
+      subtitle: project.language,
+      avatar: project.avatar ?? null,
+      theme: project.theme,
+      project,
+      items: [project.coverScene ? { kind: "scene" as const, scene: project.coverScene } : { kind: "cover" as const }, ...project.slides].map((slide) => ({
+        kind: "slide" as const,
+        slide,
+      })),
+      link: project.github ? { label: project.linkLabel ?? "GitHub", href: project.github } : null,
+    }),
+  );
+  const educationGroup: StoryGroup = {
+    highlight: "education",
+    slug: education.slug,
+    reelId: education.reelId,
+    name: "PUC Minas",
+    subtitle: "B.Sc. Software Engineering",
+    avatar: null,
+    theme: { background: "#000000", foreground: "#ffffff" },
+    project: null,
+    items: [{ kind: "video", src: education.videoUrl, poster: videoThumbnail(education.videoUrl), caption: education.description }],
+    link: null,
+  };
+  return [
+    { slug: "projects", label: "Projects", groups: projectGroups },
+    { slug: "education", label: "Education", groups: [educationGroup] },
+  ];
 }
 
 // A post: its cover, then its own slides.
@@ -204,10 +224,10 @@ export function getProjectSlugs(): string[] {
   return getPosts().map((p) => p.slug);
 }
 
-// The profile grid: experiences (pinned), projects, education, then Substack articles.
+// The profile grid: experiences (pinned), then Substack articles.
 export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   const tiles: GridTile[] = [
-    ...getPosts().map((p, i): GridTile => ({
+    ...getPosts().map((p): GridTile => ({
       key: `project-${p.slug}`,
       href: `/p/${p.slug}`,
       external: false,
@@ -216,17 +236,8 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
       caption: p.description,
       image: null,
       project: { name: p.name, theme: p.theme, cover: p.cover },
-      pinned: i < experiences.length || undefined,
+      pinned: true,
     })),
-    {
-      key: `reel-${education.slug}`,
-      href: `/r/${education.slug}`,
-      external: false,
-      kind: "reel",
-      title: "PUC Minas",
-      caption: education.description,
-      image: videoThumbnail(education.videoUrl),
-    },
     ...articles.map((a, i): GridTile => ({
       key: `article-${i}-${a.link}`,
       href: a.link,
@@ -241,14 +252,13 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   return [...tiles.filter((t) => t.pinned), ...tiles.filter((t) => !t.pinned)];
 }
 
-// The Reposts tab: other people's content I saved, with my take. Each tile
-// opens its repost reel.
-export function getRepostTiles(): GridTile[] {
+// The Reels tab: what I saved, with my take. Each tile opens its reel.
+export function getReelTiles(): GridTile[] {
   return getPublishedSaved().map((item) => ({
-    key: `repost-${item.id}`,
+    key: `reel-${item.id}`,
     href: `/r/${item.slug}`,
     external: false,
-    kind: "repost",
+    kind: "reel",
     title: item.title,
     caption: item.insight,
     image: item.poster_url,
@@ -256,25 +266,12 @@ export function getRepostTiles(): GridTile[] {
   }));
 }
 
-// Where each profile highlight opens, derived from content so a renamed
-// slug can't silently 404.
-export function getHighlightSlugs() {
-  return {
-    experience: experiences[0].slug,
-    // Projects are posts now: the highlight opens the first one.
-    projects: projects[0].slug,
-    education: education.slug,
-  };
-}
-
 export function getProjectCount(): number {
   return projects.length;
 }
 
-// A feed reel, or a published repost that isn't in the feed (opened from the
-// profile's Reposts tab).
 export function getFeedEntryBySlug(slug: string): FeedEntry | undefined {
-  return getFeed().find((entry) => entry.slug === slug) ?? getRepostEntries().find((entry) => entry.slug === slug);
+  return getFeed().find((entry) => entry.slug === slug);
 }
 
 validateContent();
@@ -293,17 +290,15 @@ export function getSearchIndex(): SearchItem[] {
       kind: "post" as const,
       title: p.name,
       subtitle: p.description,
-      href: `/p/${p.slug}`,
+      href: `/stories/projects/${p.slug}`,
       keywords: `${p.language} project github`,
     })),
-  ];
-  const reels: SearchItem[] = [
     {
-      kind: "reel" as const,
+      kind: "post" as const,
       title: education.label,
       subtitle: education.description,
-      href: `/r/${education.slug}`,
-      keywords: "education",
+      href: "/stories/education",
+      keywords: "education puc minas",
     },
   ];
   const saved: SearchItem[] = getSavedBoard().cards.map((card) => ({
@@ -314,7 +309,7 @@ export function getSearchIndex(): SearchItem[] {
     // Kept short: the index ships with every page.
     keywords: [card.repost.category, card.repost.kindLabel, card.repost.authorName].filter(Boolean).join(" "),
   }));
-  return [...posts, ...reels, ...saved];
+  return [...posts, ...saved];
 }
 
 // The Updates panel: site changes and recent saves, newest first.

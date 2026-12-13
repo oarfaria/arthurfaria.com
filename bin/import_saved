@@ -214,7 +214,6 @@ function newItem(url, today) {
     insight: "",
     original_text: null,
     category: null,
-    show_in_feed: false,
     status: "draft",
     saved_at: today,
   };

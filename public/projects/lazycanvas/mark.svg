@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<rect width="100" height="100" fill="#1a1b26"/>
+<g fill="#9ece6a" stroke="#9ece6a" stroke-width="0.9" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="20" font-weight="bold">
+<text x="2.0" y="16.9" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs"> _      </text>
+<text x="2.0" y="35.9" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">| | ___ </text>
+<text x="2.0" y="54.9" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">| |/ __|</text>
+<text x="2.0" y="73.9" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">| | (__ </text>
+<text x="2.0" y="92.9" xml:space="preserve" textLength="96.0" lengthAdjust="spacingAndGlyphs">|_|\___|</text>
+</g>
+</svg>

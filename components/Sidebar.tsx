@@ -15,7 +15,7 @@ import {
   ReelsIcon,
   SavedIcon,
   SearchIcon,
-  UpdatesIcon,
+  // UpdatesIcon,
 } from "./NavIcons";
 
 type NavKey = "home" | "reels" | "search" | "messages" | "updates" | "saved" | "profile";
@@ -37,12 +37,14 @@ const NAV_ITEMS: NavItem[] = [
   { key: "reels", label: "Reels", Icon: ReelsIcon, href: "/reels" },
   { key: "search", label: "Search", Icon: SearchIcon, href: null, action: "search" },
   { key: "messages", label: "Messages", Icon: MessagesIcon, href: null, action: "messages" },
-  { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null, action: "updates" },
+  // Updates is off for now, too many icons for what it shows; uncomment it,
+  // its MOBILE_KEYS entry and <UpdatesPanel /> in app/layout.tsx to bring it back.
+  // { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null, action: "updates" },
   { key: "saved", label: "Saved", Icon: SavedIcon, href: "/saved" },
   { key: "profile", label: "Profile", href: "/" },
 ];
 
-const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", "updates", "messages", "profile"];
+const MOBILE_KEYS: NavKey[] = ["home", "reels", "search", /* "updates", */ "messages", "profile"];
 
 const MORE_LINKS = [
   { label: "X", href: profile.xUrl },
