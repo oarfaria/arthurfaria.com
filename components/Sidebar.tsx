@@ -201,7 +201,9 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
   return (
     <div
       ref={ref}
-      className={compact ? "relative" : "relative w-full"}
+      // Not positioned on phones: a positioned wrapper would paint over the
+      // reels' comment sheet (each reel is its own stacking context).
+      className={compact ? undefined : "relative w-full"}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
       }}
@@ -221,7 +223,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
       </button>
       {open && (
         <div
-          className={`absolute bottom-full mb-2 w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#262626] py-2 shadow-2xl ${compact ? "right-0" : "left-0"}`}
+          className={`w-52 overflow-hidden rounded-2xl border border-white/10 bg-[#262626] py-2 shadow-2xl ${compact ? "fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50" : "absolute bottom-full left-0 mb-2"}`}
         >
           {MORE_LINKS.map((link) => (
             <a
