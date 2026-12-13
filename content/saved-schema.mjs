@@ -7,7 +7,7 @@ export const STATUSES = ["draft", "published"];
 
 // Fields the script may fill in or refresh. `title` and `insight` are
 // editorial — written by hand and never touched by the script.
-export const ENRICHED_FIELDS = ["author", "author_url", "kind", "poster_url", "media_url", "media_count", "original_text"];
+export const ENRICHED_FIELDS = ["author", "author_url", "kind", "poster_url", "media_url", "media_count", "original_text", "colors"];
 
 // Of those, fields that are only ever filled in, never overwritten by
 // --refresh (e.g. a hand-set `kind: thread`).
@@ -62,6 +62,9 @@ export function validateSavedItems(data) {
     if (!STATUSES.includes(item.status)) errors.push(`${at}: status must be draft or published`);
     if (item.media_count != null && !(Number.isInteger(item.media_count) && item.media_count >= 0)) {
       errors.push(`${at}: media_count must be a whole number`);
+    }
+    if (item.colors != null && !(Array.isArray(item.colors) && item.colors.length && item.colors.every((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)))) {
+      errors.push(`${at}: colors must be a list of #rrggbb colours`);
     }
     if (!isDate(item.saved_at)) errors.push(`${at}: saved_at must be YYYY-MM-DD`);
     for (const key of ["title", "insight", "original_text", "author", "category"]) {

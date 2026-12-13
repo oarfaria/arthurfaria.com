@@ -22,6 +22,8 @@ export interface SavedItem {
   title: string;
   insight: string;
   original_text: string | null;
+  // The thumbnail's vivid colours, for the reel's moving background.
+  colors: string[] | null;
   category: string | null;
   status: "draft" | "published";
   saved_at: string;
@@ -42,6 +44,7 @@ function load(): SavedItem[] {
     title: "",
     insight: "",
     original_text: null,
+    colors: null,
     category: null,
     ...item,
     kind: item.kind ?? DEFAULT_KIND[item.source as SavedSource],
