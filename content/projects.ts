@@ -95,6 +95,8 @@ export const projects: Project[] = [
     language: "Go",
     github: "https://github.com/oarfaria/lazycanvas",
     theme: { background: "#1a1b26", foreground: "#c0caf5" },
+    // The logo is wide; the stories' round avatar gets "lc" in the same ASCII.
+    avatar: { src: media("lazycanvas", "mark.svg"), alt: "lazycanvas" },
     cover: {
       layout: "logo",
       logo: { src: media("lazycanvas", "logo.svg"), alt: "lazycanvas" },
