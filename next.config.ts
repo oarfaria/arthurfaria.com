@@ -9,8 +9,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/": ["./content/saved.yaml"],
     "/**": ["./content/saved.yaml"],
-    // Only the share image draws text with these.
-    "/opengraph-image": ["./assets/fonts/**"],
+    // Only the share images draw text with these; the site's also draws the
+    // projects' logos.
+    "/opengraph-image": ["./assets/fonts/**", "./public/projects/*/logo.*"],
+    "/profile/opengraph-image": ["./assets/fonts/**"],
+    "/profile/twitter-image": ["./assets/fonts/**"],
   },
   redirects() {
     return [
