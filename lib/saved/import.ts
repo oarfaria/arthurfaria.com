@@ -72,15 +72,20 @@ export function idFor(url: string): string {
   return crypto.createHash("sha1").update(url).digest("hex").slice(0, 10);
 }
 
+// The named entities pages put in titles and descriptions. &amp; goes last,
+// so "&amp;mdash;" stays the text "&mdash;".
+const ENTITIES: Record<string, string> = {
+  quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ",
+  mdash: "—", ndash: "–", hellip: "…", middot: "·", bull: "•",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", laquo: "«", raquo: "»",
+  copy: "©", reg: "®", trade: "™",
+};
+
 function decodeEntities(text: string): string {
   return text
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
+    .replace(/&([a-z]+);/gi, (match, name: string) => (name.toLowerCase() === "amp" ? match : ENTITIES[name.toLowerCase()] ?? match))
     .replace(/&amp;/g, "&");
 }
 
