@@ -47,7 +47,7 @@ const NAV_ITEMS: NavItem[] = [
   // its MOBILE_KEYS entry and <UpdatesPanel /> in app/layout.tsx to bring it back.
   // { key: "updates", label: "Updates", Icon: UpdatesIcon, href: null, action: "updates" },
   { key: "saved", label: "Saved", Icon: SavedIcon, href: "/saved" },
-  { key: "profile", label: "Profile", href: "/" },
+  { key: "profile", label: "Profile", href: "/profile" },
 ];
 
 // Instagram's order on phones: Home, Messages, Reels, Search, Profile.
@@ -62,7 +62,8 @@ const MORE_LINKS = [
 function activeKeysFor(pathname: string, messagesOpen: boolean, searchOpen: boolean, updatesOpen: boolean): NavKey[] {
   const keys: NavKey[] = [];
   // `/p/*` is a post, usually a modal over the profile.
-  if (pathname === "/" || pathname.startsWith("/p/")) keys.push("home", "profile");
+  if (pathname === "/") keys.push("home");
+  else if (pathname === "/profile" || pathname.startsWith("/p/")) keys.push("profile");
   else if (pathname === "/reels" || pathname.startsWith("/r/")) keys.push("reels");
   else if (pathname === "/saved" || pathname.startsWith("/saved/")) keys.push("saved");
   // The DM panel opens over the page, which stays current.

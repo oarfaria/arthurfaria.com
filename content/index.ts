@@ -3,7 +3,7 @@ import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { videoThumbnail } from "./media";
 import { getPublishedSaved, type SavedItem } from "./saved";
-import type { Experience, FeedEntry, GridTile, Highlight, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
+import type { Experience, FeedEntry, GridTile, Highlight, MuralCard, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
 
 export type * from "./types";
 import type { SearchItem } from "@/lib/search";
@@ -251,6 +251,69 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   ];
   // Pinned tiles open the grid, like Instagram's (a stable sort keeps the rest in order).
   return [...tiles.filter((t) => t.pinned), ...tiles.filter((t) => !t.pinned)];
+}
+
+// How long a saved item counts as new on the mural.
+const NEW_DAYS = 30;
+
+function isRecent(savedAt: string): boolean {
+  return Date.now() - new Date(`${savedAt}T00:00:00Z`).getTime() <= NEW_DAYS * 86_400_000;
+}
+
+// The home mural: saved items, projects and posts taken in turn, so every
+// stretch of it mixes the three. Saved items open their reel.
+export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
+  const saved = getPublishedSaved().map((item): MuralCard => {
+    const repost = toRepost(item);
+    return {
+      key: `saved-${item.id}`,
+      kind: "saved",
+      href: `/r/${item.slug}`,
+      external: false,
+      title: item.title,
+      meta: `${repost.authorName} · ${repost.sourceLabel}`,
+      image: item.poster_url,
+      newKey: isRecent(item.saved_at) ? item.id : undefined,
+    };
+  });
+  // Projects open their story; experiences, their post. Both draw the cover.
+  const projectCards = [
+    ...projects.map((p): MuralCard => ({
+      key: `project-${p.slug}`,
+      kind: "project",
+      href: `/stories/projects/${p.slug}`,
+      external: false,
+      title: p.name,
+      meta: p.language ? `Project · ${p.language}` : "Project",
+      image: null,
+      project: { name: p.name, theme: p.theme, cover: p.cover },
+    })),
+    ...getPosts().map((p): MuralCard => ({
+      key: `experience-${p.slug}`,
+      kind: "project",
+      href: `/p/${p.slug}`,
+      external: false,
+      title: p.name,
+      meta: "Experience",
+      image: null,
+      project: { name: p.name, theme: p.theme, cover: p.cover },
+    })),
+  ];
+  const posts = articles.map((a, i): MuralCard => ({
+    key: `post-${i}-${a.link}`,
+    kind: "post",
+    href: a.link,
+    external: true,
+    title: a.title,
+    meta: "Substack",
+    image: a.image,
+  }));
+  const lists = [saved, projectCards, posts];
+  const cards: MuralCard[] = [];
+  for (let i = 0; cards.length < saved.length + projectCards.length + posts.length; i++) {
+    for (const list of lists) if (list[i]) cards.push(list[i]);
+  }
+  return cards;
 }
 
 // The Reels tab: what I saved, with my take. Each tile opens its reel.

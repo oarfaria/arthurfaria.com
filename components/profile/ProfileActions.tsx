@@ -74,7 +74,7 @@ export function CopyLinkButton({ className = "" }: { className?: string }) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(window.location.origin + "/");
+      await navigator.clipboard.writeText(window.location.origin + "/profile");
       setCopied(true);
     } catch {
       // Clipboard can be blocked (insecure context, permissions): no-op.

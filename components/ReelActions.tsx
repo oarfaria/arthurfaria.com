@@ -148,7 +148,7 @@ function MoreMenu({ slug, onToast }: { slug: string; onToast: (m: string) => voi
           >
             Copy link
           </button>
-          <Link href="/" className={item} onClick={() => setOpen(false)}>
+          <Link href="/profile" className={item} onClick={() => setOpen(false)}>
             Go to profile
           </Link>
         </div>

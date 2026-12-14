@@ -9,8 +9,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/": ["./content/saved.yaml"],
     "/**": ["./content/saved.yaml"],
-    // Only the share image draws text with these.
-    "/opengraph-image": ["./assets/fonts/**"],
+    // Only the share images draw text with these; the site's also draws the
+    // projects' logos.
+    "/opengraph-image": ["./assets/fonts/**", "./public/projects/*/logo.*"],
+    "/profile/opengraph-image": ["./assets/fonts/**"],
+    "/profile/twitter-image": ["./assets/fonts/**"],
   },
   redirects() {
     return [
@@ -26,6 +29,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/r/puc-minas", destination: "/stories/education", permanent: true },
+      // The profile moved to /profile when the mural became the home page;
+      // its tabs (?tab=…) follow it, the query carried along.
+      { source: "/", has: [{ type: "query", key: "tab" }], destination: "/profile", permanent: true },
     ];
   },
 };

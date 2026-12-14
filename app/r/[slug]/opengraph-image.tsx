@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { getFeedEntryBySlug } from "@/content";
 import { profile } from "@/content/profile";
 import { AF_PATH, BRAND_INK } from "@/lib/brand";
+import { remoteImage } from "@/lib/og";
 
 export const alt = "Saved by Arthur Faria";
 export const size = { width: 1200, height: 630 };
@@ -11,20 +12,6 @@ export const contentType = "image/png";
 
 const MUTED = "#A8B3BE";
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
-
-// The original's own picture, inlined so a slow or missing one can't break
-// the card: without it, the card shows the source's name instead.
-async function posterData(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    const type = response.headers.get("content-type") ?? "";
-    if (!response.ok || !/^image\/(png|jpe?g|gif)/.test(type)) return null;
-    return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 function clip(text: string, max: number) {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
@@ -38,7 +25,7 @@ export default async function SavedImage({ params }: { params: Promise<{ slug: s
   const [black, regular, poster] = await Promise.all([
     readFile(join(process.cwd(), "assets/fonts/Roboto-Black.ttf")),
     readFile(join(process.cwd(), "assets/fonts/Roboto-Regular.ttf")),
-    posterData(repost?.posterUrl ?? null),
+    remoteImage(repost?.posterUrl ?? null),
   ]);
   const title = repost?.title ?? "Saved by Arthur Faria";
   const from = repost ? (repost.handle ? `${repost.authorName} · ${repost.handle}` : repost.authorName) : "";

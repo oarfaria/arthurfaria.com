@@ -232,3 +232,64 @@ body {
   .story-enter-next, .story-enter-prev { animation: none; }
   .aurora > .aurora-a, .aurora > .aurora-b, .aurora > .aurora-c { animation: none; }
 }
+
+/* Home mural (components/mural): each card leans back as it nears the top or
+   the bottom of the screen, as if the wall curved away, and stands flat in
+   the middle. Driven by scroll alone, where the browser supports it.
+   Longhands only: the minifier drops a shorthand with no name. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mural-card {
+      --mural-tilt: 16deg;
+      transform-origin: 50% 50%;
+      animation-name: mural-curve;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    @media (max-width: 767px) {
+      .mural-card { --mural-tilt: 9deg; }
+    }
+  }
+}
+@keyframes mural-curve {
+  0% { opacity: 0.35; transform: perspective(1100px) rotateX(var(--mural-tilt)) scale(0.92); }
+  30%, 70% { opacity: 1; transform: perspective(1100px) rotateX(0deg) scale(1); }
+  100% { opacity: 0.35; transform: perspective(1100px) rotateX(calc(var(--mural-tilt) * -1)) scale(0.92); }
+}
+
+/* The mural's sky: two layers of faint stars, twinkling out of step. */
+.mural-sky > span {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  animation-name: mural-twinkle;
+}
+.mural-sky > span:first-child {
+  background-size: 240px 240px;
+  background-image:
+    radial-gradient(1px 1px at 30px 40px, var(--subtle), transparent),
+    radial-gradient(1px 1px at 150px 110px, var(--subtle), transparent),
+    radial-gradient(1.5px 1.5px at 200px 200px, var(--subtle), transparent),
+    radial-gradient(1px 1px at 90px 180px, var(--subtle), transparent);
+}
+.mural-sky > span:last-child {
+  background-size: 330px 330px;
+  background-image:
+    radial-gradient(1px 1px at 70px 260px, var(--subtle), transparent),
+    radial-gradient(1.5px 1.5px at 260px 60px, var(--subtle), transparent),
+    radial-gradient(1px 1px at 180px 300px, var(--subtle), transparent);
+  animation-delay: -3s;
+  animation-duration: 8s;
+}
+@keyframes mural-twinkle {
+  from { opacity: 0.25; }
+  to { opacity: 0.8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mural-sky > span { animation-name: none; opacity: 0.5; }
+}
