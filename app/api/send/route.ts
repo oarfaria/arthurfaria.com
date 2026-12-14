@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   try {
     const { data, error } = await resend.emails.send({
-      from: 'Portfolio <onboarding@resend.dev>',
+      from: "AF's thought wall <onboarding@resend.dev>",
       to: [personalEmail!],
       subject: `Message from: ${name}`,
       // Replies go straight to the sender.

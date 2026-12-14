@@ -22,7 +22,7 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "AF - Portfolio",
+  title: "AF's thought wall",
   description: "Something in between breaking and building things",
   openGraph: {
     siteName: "Arthur Faria",
