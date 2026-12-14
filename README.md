@@ -185,8 +185,8 @@ Everything on the site lives in [`content/`](content), typed and validated when 
 
 Saved items live in Supabase (`saved_items` and `saved_categories`) and are edited in the panel at `/admin`. Only the owner gets in: the sign-in page emails a one-time link to `PERSONAL_EMAIL`, valid for 15 minutes, and the session lasts 30 days.
 
-1. **Novo**: paste a link. The panel fetches the author, original text, thumbnail and its colours (oEmbed for X and YouTube, Open Graph tags for everything else) and shows the card as the mural will draw it.
-2. Write the title and why you saved it, pick a category, then **Publicar**, or **Salvar rascunho** to finish later.
+1. **New**: paste a link. The panel fetches the author, original text, thumbnail and its colours (oEmbed for X and YouTube, Open Graph tags for everything else) and shows the card as the mural will draw it.
+2. Write the title and why you saved it, pick a category, then **Publish**, or **Save draft** to finish later.
 3. The site shows the change on its next visit; no deploy needed.
 
 Categories have a colour from a fixed palette of eight (`lib/categories.ts`), shown on the `/saved` filters. Their order in the panel is the filters' order. A link can only be saved once, and a category with items can't be deleted.
