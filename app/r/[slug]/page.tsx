@@ -14,7 +14,7 @@ function describe(entry: FeedEntry): { title: string; description: string } {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const entry = getFeedEntryBySlug(slug);
+  const entry = await getFeedEntryBySlug(slug);
   if (!entry) return {};
   const { title, description } = describe(entry);
   return {
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ReelPage({ params }: Props) {
   const { slug } = await params;
-  const entry = getFeedEntryBySlug(slug);
+  const entry = await getFeedEntryBySlug(slug);
   if (!entry) notFound();
   return <FeedPage initial={entry} />;
 }

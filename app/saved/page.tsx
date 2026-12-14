@@ -23,10 +23,10 @@ function formatDate(date: string): string {
   );
 }
 
-// Static: saved.yaml only changes with a deploy. Filters live in the URL and
+// Static, rebuilt when the panel changes a saved item. Filters live in the URL and
 // are applied on the client.
-export default function SavedPage() {
-  const board = getSavedBoard();
+export default async function SavedPage() {
+  const board = await getSavedBoard();
   const count = board.cards.length;
 
   return (

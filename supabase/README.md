@@ -1,12 +1,13 @@
 # Database
 
-The Supabase schema (likes and comments) is versioned here as plain SQL, in a
-single migration that describes the whole database.
+The Supabase schema is versioned here as plain SQL, one migration per change.
 
 | File | What it does |
 |---|---|
 | `migrations/20261211000000_init.sql` | Everything: `reel_likes` with `increment_like` / `decrement_like`; `reel_comments` with replies (`parent_id`, one level deep, enforced by a trigger), `like_count`, `is_author`, `pinned` and `hidden`; `reel_comment_likes` (one like per visitor) with `like_comment` / `unlike_comment`; and `visible_comment_counts`. |
 | `rollbacks/20261211000000_init.down.sql` | Drops all of it, data included. Back up first. |
+| `migrations/20261214000000_saved_items.sql` | The saved items and their categories (`saved_items`, `saved_categories`, edited at `/admin`), seeded with what `content/saved.yaml` had; and the admin's sign-in (`admin_login_tokens`, `admin_sessions`, hashes only). |
+| `rollbacks/20261214000000_saved_items.down.sql` | Drops those four tables, data included. Back up first. |
 
 ## Access
 

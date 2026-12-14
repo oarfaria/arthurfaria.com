@@ -27,8 +27,8 @@ function shuffle<T>(items: T[]): T[] {
 
 // The reels feed, shared by `/reels` and `/r/[slug]`: everything I saved, in
 // a new random order each visit. A reel's own link always opens on it.
-export function FeedPage({ initial }: { initial?: FeedEntry } = {}) {
-  const rest = shuffle(getFeed().filter((entry) => entry.reelId !== initial?.reelId));
+export async function FeedPage({ initial }: { initial?: FeedEntry } = {}) {
+  const rest = shuffle((await getFeed()).filter((entry) => entry.reelId !== initial?.reelId));
   const feed = initial ? [initial, ...rest] : rest;
 
   if (feed.length === 0) {

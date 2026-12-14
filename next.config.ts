@@ -3,12 +3,7 @@ import type { NextConfig } from "next";
 import { projects } from "./content/projects";
 
 const nextConfig: NextConfig = {
-  // content/saved.yaml is read with fs at render time (content/saved.ts) by
-  // every route that loads content (the profile's ISR, the dynamic feed);
-  // make sure it ships with their server functions.
   outputFileTracingIncludes: {
-    "/": ["./content/saved.yaml"],
-    "/**": ["./content/saved.yaml"],
     // Only the share images draw text with these; the site's also draws the
     // projects' logos.
     "/opengraph-image": ["./assets/fonts/**", "./public/projects/*/logo.*"],

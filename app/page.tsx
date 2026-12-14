@@ -22,7 +22,7 @@ export default async function HomePage() {
   const articles = await getSubstackPosts(12, {
     onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
   });
-  const cards = getMuralCards(articles);
+  const cards = await getMuralCards(articles);
 
   return (
     <>

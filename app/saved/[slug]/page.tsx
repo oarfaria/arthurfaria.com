@@ -7,16 +7,15 @@ import { OG_IMAGES, TWITTER } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-// Every published item is prerendered; anything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getSavedSlugs().map((slug) => ({ slug }));
+// Published items are prerendered at build; one published later from the
+// panel is rendered on its first visit. Anything else is a 404.
+export async function generateStaticParams() {
+  return (await getSavedSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const detail = getSavedDetail(slug);
+  const detail = await getSavedDetail(slug);
   if (!detail) return {};
   const { repost } = detail.card;
   const title = `${repost.title} · saved by Arthur Faria`;
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SavedItemPage({ params }: Props) {
   const { slug } = await params;
-  const detail = getSavedDetail(slug);
+  const detail = await getSavedDetail(slug);
   if (!detail) notFound();
   return (
     <>

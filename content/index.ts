@@ -2,7 +2,7 @@ import { education } from "./education";
 import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { videoThumbnail } from "./media";
-import { getPublishedSaved, type SavedItem } from "./saved";
+import { getPublishedSaved, getSavedCategories, type SavedItem } from "./saved";
 import type { Experience, FeedEntry, GridTile, Highlight, MuralCard, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
 
 export type * from "./types";
@@ -19,19 +19,17 @@ function validateContent() {
   // Slugs go into URLs and next.config.ts's redirect pattern as they are.
   const badSlug = postSlugs.find((slug) => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug));
   if (badSlug) throw new Error(`Post slug "${badSlug}" must be kebab-case`);
-  const reels = getFeed();
-  const reelSlugs = reels.map((entry) => entry.slug);
-  const duplicateReel = reelSlugs.find((slug, i) => reelSlugs.indexOf(slug) !== i);
-  if (duplicateReel) throw new Error(`Duplicate reel slug "${duplicateReel}"`);
-  // Reels, posts and stories share the likes/comments tables, so their ids
-  // must not collide.
+  // Posts and stories share the likes/comments tables with the saved items'
+  // reels, so their ids must not collide. Saved reels are "saved-<id>", and
+  // the database keeps those unique.
   const reelIds = [
-    ...reels.map((entry) => entry.reelId),
     ...getPosts().map((p) => p.reelId),
     ...getHighlights().flatMap((h) => h.groups.map((g) => g.reelId)),
   ];
   const duplicateId = reelIds.find((id, i) => reelIds.indexOf(id) !== i);
   if (duplicateId) throw new Error(`Duplicate reelId "${duplicateId}"`);
+  const savedLike = reelIds.find((id) => id.startsWith("saved-"));
+  if (savedLike) throw new Error(`reelId "${savedLike}" is reserved for saved items`);
 }
 const SOURCE_LABELS: Record<SavedItem["source"], string> = {
   x: "X",
@@ -84,8 +82,8 @@ function toRepost(item: SavedItem): Repost {
 }
 
 // The reels: everything I saved, newest first (the feed shuffles them).
-export function getFeed(): FeedEntry[] {
-  return getPublishedSaved().map((item) => ({
+export async function getFeed(): Promise<FeedEntry[]> {
+  return (await getPublishedSaved()).map((item) => ({
     kind: "repost" as const,
     reelId: `saved-${item.id}`,
     slug: item.slug,
@@ -103,16 +101,12 @@ function savedBadge(item: SavedItem): string {
   return SOURCE_LABELS[item.source].toUpperCase();
 }
 
-const CATEGORY_COLORS = ["#3b82f6", "#f97316", "#22c55e", "#a855f7", "#eab308", "#ec4899", "#14b8a6", "#94a3b8"];
-
-// Everything published, newest first, for the saved board.
-export function getSavedBoard(): SavedBoard {
-  const items = getPublishedSaved();
-  const counts = new Map<string, number>();
-  for (const item of items) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-  const categories = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([name], i) => ({ name, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }));
+// Everything published, newest first, for the saved board. Its filters are
+// the categories in use, in the panel's order and with their own colours.
+export async function getSavedBoard(): Promise<SavedBoard> {
+  const [items, allCategories] = await Promise.all([getPublishedSaved(), getSavedCategories()]);
+  const used = new Set(items.map((item) => item.category));
+  const categories = allCategories.filter((c) => used.has(c.name)).map(({ name, color }) => ({ name, color }));
   return {
     cards: items.map((item) => ({
       id: item.id,
@@ -128,8 +122,8 @@ export function getSavedBoard(): SavedBoard {
   };
 }
 
-export function getSavedDetail(slug: string): SavedDetail | undefined {
-  const { cards } = getSavedBoard();
+export async function getSavedDetail(slug: string): Promise<SavedDetail | undefined> {
+  const { cards } = await getSavedBoard();
   const index = cards.findIndex((card) => card.slug === slug);
   if (index === -1) return undefined;
   return {
@@ -142,8 +136,8 @@ export function getSavedDetail(slug: string): SavedDetail | undefined {
   };
 }
 
-export function getSavedSlugs(): string[] {
-  return getPublishedSaved().map((item) => item.slug);
+export async function getSavedSlugs(): Promise<string[]> {
+  return (await getPublishedSaved()).map((item) => item.slug);
 }
 
 // An experience drawn as a post: the same carousel as a project's.
@@ -262,8 +256,8 @@ function isRecent(savedAt: string): boolean {
 
 // The home mural: saved items, projects and posts taken in turn, so every
 // stretch of it mixes the three. Saved items open their reel.
-export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
-  const saved = getPublishedSaved().map((item): MuralCard => {
+export async function getMuralCards(articles: SubstackPost[]): Promise<MuralCard[]> {
+  const saved = (await getPublishedSaved()).map((item): MuralCard => {
     const repost = toRepost(item);
     return {
       key: `saved-${item.id}`,
@@ -317,8 +311,8 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
 }
 
 // The Reels tab: what I saved, with my take. Each tile opens its reel.
-export function getReelTiles(): GridTile[] {
-  return getPublishedSaved().map((item) => ({
+export async function getReelTiles(): Promise<GridTile[]> {
+  return (await getPublishedSaved()).map((item) => ({
     key: `reel-${item.id}`,
     href: `/r/${item.slug}`,
     external: false,
@@ -334,14 +328,25 @@ export function getProjectCount(): number {
   return projects.length;
 }
 
-export function getFeedEntryBySlug(slug: string): FeedEntry | undefined {
-  return getFeed().find((entry) => entry.slug === slug);
+export async function getFeedEntryBySlug(slug: string): Promise<FeedEntry | undefined> {
+  return (await getFeed()).find((entry) => entry.slug === slug);
 }
 
 validateContent();
 
+// The root layout's search and updates read saved items on every page: if
+// the database can't be reached, they go without, not the whole site.
+async function savedCardsOrNone() {
+  try {
+    return (await getSavedBoard()).cards;
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
 // Everything the search panel can find: posts, my reels and saved items.
-export function getSearchIndex(): SearchItem[] {
+export async function getSearchIndex(): Promise<SearchItem[]> {
   const posts: SearchItem[] = [
     ...experiences.map((e) => ({
       kind: "post" as const,
@@ -365,7 +370,7 @@ export function getSearchIndex(): SearchItem[] {
       keywords: "education puc minas",
     },
   ];
-  const saved: SearchItem[] = getSavedBoard().cards.map((card) => ({
+  const saved: SearchItem[] = (await savedCardsOrNone()).map((card) => ({
     kind: "saved",
     title: card.repost.title,
     subtitle: `${card.repost.handle ?? card.repost.authorName} · ${card.repost.sourceLabel}`,
@@ -377,9 +382,9 @@ export function getSearchIndex(): SearchItem[] {
 }
 
 // The Updates panel: site changes and recent saves, newest first.
-export function getUpdates(limit = 15): UpdateItem[] {
+export async function getUpdates(limit = 15): Promise<UpdateItem[]> {
   const site: UpdateItem[] = siteUpdates.map((u) => ({ ...u, kind: "site" }));
-  const saved: UpdateItem[] = getSavedBoard().cards.map((card) => ({
+  const saved: UpdateItem[] = (await savedCardsOrNone()).map((card) => ({
     id: `saved-${card.id}`,
     kind: "saved",
     date: card.savedAt,

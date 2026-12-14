@@ -5,7 +5,7 @@ A personal portfolio presented as an Instagram Reels-style feed — the "brainro
 ## Language
 
 **Reel**:
-The atomic, full-bleed swipeable unit of the feed. Always presented in Instagram's native vertical proportions — edge-to-edge on mobile, a narrow centered ~9:16 card on desktop (never a wide arbitrary rectangle). Content inside a Reel must fit without internal scrolling, matching how a real Reels app never lets you scroll inside a single video. Every Reel is something I saved around the web (content/saved.yaml), with my take on it; the feed shuffles them on each visit.
+The atomic, full-bleed swipeable unit of the feed. Always presented in Instagram's native vertical proportions — edge-to-edge on mobile, a narrow centered ~9:16 card on desktop (never a wide arbitrary rectangle). Content inside a Reel must fit without internal scrolling, matching how a real Reels app never lets you scroll inside a single video. Every Reel is something I saved around the web (saved_items in Supabase, edited at /admin), with my take on it; the feed shuffles them on each visit.
 _Avoid_: Section, slide, page
 
 **Project Post**:

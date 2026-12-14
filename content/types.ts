@@ -105,7 +105,7 @@ export interface Education {
   videoUrl: string;
 }
 
-// Someone else's post I saved (content/saved.yaml), ready to render: plain
+// Someone else's post I saved (saved_items, edited at /admin), ready to render: plain
 // data, so client components never import the fs-based loader.
 export interface Repost {
   title: string;
@@ -123,7 +123,7 @@ export interface Repost {
   kindLabel: string;
   category: string | null;
   posterUrl: string | null;
-  // The background's colours, from the thumbnail (bin/import_saved).
+  // The background's colours, from the thumbnail (lib/saved/import.ts).
   colors: string[] | null;
   // Shown full-bleed (video/image with a thumbnail); otherwise a quote card.
   isMedia: boolean;
