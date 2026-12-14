@@ -1,34 +1,39 @@
-import { MobileNav, Sidebar } from "@/components/Sidebar";
-import { Suspense } from "react";
-import { ProfileTabs, ProfileTabsView } from "@/components/profile/ProfileTabs";
-import { ProfileHeader } from "@/components/profile/ProfileHeader";
-import { getGridTiles, getProjectCount, getReelTiles } from "@/content";
+import type { Metadata } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { MobileNav, Sidebar } from "@/components/Sidebar";
+import { Mural } from "@/components/mural/Mural";
+import { getMuralCards } from "@/content";
 import { getSubstackPosts } from "@/lib/substack";
+import { OG_IMAGES, TWITTER } from "@/lib/site";
 
-// Static profile, refreshed hourly so new Substack posts show up.
+const description = "What I saved from other people, my projects and my posts, all on one wall.";
+
+// The home page: the mural. The site's title and share card come from the layout.
+export const metadata: Metadata = {
+  description,
+  openGraph: { description, url: "/", siteName: "Arthur Faria", type: "website", images: OG_IMAGES },
+  twitter: { ...TWITTER, description },
+};
+
+// Refreshed hourly, like the profile, so new Substack posts show up.
 export const revalidate = 3600;
 
-export default async function ProfilePage() {
-  // At build an outage just ships an empty grid; on revalidation it throws so
-  // Next keeps the last good page.
-  const articles = await getSubstackPosts(6, {
+export default async function HomePage() {
+  const articles = await getSubstackPosts(12, {
     onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
   });
-  const tiles = getGridTiles(articles);
-  const reels = getReelTiles();
+  const cards = getMuralCards(articles);
 
   return (
     <>
       <Sidebar />
+      <div aria-hidden="true" className="mural-sky pointer-events-none fixed inset-0 -z-10">
+        <span />
+        <span />
+      </div>
       <main className="min-h-dvh pb-24 md:pb-12 md:pl-[76px]">
-        <div className="mx-auto flex max-w-[935px] flex-col gap-8 px-4 pt-6 md:gap-12 md:px-5 md:pt-12">
-          <ProfileHeader projectCount={getProjectCount()} />
-          {/* The page is static; the tab comes from `?tab=` on the client. */}
-          <Suspense fallback={<ProfileTabsView tab="posts" tiles={tiles} reels={reels} />}>
-            <ProfileTabs tiles={tiles} reels={reels} />
-          </Suspense>
-        </div>
+        <h1 className="sr-only">Mural</h1>
+        <Mural cards={cards} />
       </main>
       <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
         <MobileNav />
