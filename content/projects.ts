@@ -12,7 +12,7 @@ export const projects: Project[] = [
     reelId: "project-arthurfaria-com",
     slug: "arthurfaria-com",
     name: "arthurfaria.com",
-    description: "Personal portfolio built as a brainrot experience.",
+    description: "Where I pin what I build, write and save.",
     language: "TypeScript",
     github: "https://github.com/oarfaria/arthurfaria.com",
     theme: { background: "#0C1014", foreground: "#ffffff" },
@@ -20,7 +20,7 @@ export const projects: Project[] = [
     cover: {
       layout: "logo",
       logo: { src: media("arthurfaria-com", "logo.svg"), alt: "arthurfaria.com" },
-      tagline: "You are here. A portfolio you scroll.",
+      tagline: "You are here. A wall you scroll.",
     },
     coverScene: "arthurfaria-cover",
     slides: [
