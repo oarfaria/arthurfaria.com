@@ -62,6 +62,9 @@ export function toSavedItem(row: Row): SavedItem {
   };
 }
 
+// unstable_cache, not "use cache": the replacement needs cacheComponents,
+// which this app doesn't enable (it would change how every route renders).
+
 // What the site shows: published items with an insight, newest first.
 export const getPublishedSaved = unstable_cache(
   async (): Promise<SavedItem[]> => {

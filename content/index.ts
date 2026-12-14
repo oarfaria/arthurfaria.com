@@ -334,6 +334,17 @@ export async function getFeedEntryBySlug(slug: string): Promise<FeedEntry | unde
 
 validateContent();
 
+// The root layout's search and updates read saved items on every page: if
+// the database can't be reached, they go without, not the whole site.
+async function savedCardsOrNone() {
+  try {
+    return (await getSavedBoard()).cards;
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
 // Everything the search panel can find: posts, my reels and saved items.
 export async function getSearchIndex(): Promise<SearchItem[]> {
   const posts: SearchItem[] = [
@@ -359,7 +370,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
       keywords: "education puc minas",
     },
   ];
-  const saved: SearchItem[] = (await getSavedBoard()).cards.map((card) => ({
+  const saved: SearchItem[] = (await savedCardsOrNone()).map((card) => ({
     kind: "saved",
     title: card.repost.title,
     subtitle: `${card.repost.handle ?? card.repost.authorName} · ${card.repost.sourceLabel}`,
@@ -373,7 +384,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
 // The Updates panel: site changes and recent saves, newest first.
 export async function getUpdates(limit = 15): Promise<UpdateItem[]> {
   const site: UpdateItem[] = siteUpdates.map((u) => ({ ...u, kind: "site" }));
-  const saved: UpdateItem[] = (await getSavedBoard()).cards.map((card) => ({
+  const saved: UpdateItem[] = (await savedCardsOrNone()).map((card) => ({
     id: `saved-${card.id}`,
     kind: "saved",
     date: card.savedAt,
