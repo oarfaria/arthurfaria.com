@@ -37,8 +37,9 @@ export async function sendLoginLink(email: string): Promise<void> {
   if (!owner || email.trim().toLowerCase() !== owner) return;
 
   const since = new Date(Date.now() - 3_600_000).toISOString();
-  const { count } = await supabase.from("admin_login_tokens").select("token_hash", { count: "exact", head: true }).gte("created_at", since);
-  if ((count ?? 0) >= LINKS_PER_HOUR) return;
+  const { count, error: countError } = await supabase.from("admin_login_tokens").select("token_hash", { count: "exact", head: true }).gte("created_at", since);
+  // No count, no link: a failed check must not lift the limit.
+  if (countError || count === null || count >= LINKS_PER_HOUR) return;
 
   const token = newToken();
   const expires = new Date(Date.now() + LINK_MINUTES * 60_000).toISOString();

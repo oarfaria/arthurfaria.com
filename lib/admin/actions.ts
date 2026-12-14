@@ -24,7 +24,12 @@ const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim()
 // ---------------------------------------------------------------- sign-in
 
 export async function requestLink(_: FormState, form: FormData): Promise<FormState> {
-  await sendLoginLink(text(form, "email"));
+  try {
+    await sendLoginLink(text(form, "email"));
+  } catch (error) {
+    // Same answer either way, so a failure doesn't reveal the owner's address.
+    console.error(error);
+  }
   return { ok: "If that's the panel's email, the link is on its way. It works for 15 minutes." };
 }
 
@@ -112,7 +117,7 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
   });
   if (error) return { error: `Couldn't save: ${error.message}` };
   refreshSite();
-  redirect(`/admin/${id}?saved=1`);
+  redirect(`/admin/${id}?saved=${fields.status === "published" && !enriched.kind ? "no-details" : "1"}`);
 }
 
 export async function updateSaved(id: string, _: FormState, form: FormData): Promise<FormState> {
@@ -131,15 +136,21 @@ export async function updateSaved(id: string, _: FormState, form: FormData): Pro
 
 export async function refetchSaved(id: string): Promise<FormState> {
   await requireAdmin();
-  const { data: item } = await supabase.from("saved_items").select("source, source_url").eq("id", id).single();
+  const { data: item } = await supabase.from("saved_items").select("source, source_url, kind").eq("id", id).single();
   if (!item) return { error: "Item not found." };
-  const fetched: Partial<LinkDetails> = await fetchLinkDetails(item.source_url, item.source);
-  delete fetched.suggested_title;
-  const details = fetched as Omit<LinkDetails, "suggested_title">;
-  if (!details.kind) return { error: "The link didn't respond. Try again later." };
+  const fetched = await fetchLinkDetails(item.source_url, item.source);
+  if (!fetched.kind) return { error: "The link didn't respond. Try again later." };
+  // Only what came back: a thumbnail that timed out doesn't wipe the stored
+  // one, and a kind already set stays.
+  const changes: Record<string, unknown> = {};
+  for (const key of ["author", "author_url", "poster_url", "original_text", "colors"] as const) {
+    if (fetched[key]) changes[key] = fetched[key];
+  }
+  if (fetched.media_count) changes.media_count = fetched.media_count;
+  if (!item.kind) changes.kind = fetched.kind;
   const { error } = await supabase
     .from("saved_items")
-    .update({ ...details, updated_at: new Date().toISOString() })
+    .update({ ...changes, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (error) return { error: error.message };
   refreshSite();
@@ -148,7 +159,8 @@ export async function refetchSaved(id: string): Promise<FormState> {
 
 export async function deleteSaved(id: string): Promise<void> {
   await requireAdmin();
-  await supabase.from("saved_items").delete().eq("id", id);
+  const { error } = await supabase.from("saved_items").delete().eq("id", id);
+  if (error) throw new Error(`Couldn't delete: ${error.message}`);
   refreshSite();
   redirect("/admin");
 }
@@ -181,7 +193,8 @@ export async function renameCategory(id: string, _: FormState, form: FormData): 
 export async function setCategoryColor(id: string, color: string): Promise<void> {
   await requireAdmin();
   if (!isPaletteColor(color)) return;
-  await supabase.from("saved_categories").update({ color }).eq("id", id);
+  const { error } = await supabase.from("saved_categories").update({ color }).eq("id", id);
+  if (error) throw new Error(`Couldn't change the colour: ${error.message}`);
   refreshSite();
 }
 
@@ -196,8 +209,10 @@ export async function moveCategory(id: string, direction: -1 | 1): Promise<void>
   // Renumber in order first, so equal positions can't stall a swap.
   const order = data.map((c) => c.id);
   [order[index], order[index + direction]] = [order[index + direction], order[index]];
-  await Promise.all(order.map((cid, position) => supabase.from("saved_categories").update({ position }).eq("id", cid)));
+  const results = await Promise.all(order.map((cid, position) => supabase.from("saved_categories").update({ position }).eq("id", cid)));
   refreshSite();
+  const failed = results.find((r) => r.error);
+  if (failed) throw new Error(`Couldn't reorder: ${failed.error!.message}`);
 }
 
 export async function deleteCategory(id: string): Promise<FormState> {
