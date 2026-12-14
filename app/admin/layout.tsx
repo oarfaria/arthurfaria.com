@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // The owner's panel for saved items. Never indexed, always rendered per
 // request (it reads the session cookie).
 export const metadata: Metadata = {
-  title: "Painel · arthurfaria.com",
+  title: "Panel · arthurfaria.com",
   robots: { index: false, follow: false },
 };
 

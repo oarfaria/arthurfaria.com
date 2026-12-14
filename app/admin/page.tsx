@@ -18,13 +18,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <AdminHeader
-        title="Salvos"
+        title="Saved"
         action={
           <div className="flex items-center gap-4 text-sm font-semibold">
-            <Link href="/admin/categories">Categorias</Link>
+            <Link href="/admin/categories">Categories</Link>
             <form action={leave}>
               <button type="submit" className="text-muted">
-                Sair
+                Sign out
               </button>
             </form>
           </div>
@@ -34,14 +34,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <form action="/admin" className="contents">
           {search.status && <input type="hidden" name="status" value={search.status} />}
           {search.category && <input type="hidden" name="category" value={search.category} />}
-          <input name="q" defaultValue={search.q} placeholder="Buscar título, autor ou link" className={INPUT} />
+          <input name="q" defaultValue={search.q} placeholder="Search title, author or link" className={INPUT} />
         </form>
-        <nav aria-label="Filtros" className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
+        <nav aria-label="Filters" className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
           <Link href={href(search, { status: undefined, category: undefined })} className={`${CHIP} ${!search.status && !search.category ? CHIP_ON : ""}`}>
-            Todos {items.length}
+            All {items.length}
           </Link>
           <Link href={href(search, { status: "draft", category: undefined })} className={`${CHIP} ${search.status === "draft" ? CHIP_ON : ""}`}>
-            Rascunhos {drafts}
+            Drafts {drafts}
           </Link>
           {categories.map((c) => (
             <Link key={c.id} href={href(search, { category: c.id, status: undefined })} className={`${CHIP} ${search.category === c.id ? CHIP_ON : ""}`}>
@@ -51,7 +51,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </nav>
         {drafts > 0 && !search.status && (
           <Link href={href(search, { status: "draft" })} className="text-xs font-bold text-[#f08c00]">
-            {drafts === 1 ? "1 rascunho esperando o porquê" : `${drafts} rascunhos esperando o porquê`}
+            {drafts === 1 ? "1 draft waiting for its why" : `${drafts} drafts waiting for their why`}
           </Link>
         )}
         <SavedList items={shown} search={search} />
@@ -60,7 +60,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         href="/admin/new"
         className="fixed bottom-6 right-5 flex h-13 items-center gap-2 rounded-full bg-foreground px-5 py-3.5 text-[15px] font-bold text-background shadow-[0_6px_18px_var(--shadow)]"
       >
-        <span className="text-xl leading-none">+</span> Novo
+        <span className="text-xl leading-none">+</span> New
       </Link>
     </>
   );

@@ -11,9 +11,9 @@ export function NewCategoryForm() {
   return (
     <form action={action} className="flex flex-col gap-2">
       <div className="flex gap-2">
-        <input name="name" required maxLength={40} placeholder="Nova categoria" className={INPUT} />
+        <input name="name" required maxLength={40} placeholder="New category" className={INPUT} />
         <button type="submit" disabled={pending} className={BUTTON_PRIMARY}>
-          Criar
+          Create
         </button>
       </div>
       <Message state={state} />
@@ -32,20 +32,20 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          aria-label="Trocar a cor"
+          aria-label="Change colour"
           aria-expanded={open}
           className="h-6 w-6 shrink-0 rounded-full"
           style={{ background: category.color }}
         />
         <button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 flex-col items-start text-left">
           <b className="truncate text-[15px]">{category.name}</b>
-          <span className="text-xs text-muted">{category.count === 1 ? "1 item" : `${category.count} itens`}</span>
+          <span className="text-xs text-muted">{category.count === 1 ? "1 item" : `${category.count} items`}</span>
         </button>
         <div className="flex">
-          <button type="button" disabled={first || busy} onClick={() => start(() => moveCategory(category.id, -1))} aria-label="Subir" className="h-9 w-9 text-muted disabled:opacity-30">
+          <button type="button" disabled={first || busy} onClick={() => start(() => moveCategory(category.id, -1))} aria-label="Move up" className="h-9 w-9 text-muted disabled:opacity-30">
             ↑
           </button>
-          <button type="button" disabled={last || busy} onClick={() => start(() => moveCategory(category.id, 1))} aria-label="Descer" className="h-9 w-9 text-muted disabled:opacity-30">
+          <button type="button" disabled={last || busy} onClick={() => start(() => moveCategory(category.id, 1))} aria-label="Move down" className="h-9 w-9 text-muted disabled:opacity-30">
             ↓
           </button>
         </div>
@@ -58,7 +58,7 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
                 key={color}
                 type="button"
                 disabled={busy}
-                aria-label={`Cor ${color}`}
+                aria-label={`Colour ${color}`}
                 aria-pressed={color === category.color}
                 onClick={() => start(() => setCategoryColor(category.id, color))}
                 className="h-8 w-8 rounded-full ring-offset-2 ring-offset-surface aria-pressed:ring-2 aria-pressed:ring-foreground"
@@ -69,7 +69,7 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
           <form action={rename} className="flex gap-2">
             <input name="name" defaultValue={category.name} required maxLength={40} className={INPUT} />
             <button type="submit" disabled={renaming} className={BUTTON_PRIMARY}>
-              Renomear
+              Rename
             </button>
           </form>
           <Message state={state} />
@@ -79,7 +79,7 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
             onClick={() => start(async () => setDeleteState(await deleteCategory(category.id)))}
             className="self-start text-sm font-semibold text-danger"
           >
-            Apagar categoria
+            Delete category
           </button>
           <Message state={deleteState} />
         </div>

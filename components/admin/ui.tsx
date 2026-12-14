@@ -25,9 +25,9 @@ export function CategoryTag({ name, color }: { name: string; color: string }) {
 
 export function StatusTag({ status }: { status: "draft" | "published" }) {
   return status === "published" ? (
-    <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">Publicado</span>
+    <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success">Published</span>
   ) : (
-    <span className="rounded-full bg-[#f08c00]/15 px-2 py-0.5 text-[10px] font-bold text-[#f08c00]">Rascunho</span>
+    <span className="rounded-full bg-[#f08c00]/15 px-2 py-0.5 text-[10px] font-bold text-[#f08c00]">Draft</span>
   );
 }
 
@@ -36,7 +36,7 @@ export function AdminHeader({ title, back, action }: { title: string; back?: str
     <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-separator bg-background/90 px-4 backdrop-blur-md">
       <div className="flex items-center gap-2">
         {back && (
-          <Link href={back} aria-label="Voltar" className="-ml-2 flex h-10 w-8 items-center justify-center text-2xl leading-none">
+          <Link href={back} aria-label="Back" className="-ml-2 flex h-10 w-8 items-center justify-center text-2xl leading-none">
             ‹
           </Link>
         )}

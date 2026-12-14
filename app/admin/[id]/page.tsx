@@ -12,7 +12,7 @@ export default async function EditSavedPage({ params, searchParams }: { params: 
   if (!item) notFound();
   return (
     <>
-      <AdminHeader title={item.title || "Sem título"} back="/admin" action={<DeleteSaved id={item.id} />} />
+      <AdminHeader title={item.title || "Untitled"} back="/admin" action={<DeleteSaved id={item.id} />} />
       <div className="lg:grid lg:grid-cols-[380px_1fr]">
         <aside className="hidden h-[calc(100dvh-56px)] overflow-y-auto border-r border-separator px-5 lg:block">
           <SavedList items={items} search={{}} activeId={item.id} />
@@ -20,7 +20,7 @@ export default async function EditSavedPage({ params, searchParams }: { params: 
         <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-6 pt-4 md:px-8">
           <div className="flex items-center gap-2">
             <StatusTag status={item.status} />
-            {saved && <span className="text-xs text-muted">Salvo. Escreva o porquê e publique quando quiser.</span>}
+            {saved && <span className="text-xs text-muted">Saved. Write why you saved it and publish when you're ready.</span>}
           </div>
           <EditSavedForm key={item.updated_at} item={item} categories={categories} />
         </main>

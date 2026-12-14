@@ -13,10 +13,10 @@ function CardPreview({ image, title, meta }: { image: string | null; title: stri
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" className="block max-h-56 w-full object-cover" />
       ) : (
-        <div className="flex h-28 items-center justify-center text-xs text-muted">Sem imagem</div>
+        <div className="flex h-28 items-center justify-center text-xs text-muted">No image</div>
       )}
       <div className="flex flex-col gap-0.5 px-3 py-2.5">
-        <b className="text-sm">{title || "Sem título"}</b>
+        <b className="text-sm">{title || "Untitled"}</b>
         <span className="text-xs text-muted">{meta}</span>
       </div>
     </div>
@@ -34,19 +34,19 @@ function Fields({ title, setTitle, insight, categoryId, categories }: {
   return (
     <>
       <label className="flex flex-col gap-1.5">
-        <span className={LABEL}>Título</span>
+        <span className={LABEL}>Title</span>
         <input name="title" value={title} onChange={(e) => setTitle(e.target.value)} className={`${INPUT} font-bold`} />
       </label>
       <label className="flex flex-col gap-1.5">
-        <span className={LABEL}>Por que eu salvei</span>
-        <textarea name="insight" defaultValue={insight} rows={5} placeholder="Escreve o insight aqui…" className={`${INPUT} resize-y leading-relaxed`} />
+        <span className={LABEL}>Why I saved it</span>
+        <textarea name="insight" defaultValue={insight} rows={5} placeholder="Write the insight here…" className={`${INPUT} resize-y leading-relaxed`} />
       </label>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className={`${LABEL} mb-1.5`}>Categoria</legend>
+        <legend className={`${LABEL} mb-1.5`}>Category</legend>
         <div className="flex flex-wrap gap-1.5">
           <label className={`${CHIP} cursor-pointer has-checked:border-foreground has-checked:bg-foreground has-checked:text-background`}>
             <input type="radio" name="category_id" value="" defaultChecked={!categoryId} className="sr-only" />
-            Nenhuma
+            None
           </label>
           {categories.map((c) => (
             <label
@@ -68,10 +68,10 @@ function SaveButtons({ pending, published }: { pending: boolean; published?: boo
   return (
     <div className="sticky bottom-0 -mx-4 flex gap-2.5 border-t border-separator bg-background px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 md:static md:mx-0 md:border-0 md:p-0">
       <button type="submit" name="status" value="draft" disabled={pending} className={`${BUTTON_SECONDARY} flex-1 md:flex-none`}>
-        {published ? "Voltar para rascunho" : "Salvar rascunho"}
+        {published ? "Back to draft" : "Save draft"}
       </button>
       <button type="submit" name="status" value="published" disabled={pending} className={`${BUTTON_PRIMARY} flex-1 md:flex-none`}>
-        {pending ? "Salvando…" : published ? "Salvar" : "Publicar"}
+        {pending ? "Saving…" : published ? "Save" : "Publish"}
       </button>
     </div>
   );
@@ -103,20 +103,20 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
           type="url"
           required
           inputMode="url"
-          placeholder="Cole o link aqui"
+          placeholder="Paste the link here"
           onPaste={(e) => load(e.clipboardData.getData("text"))}
           onBlur={(e) => load(e.target.value)}
           className={INPUT}
         />
       </label>
-      {loading && <p className="text-sm text-muted">Buscando os dados do link…</p>}
+      {loading && <p className="text-sm text-muted">Fetching the link's details…</p>}
       {preview && !preview.ok && <p className="text-sm text-danger">{preview.error}</p>}
-      {preview?.ok && preview.existing && <p className="text-sm text-danger">Esse link já está salvo.</p>}
+      {preview?.ok && preview.existing && <p className="text-sm text-danger">This link is already saved.</p>}
       {preview?.ok && (
         <div className="flex flex-col gap-1.5">
           <CardPreview image={preview.details.poster_url} title={title} meta={metaOf(preview.details.author, preview.url)} />
           <span className="text-xs text-muted">
-            {preview.details.kind ? "Autor, imagem e tipo vieram do link." : "O link não respondeu: dá para salvar como rascunho e buscar os dados depois."}
+            {preview.details.kind ? "Author, image and type came from the link." : "The link didn't respond: save it as a draft and fetch the details later."}
           </span>
         </div>
       )}
@@ -139,18 +139,18 @@ export function EditSavedForm({ item, categories }: { item: AdminItem; categorie
           <a href={item.source_url} target="_blank" rel="noreferrer" className="underline">
             {new URL(item.source_url).hostname.replace(/^www\./, "")}
           </a>{" "}
-          · salvo em {new Date(`${item.saved_at}T00:00:00`).toLocaleDateString("pt-BR")}
+          · saved {new Date(`${item.saved_at}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
         </p>
         <Fields title={title} setTitle={setTitle} insight={item.insight} categoryId={item.category_id} categories={categories} />
         <Message state={state} />
         <SaveButtons pending={pending} published={item.status === "published"} />
       </form>
       <aside className="flex flex-col gap-2.5">
-        <span className={LABEL}>Como aparece no site</span>
+        <span className={LABEL}>How it looks on the site</span>
         <CardPreview image={item.poster_url} title={title} meta={metaOf(item.author, item.source_url)} />
         {item.status === "published" && (
           <a href={`/r/${item.slug}`} target="_blank" rel="noreferrer" className="text-sm font-bold">
-            Abrir /r/{item.slug} ↗
+            Open /r/{item.slug} ↗
           </a>
         )}
         <button
@@ -159,7 +159,7 @@ export function EditSavedForm({ item, categories }: { item: AdminItem; categorie
           onClick={() => startRefetch(async () => setRefetchState(await refetchSaved(item.id)))}
           className={BUTTON_SECONDARY}
         >
-          {refetching ? "Buscando…" : "Buscar dados do link de novo"}
+          {refetching ? "Fetching…" : "Fetch the link's details again"}
         </button>
         <Message state={refetchState} />
       </aside>

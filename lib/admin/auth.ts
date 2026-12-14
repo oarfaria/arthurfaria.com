@@ -50,8 +50,8 @@ export async function sendLoginLink(email: string): Promise<void> {
   const { error: sendError } = await resend.emails.send({
     from: "Portfolio <onboarding@resend.dev>",
     to: [owner],
-    subject: "Entrar no painel do arthurfaria.com",
-    text: `Para entrar no painel, abra este link em até ${LINK_MINUTES} minutos:\n\n${link}\n\nSe não foi você que pediu, ignore este email.`,
+    subject: "Sign in to the arthurfaria.com panel",
+    text: `To sign in to the panel, open this link within ${LINK_MINUTES} minutes:\n\n${link}\n\nIf you didn't ask for it, ignore this email.`,
   });
   if (sendError) throw new Error(`Couldn't send the sign-in link: ${sendError.message}`);
 }

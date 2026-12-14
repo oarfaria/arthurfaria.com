@@ -8,8 +8,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Painel</h1>
-        <p className="text-sm text-muted">{token ? "Toque para entrar." : "Só o dono do site recebe o link de acesso."}</p>
+        <h1 className="text-2xl font-bold">Panel</h1>
+        <p className="text-sm text-muted">{token ? "Tap to sign in." : "Only the site's owner gets the sign-in link."}</p>
       </div>
       {token ? <EnterForm token={token} /> : <RequestLinkForm />}
     </main>

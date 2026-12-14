@@ -25,11 +25,11 @@ const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim()
 
 export async function requestLink(_: FormState, form: FormData): Promise<FormState> {
   await sendLoginLink(text(form, "email"));
-  return { ok: "Se esse for o email do painel, o link chegou. Ele vale 15 minutos." };
+  return { ok: "If that's the panel's email, the link is on its way. It works for 15 minutes." };
 }
 
 export async function enter(_: FormState, form: FormData): Promise<FormState> {
-  if (!(await signIn(text(form, "token")))) return { error: "Esse link já foi usado ou expirou. Peça outro." };
+  if (!(await signIn(text(form, "token")))) return { error: "This link was already used or has expired. Ask for another." };
   redirect("/admin");
 }
 
@@ -49,7 +49,7 @@ export async function previewLink(raw: string): Promise<Preview> {
   try {
     url = normalizeUrl(raw);
   } catch {
-    return { ok: false, error: "Isso não parece um link." };
+    return { ok: false, error: "That doesn't look like a link." };
   }
   const { data } = await supabase.from("saved_items").select("id").eq("source_url", url).maybeSingle();
   const details = await fetchLinkDetails(url, sourceOf(url));
@@ -63,7 +63,7 @@ function editorial(form: FormData) {
 }
 
 function checkPublishable(fields: ReturnType<typeof editorial>): string | null {
-  if (fields.status === "published" && (!fields.title || !fields.insight)) return "Para publicar, preencha o título e o porquê de ter salvado.";
+  if (fields.status === "published" && (!fields.title || !fields.insight)) return "To publish, fill in the title and why you saved it.";
   return null;
 }
 
@@ -85,7 +85,7 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
   try {
     url = normalizeUrl(text(form, "url"));
   } catch {
-    return { error: "Cole um link válido." };
+    return { error: "Paste a valid link." };
   }
   const fields = editorial(form);
   const problem = checkPublishable(fields);
@@ -93,7 +93,7 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
 
   const id = idFor(url);
   const { data: existing } = await supabase.from("saved_items").select("id").eq("source_url", url).maybeSingle();
-  if (existing) return { error: "Esse link já está salvo." };
+  if (existing) return { error: "This link is already saved." };
 
   const source = sourceOf(url);
   const details = await fetchLinkDetails(url, source);
@@ -110,7 +110,7 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
     // Without a kind it can't be drawn: it waits as a draft until a fetch works.
     status: enriched.kind ? fields.status : "draft",
   });
-  if (error) return { error: `Não deu para salvar: ${error.message}` };
+  if (error) return { error: `Couldn't save: ${error.message}` };
   refreshSite();
   redirect(`/admin/${id}?saved=1`);
 }
@@ -124,26 +124,26 @@ export async function updateSaved(id: string, _: FormState, form: FormData): Pro
     .from("saved_items")
     .update({ ...fields, updated_at: new Date().toISOString() })
     .eq("id", id);
-  if (error) return { error: error.message.includes("published_is_complete") ? "Esse item ainda não tem os dados do link: busque de novo antes de publicar." : `Não deu para salvar: ${error.message}` };
+  if (error) return { error: error.message.includes("published_is_complete") ? "This item doesn't have the link's details yet: fetch them again before publishing." : `Couldn't save: ${error.message}` };
   refreshSite();
-  return { ok: fields.status === "published" ? "Salvo e publicado." : "Salvo como rascunho." };
+  return { ok: fields.status === "published" ? "Saved and published." : "Saved as a draft." };
 }
 
 export async function refetchSaved(id: string): Promise<FormState> {
   await requireAdmin();
   const { data: item } = await supabase.from("saved_items").select("source, source_url").eq("id", id).single();
-  if (!item) return { error: "Item não encontrado." };
+  if (!item) return { error: "Item not found." };
   const fetched: Partial<LinkDetails> = await fetchLinkDetails(item.source_url, item.source);
   delete fetched.suggested_title;
   const details = fetched as Omit<LinkDetails, "suggested_title">;
-  if (!details.kind) return { error: "O link não respondeu. Tente de novo mais tarde." };
+  if (!details.kind) return { error: "The link didn't respond. Try again later." };
   const { error } = await supabase
     .from("saved_items")
     .update({ ...details, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (error) return { error: error.message };
   refreshSite();
-  return { ok: "Dados do link atualizados." };
+  return { ok: "Link details updated." };
 }
 
 export async function deleteSaved(id: string): Promise<void> {
@@ -158,24 +158,24 @@ export async function deleteSaved(id: string): Promise<void> {
 export async function createCategory(_: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const name = text(form, "name");
-  if (!name || name.length > 40) return { error: "Dê um nome de até 40 letras." };
+  if (!name || name.length > 40) return { error: "Give it a name of up to 40 characters." };
   const { data: all } = await supabase.from("saved_categories").select("color, position");
   const position = Math.max(-1, ...(all ?? []).map((c) => c.position)) + 1;
   const color = nextCategoryColor((all ?? []).map((c) => c.color));
   const { error } = await supabase.from("saved_categories").insert({ name, color, position });
-  if (error) return { error: error.code === "23505" ? "Já existe uma categoria com esse nome." : error.message };
+  if (error) return { error: error.code === "23505" ? "A category with that name already exists." : error.message };
   refreshSite();
-  return { ok: `Categoria ${name} criada.` };
+  return { ok: `Category ${name} created.` };
 }
 
 export async function renameCategory(id: string, _: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const name = text(form, "name");
-  if (!name || name.length > 40) return { error: "Dê um nome de até 40 letras." };
+  if (!name || name.length > 40) return { error: "Give it a name of up to 40 characters." };
   const { error } = await supabase.from("saved_categories").update({ name }).eq("id", id);
-  if (error) return { error: error.code === "23505" ? "Já existe uma categoria com esse nome." : error.message };
+  if (error) return { error: error.code === "23505" ? "A category with that name already exists." : error.message };
   refreshSite();
-  return { ok: "Renomeada." };
+  return { ok: "Renamed." };
 }
 
 export async function setCategoryColor(id: string, color: string): Promise<void> {
@@ -203,9 +203,9 @@ export async function moveCategory(id: string, direction: -1 | 1): Promise<void>
 export async function deleteCategory(id: string): Promise<FormState> {
   await requireAdmin();
   const { count } = await supabase.from("saved_items").select("id", { count: "exact", head: true }).eq("category_id", id);
-  if (count) return { error: "Essa categoria ainda tem itens. Mude a categoria deles antes de apagar." };
+  if (count) return { error: "This category still has items. Move them to another category before deleting it." };
   const { error } = await supabase.from("saved_categories").delete().eq("id", id);
   if (error) return { error: error.message };
   refreshSite();
-  return { ok: "Categoria apagada." };
+  return { ok: "Category deleted." };
 }

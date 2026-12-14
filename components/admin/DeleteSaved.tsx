@@ -8,11 +8,11 @@ export function DeleteSaved({ id }: { id: string }) {
     <form
       action={deleteSaved.bind(null, id)}
       onSubmit={(e) => {
-        if (!confirm("Apagar este salvo? O link /r/ dele deixa de funcionar.")) e.preventDefault();
+        if (!confirm("Delete this saved item? Its /r/ link stops working.")) e.preventDefault();
       }}
     >
       <button type="submit" className="text-sm font-semibold text-danger">
-        Apagar
+        Delete
       </button>
     </form>
   );

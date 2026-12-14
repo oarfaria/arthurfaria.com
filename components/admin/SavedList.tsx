@@ -41,7 +41,7 @@ export function SavedList({ items, search, activeId }: { items: AdminItem[]; sea
       ))}
     </ul>
   ) : (
-    <p className="py-10 text-center text-sm text-muted">{search.q || search.status || search.category ? "Nada com esse filtro." : "Nenhum salvo ainda."}</p>
+    <p className="py-10 text-center text-sm text-muted">{search.q || search.status || search.category ? "Nothing matches this filter." : "Nothing saved yet."}</p>
   );
 }
 
