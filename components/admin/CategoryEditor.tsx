@@ -7,11 +7,16 @@ import { CATEGORY_PALETTE } from "@/lib/categories";
 import { BUTTON_PRIMARY, INPUT, Message } from "./ui";
 
 export function NewCategoryForm() {
-  const [state, action, pending] = useActionState(createCategory, null);
+  const [name, setName] = useState("");
+  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+    const result = await createCategory(previous, form);
+    if (result?.ok) setName("");
+    return result;
+  }, null);
   return (
     <form action={action} className="flex flex-col gap-2">
       <div className="flex gap-2">
-        <input name="name" required maxLength={40} placeholder="New category" className={INPUT} />
+        <input name="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={40} placeholder="New category" className={INPUT} />
         <button type="submit" disabled={pending} className={BUTTON_PRIMARY}>
           Create
         </button>
@@ -24,6 +29,7 @@ export function NewCategoryForm() {
 export function CategoryRow({ category, first, last }: { category: AdminCategory; first: boolean; last: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, rename, renaming] = useActionState(renameCategory.bind(null, category.id), null);
+  const [name, setName] = useState(category.name);
   const [deleteState, setDeleteState] = useState<FormState>(null);
   const [busy, start] = useTransition();
   return (
@@ -67,7 +73,7 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
             ))}
           </div>
           <form action={rename} className="flex gap-2">
-            <input name="name" defaultValue={category.name} required maxLength={40} className={INPUT} />
+            <input name="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={40} className={INPUT} />
             <button type="submit" disabled={renaming} className={BUTTON_PRIMARY}>
               Rename
             </button>

@@ -23,37 +23,53 @@ function CardPreview({ image, title, meta }: { image: string | null; title: stri
   );
 }
 
-// Title, the why, the category: what's mine in an item.
-function Fields({ title, setTitle, insight, categoryId, categories }: {
-  title: string;
-  setTitle: (value: string) => void;
-  insight: string;
-  categoryId: string | null;
-  categories: AdminCategory[];
-}) {
+// Title, the why, the category: what's mine in an item. Controlled, so a
+// save that fails keeps what was typed (React resets uncontrolled fields
+// after every form action).
+type Values = { title: string; insight: string; categoryId: string };
+
+function useValues(initial: Values) {
+  const [values, setValues] = useState(initial);
+  const set = (change: Partial<Values>) => setValues((current) => ({ ...current, ...change }));
+  return [values, set] as const;
+}
+
+function Fields({ values, set, categories }: { values: Values; set: (change: Partial<Values>) => void; categories: AdminCategory[] }) {
+  const chip = `${CHIP} cursor-pointer has-checked:border-foreground has-checked:bg-foreground has-checked:text-background`;
   return (
     <>
       <label className="flex flex-col gap-1.5">
         <span className={LABEL}>Title</span>
-        <input name="title" value={title} onChange={(e) => setTitle(e.target.value)} className={`${INPUT} font-bold`} />
+        <input name="title" value={values.title} onChange={(e) => set({ title: e.target.value })} className={`${INPUT} font-bold`} />
       </label>
       <label className="flex flex-col gap-1.5">
         <span className={LABEL}>Why I saved it</span>
-        <textarea name="insight" defaultValue={insight} rows={5} placeholder="Write the insight here…" className={`${INPUT} resize-y leading-relaxed`} />
+        <textarea
+          name="insight"
+          value={values.insight}
+          onChange={(e) => set({ insight: e.target.value })}
+          rows={5}
+          placeholder="Write the insight here…"
+          className={`${INPUT} resize-y leading-relaxed`}
+        />
       </label>
       <fieldset className="flex flex-col gap-1.5">
         <legend className={`${LABEL} mb-1.5`}>Category</legend>
         <div className="flex flex-wrap gap-1.5">
-          <label className={`${CHIP} cursor-pointer has-checked:border-foreground has-checked:bg-foreground has-checked:text-background`}>
-            <input type="radio" name="category_id" value="" defaultChecked={!categoryId} className="sr-only" />
+          <label className={chip}>
+            <input type="radio" name="category_id" value="" checked={!values.categoryId} onChange={() => set({ categoryId: "" })} className="sr-only" />
             None
           </label>
           {categories.map((c) => (
-            <label
-              key={c.id}
-              className={`${CHIP} cursor-pointer gap-1.5 has-checked:border-foreground has-checked:bg-foreground has-checked:text-background`}
-            >
-              <input type="radio" name="category_id" value={c.id} defaultChecked={c.id === categoryId} className="sr-only" />
+            <label key={c.id} className={`${chip} gap-1.5`}>
+              <input
+                type="radio"
+                name="category_id"
+                value={c.id}
+                checked={c.id === values.categoryId}
+                onChange={() => set({ categoryId: c.id })}
+                className="sr-only"
+              />
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: c.color }} />
               {c.name}
             </label>
@@ -82,7 +98,8 @@ const metaOf = (author: string | null, url: string) => [author, new URL(url).hos
 export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
   const [state, action, pending] = useActionState(createSaved, null);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [values, set] = useValues({ title: "", insight: "", categoryId: "" });
   const [loading, startLoading] = useTransition();
 
   function load(url: string) {
@@ -90,7 +107,7 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
     startLoading(async () => {
       const result = await previewLink(url);
       setPreview(result);
-      if (result.ok && !title) setTitle(result.details.suggested_title);
+      if (result.ok && !values.title) set({ title: result.details.suggested_title });
     });
   }
 
@@ -100,6 +117,8 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
         <span className={LABEL}>Link</span>
         <input
           name="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
           type="url"
           required
           inputMode="url"
@@ -114,13 +133,13 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
       {preview?.ok && preview.existing && <p className="text-sm text-danger">This link is already saved.</p>}
       {preview?.ok && (
         <div className="flex flex-col gap-1.5">
-          <CardPreview image={preview.details.poster_url} title={title} meta={metaOf(preview.details.author, preview.url)} />
+          <CardPreview image={preview.details.poster_url} title={values.title} meta={metaOf(preview.details.author, preview.url)} />
           <span className="text-xs text-muted">
             {preview.details.kind ? "Author, image and type came from the link." : "The link didn't respond: save it as a draft and fetch the details later."}
           </span>
         </div>
       )}
-      <Fields title={title} setTitle={setTitle} insight="" categoryId={null} categories={categories} />
+      <Fields values={values} set={set} categories={categories} />
       <Message state={state} />
       <SaveButtons pending={pending} />
     </form>
@@ -129,7 +148,7 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
 
 export function EditSavedForm({ item, categories }: { item: AdminItem; categories: AdminCategory[] }) {
   const [state, action, pending] = useActionState(updateSaved.bind(null, item.id), null);
-  const [title, setTitle] = useState(item.title);
+  const [values, set] = useValues({ title: item.title, insight: item.insight, categoryId: item.category_id ?? "" });
   const [refetchState, setRefetchState] = useState<FormState>(null);
   const [refetching, startRefetch] = useTransition();
   return (
@@ -142,13 +161,13 @@ export function EditSavedForm({ item, categories }: { item: AdminItem; categorie
           </a>{" "}
           · saved {new Date(`${item.saved_at}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
         </p>
-        <Fields title={title} setTitle={setTitle} insight={item.insight} categoryId={item.category_id} categories={categories} />
+        <Fields values={values} set={set} categories={categories} />
         <Message state={state} />
         <SaveButtons pending={pending} published={item.status === "published"} />
       </form>
       <aside className="flex flex-col gap-2.5">
         <span className={LABEL}>How it looks on the site</span>
-        <CardPreview image={item.poster_url} title={title} meta={metaOf(item.author, item.source_url)} />
+        <CardPreview image={item.poster_url} title={values.title} meta={metaOf(item.author, item.source_url)} />
         {item.status === "published" && (
           <a href={`/r/${item.slug}`} target="_blank" rel="noreferrer" className="text-sm font-bold">
             Open /r/{item.slug} ↗
