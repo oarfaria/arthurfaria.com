@@ -59,7 +59,6 @@ function CardBody({ card, picture, h }: { card: MuralCard; picture: string | nul
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, width: "100%", height: "100%", background: theme.background, color: theme.foreground, padding: 16 }}>
         {picture ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={picture} alt="" width={COLUMN_WIDTH * 0.62} height={COLUMN_WIDTH * 0.36} style={{ objectFit: "contain" }} />
         ) : (
           <span style={{ fontSize: 24, fontWeight: 900 }}>{card.title}</span>
@@ -68,7 +67,6 @@ function CardBody({ card, picture, h }: { card: MuralCard; picture: string | nul
     );
   }
   if (picture) {
-    // eslint-disable-next-line @next/next/no-img-element
     return <img src={picture} alt="" width={COLUMN_WIDTH} height={h} style={{ objectFit: "cover" }} />;
   }
   return (
@@ -96,15 +94,6 @@ export default async function OpengraphImage() {
     ),
   ]);
   const placed = layOut(cards.map((card, i) => ({ card, picture: pictures[i] })));
-  const count = (kind: MuralCard["kind"], prefix: string = kind) => cards.filter((c) => c.kind === kind && c.key.startsWith(prefix)).length;
-  const summary = [
-    [count("saved"), "saved"],
-    [count("project", "project-"), "projects"],
-    [count("post"), "posts"],
-  ]
-    .filter(([n]) => Number(n) > 0)
-    .map(([n, label]) => `${n} ${label}`)
-    .join(" · ");
 
   return new ImageResponse(
     (
@@ -156,7 +145,6 @@ export default async function OpengraphImage() {
             </div>
           </div>
           <span style={{ fontSize: 74, fontWeight: 900, lineHeight: 1.02, letterSpacing: -2 }}>A wall worth the scroll.</span>
-          <span style={{ fontSize: 28, color: MUTED }}>{summary}</span>
           <span style={{ fontSize: 28, fontWeight: 900 }}>arthurfaria.com</span>
         </div>
       </div>
