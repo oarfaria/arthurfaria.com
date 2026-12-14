@@ -56,6 +56,8 @@ type Row = Omit<SavedItem, "category" | "category_color" | "kind"> & {
 export function toSavedItem(row: Row): SavedItem {
   return {
     ...row,
+    // Published as it is: no title falls back to the link's site.
+    title: row.title.trim() || new URL(row.source_url).hostname.replace(/^www\./, ""),
     kind: row.kind ?? DEFAULT_KIND[row.source],
     category: row.category?.name ?? null,
     category_color: row.category?.color ?? null,
@@ -65,7 +67,7 @@ export function toSavedItem(row: Row): SavedItem {
 // unstable_cache, not "use cache": the replacement needs cacheComponents,
 // which this app doesn't enable (it would change how every route renders).
 
-// What the site shows: published items with an insight, newest first.
+// What the site shows: everything published, newest first.
 export const getPublishedSaved = unstable_cache(
   async (): Promise<SavedItem[]> => {
     const { data, error } = await supabase
@@ -75,7 +77,7 @@ export const getPublishedSaved = unstable_cache(
       .order("saved_at", { ascending: false })
       .order("updated_at", { ascending: false });
     if (error) throw new Error(`Couldn't read saved items: ${error.message}`);
-    return (data as unknown as Row[]).map(toSavedItem).filter((item) => item.insight.trim());
+    return (data as unknown as Row[]).map(toSavedItem);
   },
   ["saved-published"],
   { tags: [SAVED_TAG] },

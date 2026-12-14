@@ -79,11 +79,6 @@ export function EditView({ item, items, categories, saved }: { item: AdminItem; 
         </aside>
         <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-6 pt-5 md:px-8">
           {saved === "1" && item.status === "draft" && <p className="text-sm text-muted">Saved as a draft. Publish it when you&apos;re ready.</p>}
-          {saved === "no-details" && (
-            <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
-              Saved as a draft, not published: the link didn&apos;t respond. Fetch its details again, then publish.
-            </p>
-          )}
           <EditSavedForm key={item.id} item={item} categories={categories} />
         </main>
       </div>

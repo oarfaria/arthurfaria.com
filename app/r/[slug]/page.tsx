@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 function describe(entry: FeedEntry): { title: string; description: string } {
-  return { title: `${entry.repost.title} · saved from ${entry.repost.authorName}`, description: entry.repost.insight };
+  return { title: `${entry.repost.title} · saved from ${entry.repost.authorName}`, description: entry.repost.insight || entry.repost.originalText || "" };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

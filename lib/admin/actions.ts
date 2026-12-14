@@ -2,7 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { SAVED_TAG } from "@/content/saved";
+import { DEFAULT_KIND, SAVED_TAG } from "@/content/saved";
 import { isPaletteColor, nextCategoryColor } from "@/lib/categories";
 import { supabase } from "@/lib/supabase";
 import { requireAdmin, sendLoginLink, signIn, signOut } from "./auth";
@@ -67,11 +67,6 @@ function editorial(form: FormData) {
   return { title: text(form, "title"), insight: text(form, "insight"), category_id: category || null, status } as const;
 }
 
-function checkPublishable(fields: ReturnType<typeof editorial>): string | null {
-  if (fields.status === "published" && (!fields.title || !fields.insight)) return "To publish, fill in the title and why you saved it.";
-  return null;
-}
-
 function slugFor(title: string, id: string): string {
   const base = title
     .normalize("NFD")
@@ -93,8 +88,6 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
     return { error: "Paste a valid link." };
   }
   const fields = editorial(form);
-  const problem = checkPublishable(fields);
-  if (problem) return { error: problem };
 
   const id = idFor(url);
   const { data: existing } = await supabase.from("saved_items").select("id").eq("source_url", url).maybeSingle();
@@ -112,24 +105,22 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
     ...enriched,
     ...fields,
     title,
-    // Without a kind it can't be drawn: it waits as a draft until a fetch works.
-    status: enriched.kind ? fields.status : "draft",
+    // A link that didn't answer still gets drawn, as its source's usual kind.
+    kind: enriched.kind ?? DEFAULT_KIND[source],
   });
   if (error) return { error: `Couldn't save: ${error.message}` };
   refreshSite();
-  redirect(`/admin/${id}?saved=${fields.status === "published" && !enriched.kind ? "no-details" : "1"}`);
+  redirect(`/admin/${id}?saved=1`);
 }
 
 export async function updateSaved(id: string, _: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();
   const fields = editorial(form);
-  const problem = checkPublishable(fields);
-  if (problem) return { error: problem };
   const { error } = await supabase
     .from("saved_items")
     .update({ ...fields, updated_at: new Date().toISOString() })
     .eq("id", id);
-  if (error) return { error: error.message.includes("published_is_complete") ? "This item doesn't have the link's details yet: fetch them again before publishing." : `Couldn't save: ${error.message}` };
+  if (error) return { error: `Couldn't save: ${error.message}` };
   refreshSite();
   return { ok: fields.status === "published" ? "Saved and published." : "Saved as a draft." };
 }

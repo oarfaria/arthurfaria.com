@@ -75,7 +75,7 @@ function RepostDescription({ repost }: { repost: Repost }) {
       <Chips repost={repost} />
       {/* My take reads as the first comment, pinned, like on Instagram. */}
       <div data-comments-start className="pt-1">
-        <PinnedAuthorNote label="Why I saved it">{repost.insight}</PinnedAuthorNote>
+        {repost.insight && <PinnedAuthorNote label="Why I saved it">{repost.insight}</PinnedAuthorNote>}
       </div>
       <a
         href={repost.sourceUrl}
@@ -209,9 +209,11 @@ export function ReelRepost({ repost }: { repost: Repost }) {
             {repost.handle ? ` ${repost.handle}` : ""} · {repost.sourceLabel}
           </p>
           <h2 className="text-base font-black leading-tight">{repost.title}</h2>
-          <p className="line-clamp-2 text-[13px] leading-snug text-white/90">
-            <b>Why I saved it:</b> {repost.insight} <span className="text-white/50">… more</span>
-          </p>
+          {repost.insight && (
+            <p className="line-clamp-2 text-[13px] leading-snug text-white/90">
+              <b>Why I saved it:</b> {repost.insight} <span className="text-white/50">… more</span>
+            </p>
+          )}
         </div>
         <a
           href={repost.sourceUrl}
@@ -244,6 +246,7 @@ export function RepostCaption({ repost }: { repost: Repost }) {
       <SavedBy repost={repost} withTime />
       <AuthorLine repost={repost} />
       <h2 className="text-lg font-black leading-tight tracking-tight">{repost.title}</h2>
+      {repost.insight && (
       <div className="rounded-xl bg-surface px-3.5 py-3">
         <p className="text-[11px] font-bold uppercase tracking-widest text-muted">Why I saved it</p>
         <p ref={insightRef} className="mt-1 line-clamp-4 text-sm leading-relaxed text-foreground">
@@ -255,6 +258,7 @@ export function RepostCaption({ repost }: { repost: Repost }) {
           </button>
         )}
       </div>
+      )}
       <Chips repost={repost} />
       <a
         href={repost.sourceUrl}

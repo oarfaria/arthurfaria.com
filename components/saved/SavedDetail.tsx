@@ -217,10 +217,12 @@ export function SavedDetail({ detail }: { detail: Detail }) {
           </div>
         </div>
 
-        <section className="flex flex-col gap-1.5">
-          <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted">Insight</h2>
-          <p className="whitespace-pre-line text-base leading-relaxed text-foreground">{repost.insight}</p>
-        </section>
+        {repost.insight && (
+          <section className="flex flex-col gap-1.5">
+            <h2 className="text-[11px] font-bold uppercase tracking-widest text-muted">Insight</h2>
+            <p className="whitespace-pre-line text-base leading-relaxed text-foreground">{repost.insight}</p>
+          </section>
+        )}
 
         {repost.originalText && (
           <details className="group rounded-xl border border-separator px-3.5 py-2.5 text-foreground">

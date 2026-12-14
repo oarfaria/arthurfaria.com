@@ -21,9 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${repost.title} · saved by Arthur Faria`;
   return {
     title,
-    description: repost.insight,
-    openGraph: { title, description: repost.insight, url: `/saved/${slug}`, siteName: "Arthur Faria", type: "article", images: OG_IMAGES },
-    twitter: { ...TWITTER, title, description: repost.insight },
+    description: repost.insight || repost.originalText || undefined,
+    openGraph: { title, description: repost.insight || repost.originalText || undefined, url: `/saved/${slug}`, siteName: "Arthur Faria", type: "article", images: OG_IMAGES },
+    twitter: { ...TWITTER, title, description: repost.insight || repost.originalText || undefined },
   };
 }
 
