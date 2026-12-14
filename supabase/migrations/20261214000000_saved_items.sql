@@ -77,6 +77,13 @@ alter table public.admin_sessions enable row level security;
 revoke all on public.saved_categories, public.saved_items, public.admin_login_tokens, public.admin_sessions
   from anon, authenticated;
 
+-- The site's server uses the service_role key. Granted by name: the CLI
+-- applies migrations as its own login role, so the project's default
+-- privileges (which cover tables created by postgres) don't reach these.
+grant select, insert, update, delete
+  on public.saved_categories, public.saved_items, public.admin_login_tokens, public.admin_sessions
+  to service_role;
+
 -- What was in saved.yaml ---------------------------------------------------------
 
 insert into public.saved_categories (name, color, position) values ('Growth', '#2f9e44', 0);
