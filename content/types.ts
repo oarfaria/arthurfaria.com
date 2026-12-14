@@ -253,4 +253,14 @@ export interface MuralCard {
   // Saved in the last NEW_DAYS days: glows until this browser opens it.
   // The value keys what was opened.
   newKey?: string;
+  // Saved items only: what the mural's category filter matches.
+  category?: string;
+}
+
+// A category in the mural's filter: its panel colour and how many
+// published saved items it has.
+export interface MuralCategory {
+  name: string;
+  color: string;
+  count: number;
 }
