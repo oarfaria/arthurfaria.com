@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { MuralCard, MuralKind } from "@/content/types";
 import { ProjectCover } from "../post/ProjectSlides";
+import { GlassCard, GlassLens } from "@/components/liquid-glass";
+import { GLASS_BLUR, GLASS_OPTICS, GLASS_PILL, GLASS_TINT } from "../glass";
 
 const FILTERS: { key: MuralKind | "all"; label: string }[] = [
   { key: "all", label: "All" },
@@ -143,26 +145,26 @@ export function Mural({ cards }: { cards: MuralCard[] }) {
   return (
     <>
       <div className="sticky top-0 z-20 flex justify-center px-3 pb-3 pt-3 md:pt-4">
-        <div
-          role="group"
-          aria-label="Filter the mural"
-          className="flex items-center gap-1 overflow-x-auto rounded-full border border-separator bg-background/80 p-1 shadow-lg backdrop-blur-md"
-        >
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={filter === f.key}
-              onClick={() => setFilter(f.key)}
-              className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold transition ${
-                filter === f.key ? "bg-foreground text-background" : "text-foreground hover:bg-hover"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-          <span className="shrink-0 px-3 text-xs text-muted">{shown.length}</span>
-        </div>
+        {/* The same glass as the phone's bar, the filter travelling as a lens. */}
+        <GlassCard tint={GLASS_TINT} blur={GLASS_BLUR} optics={GLASS_OPTICS} className="relative rounded-full p-1">
+          <div role="radiogroup" aria-label="Filter the mural" data-glass-host className="relative isolate flex items-center gap-1">
+            <GlassLens value={filter} />
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="radio"
+                aria-checked={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className="relative h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold text-foreground"
+              >
+                {filter === f.key && <span data-glass-highlight aria-hidden="true" className={`absolute inset-0 ${GLASS_PILL}`} />}
+                <span className="relative z-20">{f.label}</span>
+              </button>
+            ))}
+            <span className="shrink-0 px-3 text-xs text-muted">{shown.length}</span>
+          </div>
+        </GlassCard>
       </div>
       {LAYOUTS.map(({ count, className }) => (
         <div key={count} className={`${className} items-start gap-3 px-3 md:gap-4 md:px-6`}>
