@@ -266,7 +266,7 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
       title: item.title,
       meta: `${repost.authorName} · ${repost.sourceLabel}`,
       image: item.poster_url,
-      glow: item.colors?.[0] ?? "#a78bfa",
+      glow: item.colors?.[0] ?? null,
     };
   });
   // Projects open their story; experiences, their post. Both draw the cover.
@@ -280,7 +280,6 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
       meta: p.language ? `Project · ${p.language}` : "Project",
       image: null,
       project: { name: p.name, theme: p.theme, cover: p.cover },
-      glow: "#60a5fa",
     })),
     ...getPosts().map((p): MuralCard => ({
       key: `experience-${p.slug}`,
@@ -291,7 +290,6 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
       meta: "Experience",
       image: null,
       project: { name: p.name, theme: p.theme, cover: p.cover },
-      glow: "#60a5fa",
     })),
   ];
   const posts = articles.map((a, i): MuralCard => ({
@@ -302,7 +300,6 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
     title: a.title,
     meta: "Substack",
     image: a.image,
-    glow: "#fb923c",
   }));
   const lists = [saved, projectCards, posts];
   const cards: MuralCard[] = [];

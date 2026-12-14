@@ -38,11 +38,12 @@ function Card({ card }: { card: MuralCard }) {
   const inner = (
     <>
       <CardBody card={card} />
-      {/* The glow sits over the picture, in the item's own colour. */}
+      {/* Over the picture: a thin line so dark covers keep their edge, and
+          for saved items a faint glow in the picture's own colour. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl"
-        style={{ boxShadow: `inset 0 0 22px -6px ${card.glow}` }}
+        className="pointer-events-none absolute inset-0 rounded-2xl border border-separator"
+        style={card.glow ? { boxShadow: `inset 0 0 12px -6px color-mix(in srgb, ${card.glow} 45%, transparent)` } : undefined}
       />
       {/* Phones: under the picture (a project's cover already names it).
           Desktop: over the picture, on hover or keyboard focus. */}

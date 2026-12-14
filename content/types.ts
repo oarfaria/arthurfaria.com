@@ -250,6 +250,7 @@ export interface MuralCard {
   image: string | null;
   // Projects draw their cover instead of a picture.
   project?: Pick<Project, "name" | "theme" | "cover">;
-  // The inner glow: the item's own colour.
-  glow: string;
+  // A faint inner glow in the saved picture's own colour (read from it by
+  // bin/import_saved); none for the rest.
+  glow?: string | null;
 }
