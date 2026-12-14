@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { GlassCard, GlassLens } from "@/components/liquid-glass";
+import { GLASS_BLUR, GLASS_OPTICS, GLASS_PILL, GLASS_TINT } from "./glass";
 import { useMessages } from "./messages/MessagesContext";
 import { useSearch } from "./search/SearchContext";
 import { useUpdates } from "./updates/UpdatesContext";
@@ -283,8 +284,11 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
         {expanded && <span className={open ? "font-bold" : ""}>More</span>}
       </button>
       {open && (
-        <div
-          className={`w-64 overflow-hidden rounded-2xl bg-elevated p-2 shadow-[0_4px_12px_var(--shadow)] ${compact ? "fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50" : "absolute bottom-full left-0 mb-2"}`}
+        <GlassCard
+          tint={GLASS_TINT}
+          blur={GLASS_BLUR}
+          optics={GLASS_OPTICS}
+          className={`w-64 overflow-hidden rounded-3xl p-2 ${compact ? "fixed right-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50" : "absolute bottom-full left-0 mb-2"}`}
         >
           {view === "main" ? (
             <>
@@ -350,7 +354,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
               </fieldset>
             </>
           )}
-        </div>
+        </GlassCard>
       )}
     </div>
   );
@@ -412,13 +416,6 @@ export function Sidebar() {
 // hand-calculated dvh/calc/env subtraction.
 // ---------------------------------------------------------------------------
 
-// The bar's glass, as in iOS's tab bar: dark and nearly opaque, the page only
-// faintly behind it, a thin grey line on the rim.
-const GLASS_BAR = {
-  saturation: 1.4,
-  borderAlpha: 0.08,
-  dark: { tint: 0.86, tintColor: "#1C1C1E", borderColor: "#FFFFFF", borderAlpha: 0.24, outlineAlpha: 0.5 },
-} as const;
 
 // iOS's glyphs: a heavier stroke, the Reels icon a play in a rounded square,
 // and the current one filled.
@@ -440,7 +437,7 @@ export function MobileNav() {
   // rim, and the selection travels between the icons as a glass lens.
   return (
     <nav aria-label="Main navigation" className="px-4 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
-      <GlassCard tint={0.82} blur={8} optics={GLASS_BAR} className="rounded-full p-1.5">
+      <GlassCard tint={GLASS_TINT} blur={GLASS_BLUR} optics={GLASS_OPTICS} className="relative rounded-full p-1.5">
         <div role="tablist" data-glass-host className="relative isolate flex h-12 items-center justify-around">
           <GlassLens value={current} />
           {items.map((item) => {
@@ -458,7 +455,7 @@ export function MobileNav() {
                   <span
                     data-glass-highlight
                     aria-hidden="true"
-                    className="absolute inset-y-0 -inset-x-1 rounded-full bg-[#E5E5EA] dark:bg-[#3A3A3C] [[data-glass-moving]_&]:opacity-0"
+                    className={`absolute inset-y-0 -inset-x-1 ${GLASS_PILL}`}
                   />
                 )}
                 <span className={`relative z-20 flex ${BAR_ICON} ${active ? BAR_ICON_ACTIVE[item.key] ?? "" : ""}`}>
