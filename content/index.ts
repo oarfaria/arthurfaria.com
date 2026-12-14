@@ -313,9 +313,15 @@ export async function getMuralCards(articles: SubstackPost[]): Promise<MuralCard
 
 // The mural's category filter: the categories in use, in the panel's order,
 // with their colour and how many items each has.
+// Without them the mural still shows, only without the filter.
 export async function getMuralCategories(): Promise<MuralCategory[]> {
-  const [{ categories }, items] = await Promise.all([getSavedBoard(), getPublishedSaved()]);
-  return categories.map(({ name, color }) => ({ name, color, count: items.filter((item) => item.category === name).length }));
+  try {
+    const [{ categories }, items] = await Promise.all([getSavedBoard(), getPublishedSaved()]);
+    return categories.map(({ name, color }) => ({ name, color, count: items.filter((item) => item.category === name).length }));
+  } catch (error) {
+    console.error("Mural categories unavailable:", error);
+    return [];
+  }
 }
 
 // The Reels tab: what I saved, with my take. Each tile opens its reel.
