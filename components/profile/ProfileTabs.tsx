@@ -79,7 +79,7 @@ export function ProfileTabsView({ tab, tiles, reels }: { tab: ProfileTab; tiles:
             <Link
               key={key}
               // Saved is its own page, the board.
-              href={key === "posts" ? "/" : key === "saved" ? "/saved" : `/?tab=${key}`}
+              href={key === "posts" ? "/profile" : key === "saved" ? "/saved" : `/profile?tab=${key}`}
               scroll={false}
               aria-label={label}
               // "true", not "page": the sidebar already marks Home/Profile as the page.
