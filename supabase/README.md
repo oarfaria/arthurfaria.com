@@ -8,6 +8,8 @@ The Supabase schema is versioned here as plain SQL, one migration per change.
 | `rollbacks/20261211000000_init.down.sql` | Drops all of it, data included. Back up first. |
 | `migrations/20261214000000_saved_items.sql` | The saved items and their categories (`saved_items`, `saved_categories`, edited at `/admin`), seeded with what `content/saved.yaml` had; and the admin's sign-in (`admin_login_tokens`, `admin_sessions`, hashes only). |
 | `rollbacks/20261214000000_saved_items.down.sql` | Drops those four tables, data included. Back up first. |
+| `migrations/20261215000000_publish_as_is.sql` | Drops `published_is_complete`: a saved item publishes without a title or a why. |
+| `rollbacks/20261215000000_publish_as_is.down.sql` | Puts the check back (fails while a published item lacks them). |
 
 ## Access
 
