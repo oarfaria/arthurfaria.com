@@ -123,7 +123,7 @@ export interface Repost {
   kindLabel: string;
   category: string | null;
   posterUrl: string | null;
-  // The background's colours, from the thumbnail (bin/import_saved).
+  // The background's colours, from the thumbnail (lib/saved/import.ts).
   colors: string[] | null;
   // Shown full-bleed (video/image with a thumbnail); otherwise a quote card.
   isMedia: boolean;

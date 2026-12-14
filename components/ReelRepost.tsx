@@ -95,7 +95,7 @@ function RepostDescription({ repost }: { repost: Repost }) {
 }
 
 // Behind a text post: slow blobs in the original picture's own colours
-// (`colors`, read by bin/import_saved), so every saved item gets its own
+// (`colors`, read by lib/saved/import.ts), so every saved item gets its own
 // mood. Paused off screen; still with reduced motion (globals.css).
 const BLOBS = ["aurora-a", "aurora-b", "aurora-c"];
 const FALLBACK = ["#6228d7", "#ee2a7b", "#f9ce34"];
