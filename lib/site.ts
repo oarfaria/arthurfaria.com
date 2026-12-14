@@ -15,7 +15,7 @@ export const SITE_URL =
 // (the profile has its own, app/profile/opengraph-image.tsx). WhatsApp, X and
 // LinkedIn cache previews by URL: bump OG_VERSION whenever the image changes
 // so they fetch the new one.
-const OG_VERSION = "2026-12-14";
+const OG_VERSION = "2026-12-14b";
 export const OG_ALT = `A wall worth the scroll: what ${profile.name} saved, built and wrote`;
 export const PROFILE_OG_ALT = `${profile.name} (${profile.xHandle}), ${profile.headline}`;
 export const OG_IMAGES = [{ url: `/opengraph-image?v=${OG_VERSION}`, width: 1200, height: 630, alt: OG_ALT }];
