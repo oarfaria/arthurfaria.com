@@ -276,7 +276,7 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
         className={compact
-          ? "flex h-12 w-11 items-center justify-center text-foreground"
+          ? "flex h-12 w-11 items-center justify-center text-foreground [&_svg]:[stroke-width:2.2px]"
           : "flex w-full items-center gap-4 rounded-lg px-3 py-3 text-foreground hover:bg-hover"}
       >
         <MoreIcon active={open} className={compact ? "h-6 w-6" : undefined} />
@@ -417,8 +417,19 @@ export function Sidebar() {
 const GLASS_BAR = {
   saturation: 1.4,
   borderAlpha: 0.08,
-  dark: { tint: 0.86, tintColor: "#1C1C1E", borderColor: "#FFFFFF", borderAlpha: 0.14, outlineAlpha: 0.4 },
+  dark: { tint: 0.86, tintColor: "#1C1C1E", borderColor: "#FFFFFF", borderAlpha: 0.24, outlineAlpha: 0.5 },
 } as const;
+
+// iOS's glyphs: a heavier stroke, the Reels icon a play in a rounded square,
+// and the current one filled.
+const BAR_ICON =
+  "[&_svg]:[stroke-width:2.2px] [&_svg:has(rect)>path:first-of-type]:hidden [&_svg:has(rect)>path:last-of-type]:[transform-box:fill-box] [&_svg:has(rect)>path:last-of-type]:origin-center [&_svg:has(rect)>path:last-of-type]:[transform:translate(0.4px,-2.6px)_scale(1.4)]";
+const BAR_ICON_ACTIVE: Partial<Record<NavKey, string>> = {
+  home: "[&_path]:fill-current",
+  messages: "[&_path]:fill-current",
+  reels: "[&_rect]:fill-current [&_path:last-of-type]:fill-background [&_path:last-of-type]:stroke-background",
+  search: "[&_svg]:[stroke-width:2.8px]",
+};
 
 export function MobileNav() {
   const isActive = useActiveKeys();
@@ -450,7 +461,7 @@ export function MobileNav() {
                     className="absolute inset-y-0 -inset-x-1 rounded-full bg-[#E5E5EA] dark:bg-[#3A3A3C] [[data-glass-moving]_&]:opacity-0"
                   />
                 )}
-                <span className="relative z-20 flex">
+                <span className={`relative z-20 flex ${BAR_ICON} ${active ? BAR_ICON_ACTIVE[item.key] ?? "" : ""}`}>
                   <Icon active={active} className="h-6 w-6" />
                 </span>
               </NavEntry>
