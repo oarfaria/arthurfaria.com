@@ -42,10 +42,10 @@ export function CategoryRow({ category, first, last }: { category: AdminCategory
           <span className="text-xs text-muted">{category.count === 1 ? "1 item" : `${category.count} items`}</span>
         </button>
         <div className="flex">
-          <button type="button" disabled={first || busy} onClick={() => start(() => moveCategory(category.id, -1))} aria-label="Move up" className="h-9 w-9 text-muted disabled:opacity-30">
+          <button type="button" disabled={first || busy} onClick={() => start(() => moveCategory(category.id, -1))} aria-label="Move up" className="flex h-10 w-10 items-center justify-center rounded-full text-lg text-foreground transition hover:bg-hover disabled:opacity-25">
             ↑
           </button>
-          <button type="button" disabled={last || busy} onClick={() => start(() => moveCategory(category.id, 1))} aria-label="Move down" className="h-9 w-9 text-muted disabled:opacity-30">
+          <button type="button" disabled={last || busy} onClick={() => start(() => moveCategory(category.id, 1))} aria-label="Move down" className="flex h-10 w-10 items-center justify-center rounded-full text-lg text-foreground transition hover:bg-hover disabled:opacity-25">
             ↓
           </button>
         </div>

@@ -2,8 +2,9 @@ import Link from "next/link";
 
 // Shared pieces of the /admin panel, in the site's own colours.
 
+// 16px text: iOS zooms the page into any smaller field it focuses.
 export const INPUT =
-  "w-full rounded-xl border border-stroke bg-surface px-3 py-2.5 text-[15px] text-foreground outline-none placeholder:text-muted focus:border-foreground";
+  "w-full rounded-xl border border-stroke bg-surface px-3.5 py-3 text-base text-foreground outline-none placeholder:text-muted focus:border-foreground";
 export const LABEL = "text-[11px] font-bold uppercase tracking-wide text-muted";
 export const BUTTON_PRIMARY =
   "inline-flex h-11 items-center justify-center rounded-xl bg-foreground px-5 text-sm font-bold text-background transition hover:opacity-90 disabled:opacity-50";
@@ -33,16 +34,16 @@ export function StatusTag({ status }: { status: "draft" | "published" }) {
 
 export function AdminHeader({ title, back, action }: { title: string; back?: string; action?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-separator bg-background/90 px-4 backdrop-blur-md">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-separator bg-background/90 px-4 backdrop-blur-md">
+      <div className="flex min-w-0 items-center gap-2">
         {back && (
           <Link href={back} aria-label="Back" className="-ml-2 flex h-10 w-8 items-center justify-center text-2xl leading-none">
             ‹
           </Link>
         )}
-        <h1 className="text-[17px] font-bold">{title}</h1>
+        <h1 className="truncate text-[17px] font-bold">{title}</h1>
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </header>
   );
 }

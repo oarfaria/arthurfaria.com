@@ -11,7 +11,7 @@ export function ItemRow({ item, active = false }: { item: AdminItem; active?: bo
     <Link
       href={`/admin/${item.id}`}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 border-b border-separator py-3 ${active ? "-mx-3 rounded-xl border-transparent bg-highlight px-3" : ""}`}
+      className={`flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-hover ${active ? "bg-highlight hover:bg-highlight" : ""}`}
     >
       {item.poster_url ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -33,7 +33,7 @@ export function ItemRow({ item, active = false }: { item: AdminItem; active?: bo
 
 export function SavedList({ items, search, activeId }: { items: AdminItem[]; search: Search; activeId?: string }) {
   return items.length ? (
-    <ul>
+    <ul className="-mx-3 flex flex-col gap-0.5">
       {items.map((item) => (
         <li key={item.id}>
           <ItemRow item={item} active={item.id === activeId} />

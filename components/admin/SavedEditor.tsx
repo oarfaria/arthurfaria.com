@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { createSaved, previewLink, refetchSaved, updateSaved, type FormState, type Preview } from "@/lib/admin/actions";
 import type { AdminCategory, AdminItem } from "@/lib/admin/data";
-import { BUTTON_PRIMARY, BUTTON_SECONDARY, CHIP, INPUT, LABEL, Message } from "./ui";
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, CHIP, INPUT, LABEL, Message, StatusTag } from "./ui";
 
 // The card as the mural draws it: picture, title, author.
 function CardPreview({ image, title, meta }: { image: string | null; title: string; meta: string }) {
@@ -109,7 +109,7 @@ export function NewSavedForm({ categories }: { categories: AdminCategory[] }) {
           className={INPUT}
         />
       </label>
-      {loading && <p className="text-sm text-muted">Fetching the link's details…</p>}
+      {loading && <p className="text-sm text-muted">Fetching the link&apos;s details…</p>}
       {preview && !preview.ok && <p className="text-sm text-danger">{preview.error}</p>}
       {preview?.ok && preview.existing && <p className="text-sm text-danger">This link is already saved.</p>}
       {preview?.ok && (
@@ -135,7 +135,8 @@ export function EditSavedForm({ item, categories }: { item: AdminItem; categorie
   return (
     <div className="grid gap-8 md:grid-cols-[1fr_280px]">
       <form action={action} className="flex flex-col gap-4">
-        <p className="text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <StatusTag status={item.status} />
           <a href={item.source_url} target="_blank" rel="noreferrer" className="underline">
             {new URL(item.source_url).hostname.replace(/^www\./, "")}
           </a>{" "}
