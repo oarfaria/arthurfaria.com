@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/r/puc-minas", destination: "/stories/education", permanent: true },
+      // The profile moved to /profile when the mural became the home page;
+      // its tabs (?tab=…) follow it, the query carried along.
+      { source: "/", has: [{ type: "query", key: "tab" }], destination: "/profile", permanent: true },
     ];
   },
 };
