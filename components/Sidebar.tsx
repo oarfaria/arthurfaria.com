@@ -276,10 +276,10 @@ function MoreMenu({ expanded, compact = false }: { expanded: boolean; compact?: 
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
         className={compact
-          ? "flex h-11 w-11 items-center justify-center text-foreground"
+          ? "flex h-12 w-11 items-center justify-center text-foreground"
           : "flex w-full items-center gap-4 rounded-lg px-3 py-3 text-foreground hover:bg-hover"}
       >
-        <MoreIcon active={open} className={compact ? "h-[26px] w-[26px]" : undefined} />
+        <MoreIcon active={open} className={compact ? "h-[22px] w-[22px]" : undefined} />
         {expanded && <span className={open ? "font-bold" : ""}>More</span>}
       </button>
       {open && (
@@ -412,17 +412,21 @@ export function Sidebar() {
 // hand-calculated dvh/calc/env subtraction.
 // ---------------------------------------------------------------------------
 
+// The bar's glass: bent through a rounded bezel at the rim, with a thin shine
+// on it and the colours splitting a little where it bends.
+const GLASS_BAR = { bendMode: "bezel", dispersion: 0.6, rimShine: 0.8, saturation: 1.6, dark: { tint: 0.3 } } as const;
+
 export function MobileNav() {
   const isActive = useActiveKeys();
   const items = MOBILE_KEYS.map((key) => NAV_ITEMS.find((item) => item.key === key)!);
   const current = items.find((item) => isActive(item.key))?.key ?? null;
 
-  // A floating bar of frosted glass, like iOS: the page shows through it, and
-  // the selection travels between the icons as a glass lens.
+  // A floating bar of glass, like iOS: the page shows through it, bent at the
+  // rim, and the selection travels between the icons as a glass lens.
   return (
-    <nav aria-label="Main navigation" className="px-3 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
-      <GlassCard className="rounded-full p-1.5">
-        <div role="tablist" data-glass-host className="relative isolate flex h-14 items-center justify-around">
+    <nav aria-label="Main navigation" className="px-4 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
+      <GlassCard tint={0.3} blur={2} optics={GLASS_BAR} className="rounded-full p-1">
+        <div role="tablist" data-glass-host className="relative isolate flex h-12 items-center justify-around">
           <GlassLens value={current} />
           {items.map((item) => {
             const active = isActive(item.key);
@@ -433,17 +437,17 @@ export function MobileNav() {
                 item={item}
                 active={active}
                 tab
-                className="relative flex h-14 flex-1 items-center justify-center text-foreground"
+                className="relative flex h-12 flex-1 items-center justify-center text-foreground"
               >
                 {active && (
                   <span
                     data-glass-highlight
                     aria-hidden="true"
-                    className="absolute inset-y-0 inset-x-1 rounded-full bg-foreground/10 [[data-glass-moving]_&]:opacity-0"
+                    className="absolute inset-y-0 inset-x-0.5 rounded-full bg-foreground/10 [[data-glass-moving]_&]:opacity-0"
                   />
                 )}
                 <span className="relative z-20 flex">
-                  <Icon active={active} className="h-[26px] w-[26px]" />
+                  <Icon active={active} className="h-[22px] w-[22px]" />
                 </span>
               </NavEntry>
             );
