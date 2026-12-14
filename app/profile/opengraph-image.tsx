@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { profile } from "@/content/profile";
 import { AF_PATH, BRAND_INK } from "@/lib/brand";
-import { OG_ALT } from "@/lib/site";
+import { PROFILE_OG_ALT } from "@/lib/site";
 
-export const alt = OG_ALT;
+export const alt = PROFILE_OG_ALT;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,7 +13,7 @@ export const contentType = "image/png";
 const MUTED = "#A8B3BE";
 const IG_GRADIENT = "linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7)";
 
-// The site's one share card (WhatsApp, X, LinkedIn…): the "af" mark in a
+// The profile's share card (WhatsApp, X, LinkedIn…): the "af" mark in a
 // story ring, handle, name, headline and the address.
 export default async function OpengraphImage() {
   // Read per call (the image is prerendered at build, so this runs once):
