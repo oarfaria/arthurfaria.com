@@ -22,7 +22,7 @@ export default async function ProfilePage() {
     onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
   });
   const tiles = getGridTiles(articles);
-  const reels = getReelTiles();
+  const reels = await getReelTiles();
 
   return (
     <>

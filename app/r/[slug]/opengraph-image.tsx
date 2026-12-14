@@ -21,7 +21,7 @@ function clip(text: string, max: number) {
 // take on the right, so the link says what it is before anyone opens it.
 export default async function SavedImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const repost = getFeedEntryBySlug(slug)?.repost;
+  const repost = (await getFeedEntryBySlug(slug))?.repost;
   const [black, regular, poster] = await Promise.all([
     readFile(join(process.cwd(), "assets/fonts/Roboto-Black.ttf")),
     readFile(join(process.cwd(), "assets/fonts/Roboto-Regular.ttf")),

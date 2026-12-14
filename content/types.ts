@@ -105,7 +105,7 @@ export interface Education {
   videoUrl: string;
 }
 
-// Someone else's post I saved (content/saved.yaml), ready to render: plain
+// Someone else's post I saved (saved_items, edited at /admin), ready to render: plain
 // data, so client components never import the fs-based loader.
 export interface Repost {
   title: string;

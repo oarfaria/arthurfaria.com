@@ -33,7 +33,8 @@ export const metadata: Metadata = {
 };
 
 // `modal` is the post modal over the current page (see app/@modal).
-export default function RootLayout({ children, modal }: LayoutProps<"/">) {
+export default async function RootLayout({ children, modal }: LayoutProps<"/">) {
+  const [searchIndex, updates] = await Promise.all([getSearchIndex(), getUpdates()]);
   return (
     // `data-theme` is set by the inline script before React hydrates.
     <html lang="en" suppressHydrationWarning>
@@ -49,8 +50,8 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
       <body className={`${roboto.variable} antialiased`}>
         <ThemeProvider>
           <MessagesProvider>
-            <SearchProvider items={getSearchIndex()}>
-              <UpdatesProvider items={getUpdates()}>
+            <SearchProvider items={searchIndex}>
+              <UpdatesProvider items={updates}>
                 {children}
                 {modal}
                 <MessagesPill />

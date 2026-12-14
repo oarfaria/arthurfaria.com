@@ -80,7 +80,7 @@ function CardBody({ card, picture, h }: { card: MuralCard; picture: string | nul
 // line. Prerendered at build, from the same cards the mural shows.
 export default async function OpengraphImage() {
   const articles = await getSubstackPosts(12);
-  const cards = getMuralCards(articles);
+  const cards = await getMuralCards(articles);
   const [fonts, pictures] = await Promise.all([
     ogFonts(),
     Promise.all(
