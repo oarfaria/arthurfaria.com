@@ -178,35 +178,18 @@ Everything on the site lives in [`content/`](content), typed and validated when 
 | `experiences.ts` | Jobs, shown as pinned posts |
 | `projects.ts` | Projects, shown as highlight stories |
 | `education.ts` | The Education highlight |
-| `saved.yaml` | Saved items (see below) |
 | `updates.ts` | What's new, shown in the Updates panel |
 | `now.ts` | Stories behind the profile photo, or the link it opens |
 
 ### Saved items
 
-```sh
-# 1. Add one or more links (they start as drafts)
-./bin/import_saved "https://x.com/someone/status/123" "https://example.com/article"
+Saved items live in Supabase (`saved_items` and `saved_categories`) and are edited in the panel at `/admin`. Only the owner gets in: the sign-in page emails a one-time link to `PERSONAL_EMAIL`, valid for 15 minutes, and the session lasts 30 days.
 
-# 2. In content/saved.yaml, write `title` and `insight`, set `status: published`
+1. **Novo**: paste a link. The panel fetches the author, original text, thumbnail and its colours (oEmbed for X and YouTube, Open Graph tags for everything else) and shows the card as the mural will draw it.
+2. Write the title and why you saved it, pick a category, then **Publicar**, or **Salvar rascunho** to finish later.
+3. The site shows the change on its next visit; no deploy needed.
 
-# 3. Check it locally (profile → Reels, or /saved), then commit and push
-```
-
-The script fetches the author, original text and thumbnail (oEmbed for X and YouTube, Open Graph tags for everything else). It never writes `title` or `insight`, and running it twice never duplicates an item. Only `published` items with an insight show up, and a bad edit fails the build with a list of what's wrong.
-
-<details>
-<summary><b>Fields and script options</b></summary>
-
-`./bin/import_saved` with no links fills in missing details for existing items; `--refresh` re-fetches them for every item; `--dry-run` prints the result without writing.
-
-| Field | Written by | Notes |
-| --- | --- | --- |
-| `id`, `slug`, `source`, `source_url`, `saved_at` | script, on add | `slug` can be renamed by hand (kebab-case, unique) |
-| `author`, `author_url`, `kind`, `poster_url`, `media_url`, `media_count`, `original_text`, `colors` | script | filled when empty; `--refresh` overwrites. `colors` is the thumbnail's palette, used for the reel's moving background |
-| `title`, `insight`, `category`, `status` | you | `status: draft` → `published`; every published item is a reel |
-
-</details>
+Categories have a colour from a fixed palette of eight (`lib/categories.ts`), shown on the `/saved` filters. Their order in the panel is the filters' order. A link can only be saved once, and a category with items can't be deleted.
 
 ### Reel videos
 
@@ -278,7 +261,7 @@ arthurfaria.com/
 ├── content/              # everything the site shows (see "Editing the content")
 ├── lib/                  # Supabase client, comment rules, search, site metadata
 ├── supabase/             # schema migration and rollback
-├── bin/                  # import_saved, download_video
+├── bin/                  # download_video
 └── docs/assets/          # README images
 ```
 
