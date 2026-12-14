@@ -49,7 +49,7 @@ export async function sendLoginLink(email: string): Promise<void> {
   const link = `${linkBase()}/admin/login?token=${token}`;
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { error: sendError } = await resend.emails.send({
-    from: "Portfolio <onboarding@resend.dev>",
+    from: "AF's thought wall <onboarding@resend.dev>",
     to: [owner],
     subject: "Sign in to the arthurfaria.com panel",
     text: `To sign in to the panel, open this link within ${LINK_MINUTES} minutes:\n\n${link}\n\nIf you didn't ask for it, ignore this email.`,

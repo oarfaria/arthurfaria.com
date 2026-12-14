@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { MobileNav, Sidebar } from "@/components/Sidebar";
 import { Mural } from "@/components/mural/Mural";
-import { getMuralCards } from "@/content";
+import { getMuralCards, getMuralCategories } from "@/content";
 import { getSubstackPosts } from "@/lib/substack";
 import { OG_IMAGES, TWITTER } from "@/lib/site";
 
@@ -22,7 +22,7 @@ export default async function HomePage() {
   const articles = await getSubstackPosts(12, {
     onError: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD ? "empty" : "throw",
   });
-  const cards = await getMuralCards(articles);
+  const [cards, categories] = await Promise.all([getMuralCards(articles), getMuralCategories()]);
 
   return (
     <>
@@ -33,7 +33,7 @@ export default async function HomePage() {
       </div>
       <main className="min-h-dvh pb-24 md:pb-12 md:pl-[76px]">
         <h1 className="sr-only">Mural</h1>
-        <Mural cards={cards} />
+        <Mural cards={cards} categories={categories} />
       </main>
       <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
         <MobileNav />

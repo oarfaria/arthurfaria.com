@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>My portfolio, built as an Instagram profile.</b><br>
+  <b>AF's thought wall: my corner of the web, built like Instagram.</b><br>
   Jobs as posts, projects as stories, the things I saved as reels, and a DM box that lands in my inbox.
 </p>
 
@@ -28,7 +28,7 @@ Minor rant incoming: portfolios are boring. A white page, a hero with a headshot
 
 Meanwhile, everyone already knows how to read one app without thinking: Instagram. You know the profile tells you who someone is, the grid is what they make, reels are where you lose an hour, and the DM button is how you say hi.
 
-So this portfolio *is* that. My jobs are posts with a carousel and comments, and my projects are highlight stories. Reels are things I saved around the web, shuffled, each with why it stuck with me; they also live in a Saved board. And the DM box sends me an email.
+So this site *is* that. My jobs are posts with a carousel and comments, and my projects are highlight stories. Reels are things I saved around the web, shuffled, each with why it stuck with me; they also live in a Saved board. And the DM box sends me an email.
 
 ## Table of contents
 
@@ -268,7 +268,7 @@ arthurfaria.com/
 ## Q&A
 
 **Is this affiliated with Instagram or Meta?**
-No. It's a personal portfolio that borrows Instagram's layout because everyone already knows how to read it.
+No. It's a personal site that borrows Instagram's layout because everyone already knows how to read it.
 
 **Do I need an account to comment or like?**
 No. Comments are anonymous unless you pick a name, and likes are counted once per visitor without an account.

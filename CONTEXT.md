@@ -1,6 +1,6 @@
 # arthurfaria.com
 
-A personal portfolio presented as an Instagram Reels-style feed — the "brainrot portfolio." This glossary covers vocabulary specific to that concept, not general Next.js/React terms.
+AF's thought wall: a personal site presented as an Instagram Reels-style feed (first called the "brainrot portfolio"). This glossary covers vocabulary specific to that concept, not general Next.js/React terms.
 
 ## Language
 

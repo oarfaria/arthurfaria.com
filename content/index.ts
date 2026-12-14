@@ -3,7 +3,7 @@ import { experiences } from "./experiences";
 import { projects } from "./projects";
 import { videoThumbnail } from "./media";
 import { getPublishedSaved, getSavedCategories, type SavedItem } from "./saved";
-import type { Experience, FeedEntry, GridTile, Highlight, MuralCard, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
+import type { Experience, FeedEntry, GridTile, Highlight, MuralCard, MuralCategory, Project, ProjectPost, Repost, SavedBoard, SavedDetail, StoryGroup, SubstackPost } from "./types";
 
 export type * from "./types";
 import type { SearchItem } from "@/lib/search";
@@ -268,6 +268,7 @@ export async function getMuralCards(articles: SubstackPost[]): Promise<MuralCard
       meta: `${repost.authorName} · ${repost.sourceLabel}`,
       image: item.poster_url,
       newKey: isRecent(item.saved_at) ? item.id : undefined,
+      category: item.category ?? undefined,
     };
   });
   // Projects open their story; experiences, their post. Both draw the cover.
@@ -308,6 +309,19 @@ export async function getMuralCards(articles: SubstackPost[]): Promise<MuralCard
     for (const list of lists) if (list[i]) cards.push(list[i]);
   }
   return cards;
+}
+
+// The mural's category filter: the categories in use, in the panel's order,
+// with their colour and how many items each has.
+// Without them the mural still shows, only without the filter.
+export async function getMuralCategories(): Promise<MuralCategory[]> {
+  try {
+    const [{ categories }, items] = await Promise.all([getSavedBoard(), getPublishedSaved()]);
+    return categories.map(({ name, color }) => ({ name, color, count: items.filter((item) => item.category === name).length }));
+  } catch (error) {
+    console.error("Mural categories unavailable:", error);
+    return [];
+  }
 }
 
 // The Reels tab: what I saved, with my take. Each tile opens its reel.
