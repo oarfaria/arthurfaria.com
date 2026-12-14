@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import type { MuralCard, MuralCategory, MuralKind } from "@/content/types";
 import { ProjectCover } from "../post/ProjectSlides";
 import { GlassCard, GlassLens } from "@/components/liquid-glass";
@@ -73,7 +74,11 @@ function useSeen() {
   return { seen, markSeen };
 }
 
+const OVERLAY = "md:absolute md:inset-x-0 md:bottom-0 md:bg-linear-to-t md:from-black/80 md:to-transparent md:pt-10";
+const HOVER_ONLY = "md:opacity-0 md:transition-opacity md:group-hover:opacity-100 md:group-focus-visible:opacity-100";
+
 function Card({ card, isNew, onOpen }: { card: MuralCard; isNew: boolean; onOpen: () => void }) {
+  const overlay = Boolean(card.image || card.project);
   const className =
     "mural-card group relative block overflow-hidden rounded-2xl bg-surface";
   const inner = (
@@ -88,12 +93,14 @@ function Card({ card, isNew, onOpen }: { card: MuralCard; isNew: boolean; onOpen
         }`}
       />
       {/* Phones: under the picture (a project's cover already names it).
-          Desktop: over the picture, always. */}
+          Desktop: over a picture, always; over a project's cover only on
+          hover or focus, as the cover names it; under a card that is only
+          its title in quotes, so the quote isn't covered. */}
       <span
-        className={`${card.project ? "hidden md:flex" : "flex"} flex-col gap-0.5 px-3 pb-2.5 pt-2 text-left md:absolute md:inset-x-0 md:bottom-0 md:bg-linear-to-t md:from-black/80 md:to-transparent md:pt-10`}
+        className={`${card.project ? "hidden md:flex" : "flex"} flex-col gap-0.5 px-3 pb-2.5 pt-2 text-left ${overlay ? OVERLAY : ""} ${card.project ? HOVER_ONLY : ""}`}
       >
-        <span className="line-clamp-2 text-[13px] font-bold leading-tight text-foreground md:text-sm md:text-white">{card.title}</span>
-        <span className="truncate text-[11px] text-muted md:text-xs md:text-white/80">{card.meta}</span>
+        <span className={`line-clamp-2 text-[13px] font-bold leading-tight text-foreground md:text-sm ${overlay ? "md:text-white" : ""}`}>{card.title}</span>
+        <span className={`truncate text-[11px] text-muted md:text-xs ${overlay ? "md:text-white/80" : ""}`}>{card.meta}</span>
       </span>
     </>
   );
@@ -115,12 +122,38 @@ function Card({ card, isNew, onOpen }: { card: MuralCard; isNew: boolean; onOpen
 function CategoryFilter({ categories, picked, onChange }: { categories: MuralCategory[]; picked: string[]; onChange: (picked: string[]) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Desktop: the panel hangs under the button, measured when it opens.
+  const [spot, setSpot] = useState({ top: 0, right: 0 });
+
+  // Measured again while open: picking widens the button, and windows resize.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const r = buttonRef.current?.getBoundingClientRect();
+      if (r) setSpot({ top: r.bottom + 8, right: window.innerWidth - r.right });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (buttonRef.current) observer.observe(buttonRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [open]);
+
+  // Into the panel when it opens, so keyboards and screen readers follow.
+  useEffect(() => {
+    if (open) panelRef.current?.querySelector<HTMLElement>("[role=checkbox]")?.focus();
+  }, [open]);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (!ref.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
@@ -136,7 +169,7 @@ function CategoryFilter({ categories, picked, onChange }: { categories: MuralCat
   }, [open]);
 
   const toggle = (name: string) => onChange(picked.includes(name) ? picked.filter((p) => p !== name) : [...picked, name]);
-  const pickedColors = categories.filter((c) => picked.includes(c.name)).map((c) => c.color);
+  const pickedCategories = categories.filter((c) => picked.includes(c.name));
 
   return (
     <div ref={ref} className="flex items-center">
@@ -150,15 +183,15 @@ function CategoryFilter({ categories, picked, onChange }: { categories: MuralCat
         onClick={() => setOpen(!open)}
         className={`relative flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-hover ${open ? "bg-hover" : ""}`}
       >
-        {pickedColors.length > 0 && (
+        {pickedCategories.length > 0 && (
           <span aria-hidden="true" className="flex">
-            {pickedColors.slice(0, 3).map((color, i) => (
-              <span key={color} className={`h-2.5 w-2.5 rounded-full ring-[1.5px] ring-background ${i ? "-ml-1" : ""}`} style={{ background: color }} />
+            {pickedCategories.slice(0, 3).map((c, i) => (
+              <span key={c.name} className={`h-2.5 w-2.5 rounded-full ring-[1.5px] ring-background ${i ? "-ml-1" : ""}`} style={{ background: c.color }} />
             ))}
           </span>
         )}
         {/* Phones: an icon, so the bar fits; the picked dots replace it. */}
-        {pickedColors.length === 0 && (
+        {pickedCategories.length === 0 && (
           <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 md:hidden">
             <path d="M2 4h12M4.5 8h7M7 12h2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
@@ -171,8 +204,11 @@ function CategoryFilter({ categories, picked, onChange }: { categories: MuralCat
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      {open && (
-        <>
+      {/* On the page's body: inside the bar's glass, a fixed panel would be
+          placed against the bar (its backdrop-filter) instead of the screen. */}
+      {open &&
+        createPortal(
+        <div ref={panelRef} className="relative z-50">
           {/* Phones: the mural dims behind the sheet. */}
           <div aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 bg-black/30 md:hidden" />
           <GlassCard
@@ -181,7 +217,8 @@ function CategoryFilter({ categories, picked, onChange }: { categories: MuralCat
             optics={GLASS_OPTICS}
             role="dialog"
             aria-label="Categories"
-            className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] rounded-3xl p-2 md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:mt-2 md:w-64"
+            style={{ "--top": `${spot.top}px`, "--right": `${spot.right}px` } as CSSProperties}
+            className="fixed inset-x-2 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] rounded-3xl p-2 md:inset-x-auto md:bottom-auto md:right-(--right) md:top-(--top) md:w-64"
           >
             <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-muted">Categories</p>
             <ul>
@@ -224,7 +261,8 @@ function CategoryFilter({ categories, picked, onChange }: { categories: MuralCat
               Clear
             </button>
           </GlassCard>
-        </>
+        </div>,
+        document.body,
       )}
     </div>
   );
@@ -280,16 +318,29 @@ export function Mural({ cards, categories }: { cards: MuralCard[]; categories: M
                 type="button"
                 role="radio"
                 aria-checked={filter === f.key}
-                onClick={() => setFilter(f.key)}
-                className="relative h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold text-foreground md:px-4"
+                onClick={() => {
+                  setFilter(f.key);
+                  // Only saved items have a category.
+                  if (f.key !== "saved") setPicked([]);
+                }}
+                className="relative h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold text-foreground max-[359px]:px-2 md:px-4"
               >
                 {filter === f.key && <span data-glass-highlight aria-hidden="true" className={`absolute inset-0 ${GLASS_PILL}`} />}
                 <span className="relative z-20">{f.label}</span>
               </button>
             ))}
           </div>
-            {categories.length > 0 && <CategoryFilter categories={categories} picked={picked} onChange={setPicked} />}
-            <span className="shrink-0 px-3 text-xs text-muted">{shown.length}</span>
+            {categories.length > 0 && (
+              <CategoryFilter
+                categories={categories}
+                picked={picked}
+                onChange={(next) => {
+                  setPicked(next);
+                  if (next.length) setFilter("saved");
+                }}
+              />
+            )}
+            <span className="shrink-0 px-3 text-xs text-muted max-[359px]:hidden">{shown.length}</span>
           </div>
         </GlassCard>
       </div>
