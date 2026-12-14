@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { MuralCard, MuralKind } from "@/content/types";
 import { ProjectCover } from "../post/ProjectSlides";
 
@@ -32,18 +32,58 @@ function CardBody({ card }: { card: MuralCard }) {
   );
 }
 
-function Card({ card }: { card: MuralCard }) {
+// What this browser opened from the mural, so new items stop glowing.
+const SEEN_KEY = "mural_seen";
+
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+// The stored string itself, so the snapshot only changes when it does.
+const readSeen = () => localStorage.getItem(SEEN_KEY) ?? "[]";
+
+function parseSeen(raw: string): Set<string> {
+  try {
+    return new Set(JSON.parse(raw));
+  } catch {
+    return new Set();
+  }
+}
+
+function useSeen() {
+  // null on the server and while hydrating: nothing glows in the HTML.
+  const raw = useSyncExternalStore(subscribe, readSeen, () => null);
+  const seen = useMemo(() => (raw === null ? null : parseSeen(raw)), [raw]);
+  const markSeen = useCallback((key: string) => {
+    const next = parseSeen(readSeen());
+    if (next.has(key)) return;
+    next.add(key);
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...next]));
+    listeners.forEach((l) => l());
+  }, []);
+  return { seen, markSeen };
+}
+
+function Card({ card, isNew, onOpen }: { card: MuralCard; isNew: boolean; onOpen: () => void }) {
   const className =
     "mural-card group relative block overflow-hidden rounded-2xl bg-surface";
   const inner = (
     <>
       <CardBody card={card} />
       {/* Over the picture: a thin line so dark covers keep their edge, and
-          for saved items a faint glow in the picture's own colour. */}
+          a glow in the accent colour on what is new to this browser. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-2xl border border-separator"
-        style={card.glow ? { boxShadow: `inset 0 0 12px -6px color-mix(in srgb, ${card.glow} 45%, transparent)` } : undefined}
+        className={`pointer-events-none absolute inset-0 rounded-2xl border border-separator ${
+          isNew ? "shadow-[inset_0_0_22px_-6px_color-mix(in_srgb,var(--accent)_55%,transparent)]" : ""
+        }`}
       />
       {/* Phones: under the picture (a project's cover already names it).
           Desktop: over the picture, on hover or keyboard focus. */}
@@ -55,13 +95,13 @@ function Card({ card }: { card: MuralCard }) {
       </span>
     </>
   );
-  const label = `${card.title}, ${card.meta}`;
+  const label = `${isNew ? "New: " : ""}${card.title}, ${card.meta}`;
   return card.external ? (
-    <a href={card.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={className}>
+    <a href={card.href} target="_blank" rel="noopener noreferrer" aria-label={label} className={className} onClick={onOpen}>
       {inner}
     </a>
   ) : (
-    <Link href={card.href} aria-label={label} className={className}>
+    <Link href={card.href} aria-label={label} className={className} onClick={onOpen}>
       {inner}
     </Link>
   );
@@ -96,6 +136,8 @@ const LAYOUTS = [
 
 export function Mural({ cards }: { cards: MuralCard[] }) {
   const [filter, setFilter] = useState<MuralKind | "all">("all");
+  // Unknown until mounted: nothing glows in the server's HTML.
+  const { seen, markSeen } = useSeen();
   const shown = filter === "all" ? cards : cards.filter((c) => c.kind === filter);
 
   return (
@@ -128,7 +170,11 @@ export function Mural({ cards }: { cards: MuralCard[] }) {
             <ul key={i} className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4">
               {column.map((card) => (
                 <li key={card.key}>
-                  <Card card={card} />
+                  <Card
+                    card={card}
+                    isNew={Boolean(card.newKey && seen && !seen.has(card.newKey))}
+                    onOpen={() => card.newKey && markSeen(card.newKey)}
+                  />
                 </li>
               ))}
             </ul>

@@ -253,6 +253,13 @@ export function getGridTiles(articles: SubstackPost[]): GridTile[] {
   return [...tiles.filter((t) => t.pinned), ...tiles.filter((t) => !t.pinned)];
 }
 
+// How long a saved item counts as new on the mural.
+const NEW_DAYS = 30;
+
+function isRecent(savedAt: string): boolean {
+  return Date.now() - new Date(`${savedAt}T00:00:00Z`).getTime() <= NEW_DAYS * 86_400_000;
+}
+
 // The home mural: saved items, projects and posts taken in turn, so every
 // stretch of it mixes the three. Saved items open their reel.
 export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
@@ -266,7 +273,7 @@ export function getMuralCards(articles: SubstackPost[]): MuralCard[] {
       title: item.title,
       meta: `${repost.authorName} · ${repost.sourceLabel}`,
       image: item.poster_url,
-      glow: item.colors?.[0] ?? null,
+      newKey: isRecent(item.saved_at) ? item.id : undefined,
     };
   });
   // Projects open their story; experiences, their post. Both draw the cover.
