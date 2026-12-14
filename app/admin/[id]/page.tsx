@@ -6,8 +6,8 @@ import { AdminHeader, StatusTag } from "@/components/admin/ui";
 import { getSaved, listCategories, listSaved } from "@/lib/admin/data";
 
 // One item: its editor, with the whole list beside it on wide screens.
-export default async function EditSavedPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ salvo?: string }> }) {
-  const [{ id }, { salvo }] = await Promise.all([params, searchParams]);
+export default async function EditSavedPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string }> }) {
+  const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const [item, categories, items] = await Promise.all([getSaved(id), listCategories(), listSaved()]);
   if (!item) notFound();
   return (
@@ -20,7 +20,7 @@ export default async function EditSavedPage({ params, searchParams }: { params: 
         <main className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-6 pt-4 md:px-8">
           <div className="flex items-center gap-2">
             <StatusTag status={item.status} />
-            {salvo && <span className="text-xs text-muted">Salvo. Escreva o porquê e publique quando quiser.</span>}
+            {saved && <span className="text-xs text-muted">Salvo. Escreva o porquê e publique quando quiser.</span>}
           </div>
           <EditSavedForm key={item.updated_at} item={item} categories={categories} />
         </main>

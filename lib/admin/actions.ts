@@ -35,7 +35,7 @@ export async function enter(_: FormState, form: FormData): Promise<FormState> {
 
 export async function leave(): Promise<void> {
   await signOut();
-  redirect("/admin/entrar");
+  redirect("/admin/login");
 }
 
 // ---------------------------------------------------------------- saved items
@@ -112,7 +112,7 @@ export async function createSaved(_: FormState, form: FormData): Promise<FormSta
   });
   if (error) return { error: `Não deu para salvar: ${error.message}` };
   refreshSite();
-  redirect(`/admin/${id}?salvo=1`);
+  redirect(`/admin/${id}?saved=1`);
 }
 
 export async function updateSaved(id: string, _: FormState, form: FormData): Promise<FormState> {

@@ -4,7 +4,7 @@ import { CategoryTag, StatusTag } from "./ui";
 
 // The panel's list of saved items, on its own page and beside the editor.
 
-export type Search = { q?: string; status?: string; categoria?: string };
+export type Search = { q?: string; status?: string; category?: string };
 
 export function ItemRow({ item, active = false }: { item: AdminItem; active?: boolean }) {
   return (
@@ -41,7 +41,7 @@ export function SavedList({ items, search, activeId }: { items: AdminItem[]; sea
       ))}
     </ul>
   ) : (
-    <p className="py-10 text-center text-sm text-muted">{search.q || search.status || search.categoria ? "Nada com esse filtro." : "Nenhum salvo ainda."}</p>
+    <p className="py-10 text-center text-sm text-muted">{search.q || search.status || search.category ? "Nada com esse filtro." : "Nenhum salvo ainda."}</p>
   );
 }
 
@@ -50,7 +50,7 @@ export function filterItems(items: AdminItem[], search: Search): AdminItem[] {
   return items.filter(
     (item) =>
       (!search.status || item.status === search.status) &&
-      (!search.categoria || item.category_id === search.categoria) &&
+      (!search.category || item.category_id === search.category) &&
       (!q || [item.title, item.author, item.source_url, item.insight].some((v) => v?.toLowerCase().includes(q))),
   );
 }

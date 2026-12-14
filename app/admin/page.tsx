@@ -21,7 +21,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         title="Salvos"
         action={
           <div className="flex items-center gap-4 text-sm font-semibold">
-            <Link href="/admin/categorias">Categorias</Link>
+            <Link href="/admin/categories">Categorias</Link>
             <form action={leave}>
               <button type="submit" className="text-muted">
                 Sair
@@ -33,18 +33,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <main className="mx-auto flex max-w-2xl flex-col gap-3 px-4 pb-28 pt-3">
         <form action="/admin" className="contents">
           {search.status && <input type="hidden" name="status" value={search.status} />}
-          {search.categoria && <input type="hidden" name="categoria" value={search.categoria} />}
+          {search.category && <input type="hidden" name="category" value={search.category} />}
           <input name="q" defaultValue={search.q} placeholder="Buscar título, autor ou link" className={INPUT} />
         </form>
         <nav aria-label="Filtros" className="-mx-4 flex gap-1.5 overflow-x-auto px-4">
-          <Link href={href(search, { status: undefined, categoria: undefined })} className={`${CHIP} ${!search.status && !search.categoria ? CHIP_ON : ""}`}>
+          <Link href={href(search, { status: undefined, category: undefined })} className={`${CHIP} ${!search.status && !search.category ? CHIP_ON : ""}`}>
             Todos {items.length}
           </Link>
-          <Link href={href(search, { status: "draft", categoria: undefined })} className={`${CHIP} ${search.status === "draft" ? CHIP_ON : ""}`}>
+          <Link href={href(search, { status: "draft", category: undefined })} className={`${CHIP} ${search.status === "draft" ? CHIP_ON : ""}`}>
             Rascunhos {drafts}
           </Link>
           {categories.map((c) => (
-            <Link key={c.id} href={href(search, { categoria: c.id, status: undefined })} className={`${CHIP} ${search.categoria === c.id ? CHIP_ON : ""}`}>
+            <Link key={c.id} href={href(search, { category: c.id, status: undefined })} className={`${CHIP} ${search.category === c.id ? CHIP_ON : ""}`}>
               {c.name}
             </Link>
           ))}
@@ -57,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <SavedList items={shown} search={search} />
       </main>
       <Link
-        href="/admin/novo"
+        href="/admin/new"
         className="fixed bottom-6 right-5 flex h-13 items-center gap-2 rounded-full bg-foreground px-5 py-3.5 text-[15px] font-bold text-background shadow-[0_6px_18px_var(--shadow)]"
       >
         <span className="text-xl leading-none">+</span> Novo
