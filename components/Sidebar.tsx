@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
+import { GlassCard, GlassLens } from "@/components/liquid-glass";
 import { useMessages } from "./messages/MessagesContext";
 import { useSearch } from "./search/SearchContext";
 import { useUpdates } from "./updates/UpdatesContext";
@@ -101,18 +102,23 @@ function NavEntry({
   active,
   className,
   children,
+  tab = false,
 }: {
   item: NavItem;
   active: boolean;
   className: string;
   children: React.ReactNode;
+  // In the phone's bar, entries are tabs, so the glass lens can travel between them.
+  tab?: boolean;
 }) {
+  const tabProps = tab ? { role: "tab", "aria-selected": active } : {};
   const { toggleMessages } = useMessages();
   const { toggleSearch } = useSearch();
   const { toggleUpdates, unread } = useUpdates();
   if (item.action === "updates") {
     return (
       <button
+        {...tabProps}
         type="button"
         onClick={toggleUpdates}
         aria-label={unread ? `${item.label} (new)` : item.label}
@@ -129,6 +135,7 @@ function NavEntry({
   if (item.action === "search") {
     return (
       <button
+        {...tabProps}
         type="button"
         onClick={toggleSearch}
         aria-label={item.label}
@@ -145,6 +152,7 @@ function NavEntry({
   if (item.action === "messages") {
     return (
       <button
+        {...tabProps}
         type="button"
         onClick={toggleMessages}
         aria-label={item.label}
@@ -159,6 +167,7 @@ function NavEntry({
   if (!item.href) {
     return (
       <button
+        {...tabProps}
         type="button"
         aria-disabled
         aria-label={`${item.label} (coming soon)`}
@@ -171,6 +180,7 @@ function NavEntry({
   }
   return (
     <Link
+      {...tabProps}
       href={item.href}
       aria-label={item.label}
       aria-current={active ? "page" : undefined}
@@ -405,27 +415,42 @@ export function Sidebar() {
 export function MobileNav() {
   const isActive = useActiveKeys();
   const items = MOBILE_KEYS.map((key) => NAV_ITEMS.find((item) => item.key === key)!);
+  const current = items.find((item) => isActive(item.key))?.key ?? null;
 
+  // A floating bar of frosted glass, like iOS: the page shows through it, and
+  // the selection travels between the icons as a glass lens.
   return (
-    <nav
-      aria-label="Main navigation"
-      className="flex h-16 shrink-0 items-center justify-around border-t border-separator bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
-    >
-      {items.map((item) => {
-        const active = isActive(item.key);
-        const Icon = item.Icon ?? ProfileAvatar;
-        return (
-          <NavEntry
-            key={item.key}
-            item={item}
-            active={active}
-            className="flex h-11 w-11 items-center justify-center text-foreground"
-          >
-            <Icon active={active} className="h-[26px] w-[26px]" />
-          </NavEntry>
-        );
-      })}
-      <MoreMenu expanded={false} compact />
+    <nav aria-label="Main navigation" className="px-3 pb-[max(env(safe-area-inset-bottom),12px)] md:hidden">
+      <GlassCard className="rounded-full p-1.5">
+        <div role="tablist" data-glass-host className="relative isolate flex h-14 items-center justify-around">
+          <GlassLens value={current} />
+          {items.map((item) => {
+            const active = isActive(item.key);
+            const Icon = item.Icon ?? ProfileAvatar;
+            return (
+              <NavEntry
+                key={item.key}
+                item={item}
+                active={active}
+                tab
+                className="relative flex h-14 flex-1 items-center justify-center text-foreground"
+              >
+                {active && (
+                  <span
+                    data-glass-highlight
+                    aria-hidden="true"
+                    className="absolute inset-y-0 inset-x-1 rounded-full bg-foreground/10 [[data-glass-moving]_&]:opacity-0"
+                  />
+                )}
+                <span className="relative z-20 flex">
+                  <Icon active={active} className="h-[26px] w-[26px]" />
+                </span>
+              </NavEntry>
+            );
+          })}
+          <MoreMenu expanded={false} compact />
+        </div>
+      </GlassCard>
     </nav>
   );
 }
